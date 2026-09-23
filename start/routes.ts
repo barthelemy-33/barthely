@@ -7,6 +7,9 @@
 |
 */
 
+const UrlsController = () => import('#controllers/urls_controller')
 import router from '@adonisjs/core/services/router'
 
 router.on('/').render('pages/home')
+
+router.post('/urls', [UrlsController, 'store'])

@@ -7,3 +7,7 @@ export const addUrl = (code: string, origineUrl: string): void => {
 export const getUrl = (code: string): string | undefined => {
   return urls.get(code)
 }
+
+export const getAllUrls = (): Map<string, string> => {
+  return urls
+}

@@ -1,7 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { generateShortCode } from '../utils/short_code.js'
-import { addUrl, getUrl, getAllUrls } from '#services/urls_store'
 import QRCode from 'qrcode'
+import Url from '#models/url'
 
 export default class UrlsController {
   async store({ request, response }: HttpContext) {
@@ -9,7 +9,7 @@ export default class UrlsController {
     const shortCode = generateShortCode(6)
     const shortUrl = `http://localhost:3333/${shortCode}`
     const qrCode = await QRCode.toDataURL(shortUrl)
-    addUrl(shortCode, originalUl)
+    await Url.create({ shortUrl: shortCode, originalUrl: originalUl })
     return response.json({ shortUrl, qrCode })
   }
 
@@ -17,17 +17,16 @@ export default class UrlsController {
 
   async redirect({ params, response }: HttpContext) {
     const originalCode = params.code
-    const realUrl = getUrl(originalCode)
+    const realUrl = await Url.findBy('shortUrl', originalCode)
     if (realUrl) {
-      return response.redirect(realUrl)
+      return response.redirect(realUrl.originalUrl)
     } else {
       return response.notFound({ message: '404' })
     }
   }
 
   async index({ response }: HttpContext) {
-    const allLink = getAllUrls()
-    const realAllLink = Object.fromEntries(allLink)
-    return response.json({ realAllLink })
+    const allLink = await Url.all()
+    return response.json({ allLink })
   }
 }

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Mes liens raccourcis
+    </title>
+
+    <link rel="preconnect" href="https://fonts.bunny.net" />
+    <link
+      href="https://fonts.bunny.net/css?family=instrument-sans:400,400i,500,500i,600,600i,700,700i"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --sand-1: #fdfdfc;
+        --sand-2: #f9f9f8;
+        --sand-3: #f1f0ef;
+        --sand-4: #e9e8e6;
+        --sand-5: #e2e1de;
+        --sand-6: #dad9d6;
+        --sand-7: #cfceca;
+        --sand-8: #bcbbb5;
+        --sand-9: #8d8d86;
+        --sand-10: #82827c;
+        --sand-11: #63635e;
+        --sand-12: #21201c;
+      }
+    </style>
+
+    <script src="https://cdn.tailwindcss.com">
+      
+    </script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: [ "Instrument Sans", "sans-serif" ]
+            },
+            colors: {
+              primary: {
+                DEFAULT: "#5A45FF",
+                lighter: "#a599ff"
+              },
+              sand: {
+                1: "var(--sand-1)",
+                2: "var(--sand-2)",
+                3: "var(--sand-3)",
+                4: "var(--sand-4)",
+                5: "var(--sand-5)",
+                6: "var(--sand-6)",
+                7: "var(--sand-7)",
+                8: "var(--sand-8)",
+                9: "var(--sand-9)",
+                10: "var(--sand-10)",
+                11: "var(--sand-11)",
+                12: "var(--sand-12)"
+              }
+            }
+          }
+        }
+      };
+    </script>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('dumper')
+  </head>
+  <body class="min-h-screen w-full font-sans bg-sand-2 text-sand-12">
+
+    <!-- Barre mobile (visible seulement en dessous de md) -->
+    <div class="md:hidden flex items-center justify-between border-b border-sand-4 bg-sand-1 p-4">
+      <span class="font-semibold text-primary">BartheLy</span>
+      <button
+        id="burgerBtn"
+        class="p-2 rounded-lg border border-sand-6"
+        aria-label="Ouvrir la liste des liens"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-6 h-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Fond sombre derrière la sidebar mobile -->
+    <div id="sidebarOverlay" class="hidden md:hidden fixed inset-0 bg-black/40 z-30">
+    </div>
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+
+      <!-- Sidebar -->
+      <aside
+        id="sidebar"
+        class="
+        fixed md:static top-0 left-0 h-full md:h-screen w-72 md:w-80 z-40
+        -translate-x-full md:translate-x-0 transition-transform duration-200
+        md:sticky md:top-0
+        border-r border-sand-4 bg-sand-1 p-4 overflow-y-auto
+      "
+      >
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold text-primary">
+            Tous les liens
+          </h2>
+          <button id="closeSidebar" class="md:hidden p-1 rounded border border-sand-6" aria-label="Fermer">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          @each(url in urls)
+            <div
+              class="border border-sand-4 rounded-lg p-3 flex flex-wrap gap-3 items-start"
+              data-url-id="{{ url.id }}"
+            >
+              <img
+                src="{{ url.qrCode }}"
+                alt="QR code"
+                class="w-16 h-16 rounded border border-sand-4 flex-shrink-0"
+              />
+              <div class="flex-1 min-w-[10rem]">
+                <p class="text-sm font-medium text-primary truncate">
+                  {{ url.fullShortUrl }}
+                </p>
+                <p class="text-xs text-sand-10 truncate">
+                  {{ url.originalUrl }}
+                </p>
+                <div class="flex flex-wrap gap-2 mt-2">
+                  <button
+                    class="edit-btn text-xs px-2 py-1 rounded border border-sand-6 hover:bg-sand-3"
+                    data-id="{{ url.id }}"
+                    data-original-url="{{ url.originalUrl }}"
+                    data-short-url="{{ url.shortUrl }}"
+                  >
+                    Modifier
+                </button>
+                  <button
+                    class="delete-btn text-xs px-2 py-1 rounded border border-red-300 text-red-600 hover:bg-red-50"
+                    data-id="{{ url.id }}"
+                  >
+                    Supprimer
+                </button>
+                </div>
+              </div>
+            </div>
+          @end
+          @if(urls.length === 0)
+            <p class="text-sm text-sand-10">
+              Aucun lien pour l'instant.
+            </p>
+          @end
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <main class="flex-1 p-4 sm:p-6 md:p-12">
+        <div class="max-w-lg mx-auto">
+          <h1 class="hidden md:block text-2xl md:text-3xl font-bold mb-6">
+            Accéder à un lien
+          </h1>
+
+          <form id="goToForm" class="flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              id="keyword"
+              name="keyword"
+              placeholder="phrase à encoder"
+              required
+              class="flex-1 w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-1 text-sand-12 placeholder-sand-9 focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-6 py-3 rounded-lg bg-primary text-white font-medium hover:bg-primary-lighter transition whitespace-nowrap"
+            >
+              Envoyer le mot-clé
+          </button>
+          </form>
+
+          <p id="goToError" class="hidden mt-4 text-sm text-red-600">
+          </p>
+
+          <!-- Formulaire de modification, caché par défaut -->
+          <div id="editBox" class="hidden mt-10 p-4 sm:p-6 rounded-xl border border-sand-4 bg-sand-1">
+            <h2 class="text-lg font-semibold mb-4">
+              Modifier le lien
+            </h2>
+            <form id="editForm" class="flex flex-col gap-3">
+              <input type="hidden" id="editId" />
+              <input
+                type="url"
+                id="editOriginalUrl"
+                placeholder="URL complète"
+                class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2"
+              />
+              <input
+                type="text"
+                id="editShortUrl"
+                placeholder="URL courte"
+                class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2"
+              />
+              <div class="flex flex-col sm:flex-row gap-3">
+                <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-primary text-white">
+                  Enregistrer
+              </button>
+                <button type="button" id="cancelEdit" class="w-full sm:w-auto px-4 py-2 rounded-lg border border-sand-6">
+                  Annuler
+              </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

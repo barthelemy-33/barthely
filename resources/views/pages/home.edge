@@ -88,25 +88,33 @@
         </p>
       </div>
 
-      <form id="urlForm" class="flex flex-col sm:flex-row gap-3">
+      {{-- les input pour gererer un shortCode te pour customiser un shortCode --}}
+
+      <form id="urlForm" class="flex flex-col gap-3">
         <input
           type="url"
           name="originalUrl"
           id="originalUrl"
           placeholder="https://exemple.com/une-tres-longue-url"
           required
-          class="flex-1 px-4 py-3 rounded-lg border border-sand-6 bg-sand-1 text-sand-12 placeholder-sand-9 focus:outline-none focus:ring-2 focus:ring-primary"
+          class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-1 text-sand-12 placeholder-sand-9 focus:outline-none focus:ring-2 focus:ring-primary"
+        />
+        <input
+          type="text"
+          name="shortUrl"
+          id="shortUrl"
+          placeholder="Entrer le shorturl au choix (optionnel)"
+          class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-1 text-sand-12 placeholder-sand-9 focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <button
           type="submit"
-          class="px-6 py-3 rounded-lg bg-primary text-white font-medium hover:bg-primary-lighter transition whitespace-nowrap"
+          class="px-6 py-3 rounded-lg bg-primary text-white font-medium hover:bg-primary-lighter transition"
         >
-          Raccourcir
-        </button>
+          Envoyer l'URL
+  </button>
+        <p id="errorMessage" class="hidden mt-4 text-center text-sm text-red-600">
+        </p>
       </form>
-
-      <p id="errorMessage" class="hidden mt-4 text-sm text-red-600">
-      </p>
 
       <div
         id="result"

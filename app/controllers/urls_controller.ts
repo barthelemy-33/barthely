@@ -67,7 +67,7 @@ export default class UrlsController {
 
   // Fonction qui va supprimer un Url
 
-  async destroy({ params, request, response }: HttpContext) {
+  async destroy({ params, response }: HttpContext) {
     const id = params.id
     const url = await Url.find(id)
 
@@ -77,5 +77,27 @@ export default class UrlsController {
 
     await url.delete()
     return response.json('Lien supprimé avec succès')
+  }
+
+  // Fonction qui va permettrer d'afficher le vue dans gotoList
+
+  async goToUrl({ view }: HttpContext) {
+    const urls = await Url.all()
+
+    const urlsWithQrCode = await Promise.all(
+      urls.map(async (url) => {
+        const shortUrl = `http://localhost:3333/${url.shortUrl}`
+        const qrCode = await QRCode.toDataURL(shortUrl)
+        return {
+          id: url.id,
+          originalUrl: url.originalUrl,
+          shortUrl: url.shortUrl,
+          fullShortUrl: shortUrl,
+          qrCode: qrCode,
+        }
+      })
+    )
+
+    return view.render('pages/go_to_url', { urls: urlsWithQrCode })
   }
 }

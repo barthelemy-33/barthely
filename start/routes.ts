@@ -14,4 +14,6 @@ router.on('/').render('pages/home')
 
 router.post('/urls', [UrlsController, 'store'])
 router.get('/urls', [UrlsController, 'index'])
+router.put('/urls/:id', [UrlsController, 'update'])
+router.delete('/urls/:id', [UrlsController, 'destroy'])
 router.get('/:code', [UrlsController, 'redirect'])

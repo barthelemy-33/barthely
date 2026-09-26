@@ -6,7 +6,18 @@ import Url from '#models/url'
 export default class UrlsController {
   async store({ request, response }: HttpContext) {
     const originalUl = request.input('originalUrl')
-    const shortCode = generateShortCode(6)
+    const custumShortCode = request.input('shortUrl')
+    let shortCode: string
+    if (custumShortCode) {
+      const existingCode = await Url.findBy('shortUrl', custumShortCode)
+      if (existingCode) {
+        return response.badRequest({ message: 'Ce lien existe déjà utilisé' })
+      } else {
+        shortCode = custumShortCode
+      }
+    } else {
+      shortCode = generateShortCode(6)
+    }
     const shortUrl = `http://localhost:3333/${shortCode}`
     const qrCode = await QRCode.toDataURL(shortUrl)
     await Url.create({ shortUrl: shortCode, originalUrl: originalUl })
@@ -28,5 +39,43 @@ export default class UrlsController {
   async index({ response }: HttpContext) {
     const allLink = await Url.all()
     return response.json({ allLink })
+  }
+
+  // Foncton qui va modifier une url
+
+  async update({ params, request, response }: HttpContext) {
+    const id = params.id
+    const url = await Url.find(id)
+
+    if (!url) {
+      return response.notFound({ message: '404' })
+    }
+    const newOriginalUlr = request.input('originalUrl')
+    const newShortCode = request.input('shortUrl')
+
+    if (newOriginalUlr) {
+      url.originalUrl = newOriginalUlr
+    }
+
+    if (newShortCode) {
+      url.shortUrl = newShortCode
+    }
+
+    await url.save()
+    return response.json(url)
+  }
+
+  // Fonction qui va supprimer un Url
+
+  async destroy({ params, request, response }: HttpContext) {
+    const id = params.id
+    const url = await Url.find(id)
+
+    if (!url) {
+      return response.notFound({ message: '404' })
+    }
+
+    await url.delete()
+    return response.json('Lien supprimé avec succès')
   }
 }

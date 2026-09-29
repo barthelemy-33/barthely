@@ -10,6 +10,9 @@ export default class Url extends BaseModel {
   @column()
   declare shortUrl: string
 
+  @column()
+  declare userId: number
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

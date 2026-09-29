@@ -8,13 +8,22 @@
 */
 
 const UrlsController = () => import('#controllers/urls_controller')
+const AuthController = () => import('#controllers/auth_controller')
 import router from '@adonisjs/core/services/router'
+import { middleware } from '#start/kernel'
 
 router.on('/').render('pages/home')
 
-router.post('/urls', [UrlsController, 'store'])
-router.get('/urls', [UrlsController, 'index'])
-router.put('/urls/:id', [UrlsController, 'update'])
-router.delete('/urls/:id', [UrlsController, 'destroy'])
-router.get('/goToList', [UrlsController, 'goToUrl'])
+router.post('/register', [AuthController, 'register'])
+router.post('/login', [AuthController, 'login'])
 router.get('/:code', [UrlsController, 'redirect'])
+router
+  .group(() => {
+    router.post('/urls', [UrlsController, 'store'])
+    router.post('/logout', [AuthController, 'logout'])
+    router.get('/urls', [UrlsController, 'index'])
+    router.put('/urls/:id', [UrlsController, 'update'])
+    router.delete('/urls/:id', [UrlsController, 'destroy'])
+    router.get('/goToUrl', [UrlsController, 'goToUrl'])
+  })
+  .use(middleware.auth())

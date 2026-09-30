@@ -17,6 +17,8 @@ router.on('/').render('pages/home')
 router.post('/register', [AuthController, 'register'])
 router.post('/login', [AuthController, 'login'])
 router.get('/:code', [UrlsController, 'redirect'])
+router.post('/forgot-password', [AuthController, 'forgotPassword'])
+router.post('/reset-password', [AuthController, 'resetPassword'])
 router
   .group(() => {
     router.post('/urls', [UrlsController, 'store'])

@@ -2,6 +2,9 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { generateShortCode } from '../utils/short_code.js'
 import QRCode from 'qrcode'
 import Url from '#models/url'
+import string from '@adonisjs/core/helpers/string'
+import { DateTime } from 'luxon'
+import User from '#models/user'
 
 export default class UrlsController {
   async store({ request, response, auth }: HttpContext) {
@@ -116,8 +119,32 @@ export default class UrlsController {
     return view.render('pages/go_to_url', { urls: urlsWithQrCode })
   }
 
+  // Controlleur pour la route d'admin
   async adminIndex({ response }: HttpContext) {
     const allLink = await Url.all()
     return response.json({ allLink })
+  }
+
+  // Controlleur pour la route qui modifie le mot de passe
+
+  async forgotPassword({ request, response }: HttpContext) {
+    const email = request.input('email')
+    const user = await User.findBy('email', email)
+
+    if (!user) {
+      return response.notFound({ message: 'Aucun compte avec cet email' })
+    }
+
+    const token = string.generateRandom(32)
+    user.resetToken = token
+    user.resetTokenExpiresAt = DateTime.now().plus({ hours: 1 })
+    await user.save()
+
+    const resetLink = `http://localhost:3333/reset-password?token=${token}`
+    console.log('Lien de réinitialisation :', resetLink)
+
+    return response.json({
+      message: 'Un lien de réinitialisation a été généré (voir la console du serveur)',
+    })
   }
 }

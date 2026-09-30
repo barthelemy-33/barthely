@@ -1,6 +1,8 @@
 import User from '#models/user'
 import { createUserValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
+import string from '@adonisjs/core/helpers/string'
+import { DateTime } from 'luxon'
 
 export default class AuthController {
   // controlleur pour l'inscription
@@ -27,5 +29,51 @@ export default class AuthController {
   async logout({ response, auth }: HttpContext) {
     await auth.use('web').logout()
     return response.json({ message: 'Déconnecté avec succès' })
+  }
+
+  // Controlleur qui va gerer la route de la generation d'un token
+
+  async forgotPassword({ request, response }: HttpContext) {
+    const email = request.input('email')
+    const user = await User.findBy('email', email)
+
+    if (!user) {
+      return response.notFound({ message: 'Aucun compte avec cet email' })
+    }
+
+    const token = string.generateRandom(32)
+    user.resetToken = token
+    user.resetTokenExpiresAt = DateTime.now().plus({ hours: 1 })
+    await user.save()
+
+    const resetLink = `http://localhost:3333/reset-password?token=${token}`
+    console.log('Lien de réinitialisation :', resetLink)
+
+    return response.json({
+      message: 'Un lien de réinitialisation a été généré (voir la console du serveur)',
+    })
+  }
+
+  // controlleur d'expiration
+
+  async resetPassword({ request, response }: HttpContext) {
+    const { token, password } = request.only(['token', 'password'])
+
+    const user = await User.findBy('resetToken', token)
+
+    if (!user) {
+      return response.badRequest({ message: 'Jeton invalide' })
+    }
+
+    if (!user.resetTokenExpiresAt || user.resetTokenExpiresAt < DateTime.now()) {
+      return response.badRequest({ message: 'Jeton expiré' })
+    }
+
+    user.password = password
+    user.resetToken = null
+    user.resetTokenExpiresAt = null
+    await user.save()
+
+    return response.json({ message: 'Mot de passe mis à jour avec succès' })
   }
 }

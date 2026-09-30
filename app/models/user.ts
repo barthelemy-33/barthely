@@ -28,6 +28,12 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column()
   declare role: string
 
+  @column({ serializeAs: null })
+  declare resetToken: string | null
+
+  @column.dateTime({ serializeAs: null })
+  declare resetTokenExpiresAt: DateTime | null
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

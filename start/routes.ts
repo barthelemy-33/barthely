@@ -27,3 +27,6 @@ router
     router.get('/goToUrl', [UrlsController, 'goToUrl'])
   })
   .use(middleware.auth())
+router
+  .get('/admin/urls', [UrlsController, 'adminIndex'])
+  .use([middleware.auth(), middleware.role({ roles: ['administrateur'] })])

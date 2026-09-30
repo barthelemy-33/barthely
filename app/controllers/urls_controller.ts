@@ -4,9 +4,11 @@ import QRCode from 'qrcode'
 import Url from '#models/url'
 
 export default class UrlsController {
-  async store({ request, response }: HttpContext) {
+  async store({ request, response, auth }: HttpContext) {
     const originalUl = request.input('originalUrl')
     const custumShortCode = request.input('shortUrl')
+    const user = auth.user!
+
     let shortCode: string
     if (custumShortCode) {
       const existingCode = await Url.findBy('shortUrl', custumShortCode)
@@ -18,9 +20,10 @@ export default class UrlsController {
     } else {
       shortCode = generateShortCode(6)
     }
+
     const shortUrl = `http://localhost:3333/${shortCode}`
     const qrCode = await QRCode.toDataURL(shortUrl)
-    await Url.create({ shortUrl: shortCode, originalUrl: originalUl })
+    await Url.create({ shortUrl: shortCode, originalUrl: originalUl, userId: user.id })
     return response.json({ shortUrl, qrCode })
   }
 
@@ -36,19 +39,25 @@ export default class UrlsController {
     }
   }
 
-  async index({ response }: HttpContext) {
-    const allLink = await Url.all()
+  async index({ response, auth }: HttpContext) {
+    const user = auth.user!
+    const allLink = await Url.query().where('userId', user.id)
     return response.json({ allLink })
   }
 
   // Foncton qui va modifier une url
 
-  async update({ params, request, response }: HttpContext) {
+  async update({ params, request, response, auth }: HttpContext) {
     const id = params.id
     const url = await Url.find(id)
 
     if (!url) {
       return response.notFound({ message: '404' })
+    }
+
+    const user = auth.user!
+    if (url.userId !== user.id) {
+      return response.forbidden({ message: 'Ce lien ne vous appartient pas' })
     }
     const newOriginalUlr = request.input('originalUrl')
     const newShortCode = request.input('shortUrl')
@@ -67,12 +76,17 @@ export default class UrlsController {
 
   // Fonction qui va supprimer un Url
 
-  async destroy({ params, response }: HttpContext) {
+  async destroy({ params, response, auth }: HttpContext) {
     const id = params.id
     const url = await Url.find(id)
 
     if (!url) {
       return response.notFound({ message: '404' })
+    }
+
+    const user = auth.user!
+    if (url.userId !== user.id) {
+      return response.forbidden({ message: 'Ce lien ne vous appartient pas' })
     }
 
     await url.delete()
@@ -81,8 +95,9 @@ export default class UrlsController {
 
   // Fonction qui va permettrer d'afficher le vue dans gotoList
 
-  async goToUrl({ view }: HttpContext) {
-    const urls = await Url.all()
+  async goToUrl({ view, auth }: HttpContext) {
+    const user = auth.user!
+    const urls = await Url.query().where('userId', user.id)
 
     const urlsWithQrCode = await Promise.all(
       urls.map(async (url) => {
@@ -99,5 +114,10 @@ export default class UrlsController {
     )
 
     return view.render('pages/go_to_url', { urls: urlsWithQrCode })
+  }
+
+  async adminIndex({ response }: HttpContext) {
+    const allLink = await Url.all()
+    return response.json({ allLink })
   }
 }

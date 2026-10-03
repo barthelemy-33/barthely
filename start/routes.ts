@@ -16,7 +16,12 @@ router.on('/').render('pages/home')
 
 router.post('/register', [AuthController, 'register'])
 router.post('/login', [AuthController, 'login'])
-router.get('/:code', [UrlsController, 'redirect'])
+router.get('/login', async ({ view }) => {
+  return view.render('pages/login')
+})
+router.get('/register', async ({ view }) => {
+  return view.render('pages/register')
+})
 router.post('/forgot-password', [AuthController, 'forgotPassword'])
 router.post('/reset-password', [AuthController, 'resetPassword'])
 router
@@ -29,6 +34,9 @@ router
     router.get('/goToUrl', [UrlsController, 'goToUrl'])
   })
   .use(middleware.auth())
+
 router
   .get('/admin/urls', [UrlsController, 'adminIndex'])
   .use([middleware.auth(), middleware.role({ roles: ['administrateur'] })])
+
+router.get('/:code', [UrlsController, 'redirect'])

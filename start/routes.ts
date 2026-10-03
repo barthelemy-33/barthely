@@ -19,9 +19,18 @@ router.post('/login', [AuthController, 'login'])
 router.get('/login', async ({ view }) => {
   return view.render('pages/login')
 })
+
 router.get('/register', async ({ view }) => {
   return view.render('pages/register')
 })
+
+router
+  .get('/profile', async ({ view, auth }) => {
+    const user = auth.user!
+    return view.render('pages/profile', { user })
+  })
+  .use(middleware.auth())
+
 router.post('/forgot-password', [AuthController, 'forgotPassword'])
 router.post('/reset-password', [AuthController, 'resetPassword'])
 router

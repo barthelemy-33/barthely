@@ -91,6 +91,16 @@
       </button>
     </div>
 
+    <div class="flex items-center justify-between border-b border-sand-4 bg-sand-1 px-4 py-2 text-sm">
+      <span class="text-sand-11">
+        Connecté en tant que <span class="font-medium text-primary">{{ user.username }}</span>
+      </span>
+      <div class="flex items-center gap-3">
+        <a href="/profile" class="text-primary hover:underline">Profil</a>
+        <button id="logoutBtnTop" class="text-red-600 hover:underline">Déconnexion</button>
+      </div>
+    </div>
+
     <!-- Fond sombre derrière la sidebar mobile -->
     <div id="sidebarOverlay" class="hidden md:hidden fixed inset-0 bg-black/40 z-30">
     </div>

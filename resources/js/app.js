@@ -137,3 +137,15 @@ if (sidebarOverlay) {
     sidebarOverlay.classList.add('hidden')
   })
 }
+
+// bouton se deconnecter
+const logoutBtnTop = document.getElementById('logoutBtnTop')
+
+if (logoutBtnTop) {
+  logoutBtnTop.addEventListener('click', async () => {
+    const response = await fetch('/logout', { method: 'POST' })
+    if (response.ok) {
+      window.location.href = '/login'
+    }
+  })
+}

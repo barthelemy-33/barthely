@@ -113,7 +113,7 @@ export default class UrlsController {
       })
     )
 
-    return view.render('pages/go_to_url', { urls: urlsWithQrCode })
+    return view.render('pages/go_to_url', { urls: urlsWithQrCode, user })
   }
 
   // Controlleur pour la route d'admin

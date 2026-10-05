@@ -3,6 +3,8 @@ import { createUserValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import string from '@adonisjs/core/helpers/string'
 import { DateTime } from 'luxon'
+import ResetPasswordNotification from '#mails/reset_password_notification'
+import mail from '@adonisjs/mail/services/main'
 
 export default class AuthController {
   // controlleur pour l'inscription
@@ -47,7 +49,7 @@ export default class AuthController {
     await user.save()
 
     const resetLink = `http://localhost:3333/reset-password?token=${token}`
-    console.log('Lien de réinitialisation :', resetLink)
+    await mail.send(new ResetPasswordNotification(user.email, resetLink))
 
     return response.json({
       message: 'Un lien de réinitialisation a été généré (voir la console du serveur)',

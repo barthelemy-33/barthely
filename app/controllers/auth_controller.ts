@@ -76,4 +76,20 @@ export default class AuthController {
 
     return response.json({ message: 'Mot de passe mis à jour avec succès' })
   }
+
+  async changePassword({ request, response, auth }: HttpContext) {
+    const user = auth.user!
+    const { currentPassword, newPassword } = request.only(['currentPassword', 'newPassword'])
+
+    try {
+      await User.verifyCredentials(user.email, currentPassword)
+    } catch {
+      return response.badRequest({ message: 'Mot de passe actuel incorrect' })
+    }
+
+    user.password = newPassword
+    await user.save()
+
+    return response.json({ message: 'Mot de passe mis à jour avec succès' })
+  }
 }

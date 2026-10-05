@@ -19,6 +19,7 @@ router.post('/login', [AuthController, 'login'])
 router.get('/login', async ({ view }) => {
   return view.render('pages/login')
 })
+router.post('/change-password', [AuthController, 'changePassword']).use(middleware.auth())
 
 router.get('/register', async ({ view }) => {
   return view.render('pages/register')

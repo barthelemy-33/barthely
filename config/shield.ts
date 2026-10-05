@@ -25,6 +25,7 @@ const shieldConfig = defineConfig({
       '/forgot-password',
       '/reset-password',
       '/urls/:id',
+      '/change-password',
     ],
     enableXsrfCookie: false,
     methods: ['POST', 'PUT', 'PATCH', 'DELETE'],

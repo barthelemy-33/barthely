@@ -65,7 +65,7 @@
       };
     </script>
 
-    @vite(['resources/css/app.css', 'resources/js/profile.js'])
+    @vite(['resources/css/app.css', 'resources/js/profile.js', 'resources/js/changePassword'])
     @stack('dumper')
   </head>
   <body
@@ -94,6 +94,34 @@
           <span class="font-medium">{{ user.role }}</span>
         </div>
       </div>
+      <form id="changePasswordForm" class="flex flex-col gap-3 mt-6 pt-6 border-t border-sand-4">
+        <h2 class="font-semibold text-sm text-sand-11">
+          Changer le mot de passe
+        </h2>
+        <input
+          type="password"
+          id="currentPassword"
+          placeholder="Mot de passe actuel"
+          required
+          class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2 text-sm"
+        />
+        <input
+          type="password"
+          id="newPassword"
+          placeholder="Nouveau mot de passe"
+          required
+          class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2 text-sm"
+        />
+        <button
+          type="submit"
+          class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-lighter transition"
+        >
+          Mettre à jour le mot de passe
+  </button>
+      </form>
+
+      <p id="changePasswordMessage" class="hidden mt-2 text-sm text-center">
+      </p>
 
       <div class="flex flex-col gap-2 mt-6">
         <a href="/goToUrl" class="text-center px-4 py-2 rounded-lg border border-sand-6 hover:bg-sand-3">

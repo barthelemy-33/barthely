@@ -32,6 +32,14 @@ router
   })
   .use(middleware.auth())
 
+router.get('/forgot-password', async ({ view }) => {
+  return view.render('pages/forgot_password')
+})
+
+router.get('/reset-password', async ({ view }) => {
+  return view.render('pages/reset_password')
+})
+
 router.post('/forgot-password', [AuthController, 'forgotPassword'])
 router.post('/reset-password', [AuthController, 'resetPassword'])
 router

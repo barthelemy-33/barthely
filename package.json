@@ -56,8 +56,9 @@
   "dependencies": {
     "@adonisjs/auth": "^9.6.0",
     "@adonisjs/core": "^6.17.2",
+    "@adonisjs/limiter": "^2.4.0",
     "@adonisjs/lucid": "^21.8.2",
-    "@adonisjs/mail": "^10.4.0",
+    "@adonisjs/mail": "^9.2.2",
     "@adonisjs/session": "^7.5.1",
     "@adonisjs/shield": "^8.1.2",
     "@adonisjs/static": "^1.1.1",

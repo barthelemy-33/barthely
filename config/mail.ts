@@ -15,17 +15,6 @@ const mailConfig = defineConfig({
   },
 
   /**
-   * The globals are shared with all the templates rendered using the
-   * configured template engine.
-   *
-   * This could be a nice place to define the logo URL, links base URL
-   * the brand name to be used within the emails
-   */
-  globals: {
-    brandName: 'Acme',
-  },
-
-  /**
    * The mailers object can be used to configure multiple mailers
    * each using a different transport or same transport with different
    * options.

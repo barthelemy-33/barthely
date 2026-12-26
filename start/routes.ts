@@ -12,7 +12,8 @@ const AuthController = () => import('#controllers/auth_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
 
-router.on('/').render('pages/home')
+// silentAuth : la page reste publique, mais le menu change si on est connecté
+router.on('/').render('pages/home').use(middleware.silentAuth())
 
 router.post('/register', [AuthController, 'register'])
 router.post('/login', [AuthController, 'login'])

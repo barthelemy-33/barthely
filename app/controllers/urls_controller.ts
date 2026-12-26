@@ -1,29 +1,34 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { generateShortCode } from '../utils/short_code.js'
+import { appUrl } from '../utils/app_url.js'
+import { createUrlValidator, updateUrlValidator } from '#validators/url'
 import QRCode from 'qrcode'
 import Url from '#models/url'
 
 export default class UrlsController {
   async store({ request, response, auth }: HttpContext) {
-    const originalUl = request.input('originalUrl')
-    const custumShortCode = request.input('shortUrl')
+    const { originalUrl, shortUrl: custumShortCode } =
+      await request.validateUsing(createUrlValidator)
     const user = auth.user!
 
     let shortCode: string
     if (custumShortCode) {
       const existingCode = await Url.findBy('shortUrl', custumShortCode)
       if (existingCode) {
-        return response.badRequest({ message: 'Ce lien existe déjà utilisé' })
+        return response.badRequest({ message: 'Ce code court est déjà utilisé' })
       } else {
         shortCode = custumShortCode
       }
     } else {
-      shortCode = generateShortCode(6)
+      // On génère un nouveau code tant que celui-ci est déjà pris
+      do {
+        shortCode = generateShortCode(6)
+      } while (await Url.findBy('shortUrl', shortCode))
     }
 
-    const shortUrl = `http://localhost:3333/${shortCode}`
+    const shortUrl = appUrl(shortCode)
     const qrCode = await QRCode.toDataURL(shortUrl)
-    await Url.create({ shortUrl: shortCode, originalUrl: originalUl, userId: user.id })
+    await Url.create({ shortUrl: shortCode, originalUrl, userId: user.id })
     return response.json({ shortUrl, qrCode })
   }
 
@@ -59,14 +64,18 @@ export default class UrlsController {
     if (url.userId !== user.id) {
       return response.forbidden({ message: 'Ce lien ne vous appartient pas' })
     }
-    const newOriginalUlr = request.input('originalUrl')
-    const newShortCode = request.input('shortUrl')
+    const { originalUrl: newOriginalUlr, shortUrl: newShortCode } =
+      await request.validateUsing(updateUrlValidator)
 
     if (newOriginalUlr) {
       url.originalUrl = newOriginalUlr
     }
 
-    if (newShortCode) {
+    if (newShortCode && newShortCode !== url.shortUrl) {
+      const existingCode = await Url.findBy('shortUrl', newShortCode)
+      if (existingCode) {
+        return response.badRequest({ message: 'Ce code court est déjà utilisé' })
+      }
       url.shortUrl = newShortCode
     }
 
@@ -97,12 +106,13 @@ export default class UrlsController {
 
   async goToUrl({ view, auth }: HttpContext) {
     const user = auth.user!
-    const urls = await Url.query().where('userId', user.id)
+    const urls = await Url.query().where('userId', user.id).orderBy('id', 'desc')
 
     const urlsWithQrCode = await Promise.all(
       urls.map(async (url) => {
-        const shortUrl = `http://localhost:3333/${url.shortUrl}`
-        const qrCode = await QRCode.toDataURL(shortUrl)
+        const shortUrl = appUrl(url.shortUrl)
+        // 512 px : assez grand pour être téléchargé et imprimé
+        const qrCode = await QRCode.toDataURL(shortUrl, { width: 512, margin: 2 })
         return {
           id: url.id,
           originalUrl: url.originalUrl,

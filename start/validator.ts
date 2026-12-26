@@ -1,0 +1,34 @@
+/*
+|--------------------------------------------------------------------------
+| Validator file
+|--------------------------------------------------------------------------
+|
+| Messages d'erreur de validation en français.
+|
+*/
+
+import vine, { SimpleMessagesProvider } from '@vinejs/vine'
+
+vine.messagesProvider = new SimpleMessagesProvider(
+  {
+    'required': 'Le champ {{ field }} est obligatoire',
+    'string': 'Le champ {{ field }} doit être un texte',
+    'email': "L'adresse email n'est pas valide",
+    'url': "L'URL doit être valide et commencer par http:// ou https://",
+    'minLength': 'Le champ {{ field }} doit contenir au moins {{ min }} caractères',
+    'maxLength': 'Le champ {{ field }} ne doit pas dépasser {{ max }} caractères',
+    'email.database.unique': 'Cet email est déjà utilisé',
+    'shortUrl.regex': 'Le code court ne peut contenir que des lettres, des chiffres et . _ @ -',
+    'shortUrl.notIn': "Ce code est réservé par l'application",
+  },
+  {
+    fullName: 'nom complet',
+    username: "nom d'utilisateur",
+    password: 'mot de passe',
+    currentPassword: 'mot de passe actuel',
+    newPassword: 'nouveau mot de passe',
+    originalUrl: 'URL',
+    shortUrl: 'code court',
+    token: 'jeton',
+  }
+)

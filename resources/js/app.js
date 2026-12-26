@@ -1,6 +1,7 @@
+import { getErrorMessage, sendRequest } from './api.js'
+
 const form = document.getElementById('urlForm')
 const errorMessage = document.getElementById('errorMessage')
-const goToForm = document.getElementById('goToForm')
 const deleteButtons = document.querySelectorAll('.delete-btn')
 const editButtons = document.querySelectorAll('.edit-btn')
 const editBox = document.getElementById('editBox')
@@ -9,10 +10,7 @@ const editOriginalUrl = document.getElementById('editOriginalUrl')
 const editShortUrl = document.getElementById('editShortUrl')
 const cancelEdit = document.getElementById('cancelEdit')
 const editForm = document.getElementById('editForm')
-const burgerBtn = document.getElementById('burgerBtn')
-const closeSidebar = document.getElementById('closeSidebar')
-const sidebar = document.getElementById('sidebar')
-const sidebarOverlay = document.getElementById('sidebarOverlay')
+const editError = document.getElementById('editError')
 
 // Evenement qui va generer un shortCode et qrcode
 
@@ -23,18 +21,11 @@ if (form) {
     const originalUrl = document.getElementById('originalUrl').value
     const shortUrl = document.getElementById('shortUrl').value
     try {
-      const response = await fetch('/urls', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          originalUrl: originalUrl,
-          shortUrl: shortUrl,
-        }),
-      })
+      const response = await sendRequest('/urls', 'POST', { originalUrl, shortUrl })
       if (!response.ok) {
-        throw new Error('Une erreur est survenue')
+        errorMessage.textContent = await getErrorMessage(response)
+        errorMessage.classList.remove('hidden')
+        return
       }
       window.location.href = '/goToUrl'
     } catch (err) {
@@ -44,24 +35,31 @@ if (form) {
   })
 }
 
-// Fonction qui va servir de moteur de recherche sur l'app
+// Boutons qui copient un lien court
 
-if (goToForm) {
-  goToForm.addEventListener('submit', (event) => {
-    event.preventDefault()
-    const keyWord = document.getElementById('keyword').value
-    window.location.href = `/${keyWord}`
+document.querySelectorAll('.copy-btn').forEach((button) => {
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.url)
+      button.textContent = 'Copié !'
+    } catch (err) {
+      button.textContent = 'Échec de la copie'
+    }
+    setTimeout(() => {
+      button.textContent = 'Copier'
+    }, 2000)
   })
-}
+})
 
 // Fonction qui va supprimer un shortUrl
 
 deleteButtons.forEach((button) => {
   button.addEventListener('click', async () => {
+    if (!window.confirm(`Supprimer le lien « ${button.dataset.shortUrl} » ?`)) {
+      return
+    }
     const id = button.dataset.id
-    const response = await fetch(`/urls/${id}`, {
-      method: 'DELETE',
-    })
+    const response = await sendRequest(`/urls/${id}`, 'DELETE')
     if (response.ok) {
       window.location.reload()
     }
@@ -75,7 +73,8 @@ editButtons.forEach((button) => {
     editId.value = button.dataset.id
     editOriginalUrl.value = button.dataset.originalUrl
     editShortUrl.value = button.dataset.shortUrl
-    editBox.classList.remove('hidden')
+    editError.classList.add('hidden')
+    editBox.showModal()
   })
 })
 
@@ -83,7 +82,7 @@ editButtons.forEach((button) => {
 
 if (cancelEdit) {
   cancelEdit.addEventListener('click', () => {
-    editBox.classList.add('hidden')
+    editBox.close()
   })
 }
 
@@ -96,45 +95,14 @@ if (editForm) {
     const id = editId.value
     const originalUrl = editOriginalUrl.value
     const shortUrl = editShortUrl.value
-    const response = await fetch(`/urls/${id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        originalUrl: originalUrl,
-        shortUrl: shortUrl,
-      }),
-    })
+    const response = await sendRequest(`/urls/${id}`, 'PUT', { originalUrl, shortUrl })
 
     if (response.ok) {
       window.location.reload()
+    } else {
+      editError.textContent = await getErrorMessage(response)
+      editError.classList.remove('hidden')
     }
-  })
-}
-
-// evenement sur le bouton burger qui affiche la sidebar
-
-if (burgerBtn) {
-  burgerBtn.addEventListener('click', () => {
-    sidebar.classList.remove('-translate-x-full')
-    sidebarOverlay.classList.remove('hidden')
-  })
-}
-
-// Evenement sur le bouton closesidebar qui ferme le sidebar
-
-if (closeSidebar) {
-  closeSidebar.addEventListener('click', () => {
-    sidebar.classList.add('-translate-x-full')
-    sidebarOverlay.classList.add('hidden')
-  })
-}
-
-if (sidebarOverlay) {
-  sidebarOverlay.addEventListener('click', () => {
-    sidebar.classList.add('-translate-x-full')
-    sidebarOverlay.classList.add('hidden')
   })
 }
 
@@ -143,7 +111,7 @@ const logoutBtnTop = document.getElementById('logoutBtnTop')
 
 if (logoutBtnTop) {
   logoutBtnTop.addEventListener('click', async () => {
-    const response = await fetch('/logout', { method: 'POST' })
+    const response = await sendRequest('/logout', 'POST')
     if (response.ok) {
       window.location.href = '/login'
     }

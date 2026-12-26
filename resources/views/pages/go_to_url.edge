@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>
-      Mes liens raccourcis
+      Mes liens — Barthely
     </title>
 
     <link rel="preconnect" href="https://fonts.bunny.net" />
@@ -71,172 +71,125 @@
   </head>
   <body class="min-h-screen w-full font-sans bg-sand-2 text-sand-12">
 
-    <!-- Barre mobile (visible seulement en dessous de md) -->
-    <div class="md:hidden flex items-center justify-between border-b border-sand-4 bg-sand-1 p-4">
-      <span class="font-semibold text-primary">BartheLy</span>
-      <button
-        id="burgerBtn"
-        class="p-2 rounded-lg border border-sand-6"
-        aria-label="Ouvrir la liste des liens"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="w-6 h-6"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
-    </div>
-
-    <div class="flex items-center justify-between border-b border-sand-4 bg-sand-1 px-4 py-2 text-sm">
-      <span class="text-sand-11">
-        Connecté en tant que <span class="font-medium text-primary">{{ user.username }}</span>
-      </span>
-      <div class="flex items-center gap-3">
-        <a href="/profile" class="text-primary hover:underline">Profil</a>
-        <button id="logoutBtnTop" class="text-red-600 hover:underline">Déconnexion</button>
+    <header class="border-b border-sand-4 bg-sand-1">
+      <div class="container mx-auto max-w-5xl px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+        <a href="/" class="text-lg font-semibold text-primary">Barthely</a>
+        <nav class="flex items-center gap-4 text-sm">
+          <a href="/profile" class="text-sand-11 hover:text-primary transition">{{ user.username }}</a>
+          <button id="logoutBtnTop" class="text-red-600 hover:underline">Déconnexion</button>
+        </nav>
       </div>
-    </div>
+    </header>
 
-    <!-- Fond sombre derrière la sidebar mobile -->
-    <div id="sidebarOverlay" class="hidden md:hidden fixed inset-0 bg-black/40 z-30">
-    </div>
-
-    <div class="flex flex-col md:flex-row min-h-screen">
-
-      <!-- Sidebar -->
-      <aside
-        id="sidebar"
-        class="
-        fixed md:static top-0 left-0 h-full md:h-screen w-72 md:w-80 z-40
-        -translate-x-full md:translate-x-0 transition-transform duration-200
-        md:sticky md:top-0
-        border-r border-sand-4 bg-sand-1 p-4 overflow-y-auto
-      "
-      >
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-semibold text-primary">
-            Tous les liens
-          </h2>
-          <button id="closeSidebar" class="md:hidden p-1 rounded border border-sand-6" aria-label="Fermer">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+    <main class="container mx-auto max-w-5xl px-4 py-8 md:py-12">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold">
+            Mes liens
+          </h1>
+          <p class="text-sm text-sand-11 mt-1">
+            {{ urls.length }} {{ urls.length > 1 ? 'liens raccourcis' : 'lien raccourci' }}
+          </p>
         </div>
+        <a
+          href="/"
+          class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-lighter transition"
+        >Nouveau lien</a>
+      </div>
 
-        <div class="flex flex-col gap-4">
+      @if(urls.length === 0)
+        <div class="rounded-xl border border-dashed border-sand-7 bg-sand-1 p-10 text-center">
+          <p class="font-medium">
+            Aucun lien pour l'instant
+          </p>
+          <p class="text-sm text-sand-11 mt-1">
+            <a href="/" class="text-primary hover:underline">Raccourcis ton premier lien</a>
+            et retrouve-le ici avec son QR code.
+          </p>
+        </div>
+      @else
+        <ul class="grid grid-cols-1 gap-4 md:grid-cols-2">
           @each(url in urls)
-            <div
-              class="border border-sand-4 rounded-lg p-3 flex flex-wrap gap-3 items-start"
-              data-url-id="{{ url.id }}"
-            >
-              <img
-                src="{{ url.qrCode }}"
-                alt="QR code"
-                class="w-16 h-16 rounded border border-sand-4 flex-shrink-0"
-              />
-              <div class="flex-1 min-w-[10rem]">
-                <p class="text-sm font-medium text-primary truncate">
-                  {{ url.fullShortUrl }}
-                </p>
-                <p class="text-xs text-sand-10 truncate">
+            <li class="flex flex-col sm:flex-row gap-5 rounded-xl border border-sand-4 bg-sand-1 p-5">
+              <div class="flex flex-col items-center gap-2 flex-shrink-0">
+                <img
+                  src="{{ url.qrCode }}"
+                  alt="QR code du lien {{ url.shortUrl }}"
+                  class="w-36 h-36 rounded-lg border border-sand-4"
+                />
+                <a
+                  href="{{ url.qrCode }}"
+                  download="qr-{{ url.shortUrl }}.png"
+                  class="text-xs text-primary hover:underline"
+                >Télécharger le QR</a>
+              </div>
+
+              <div class="flex flex-col flex-1 min-w-0">
+                <a
+                  href="{{ url.fullShortUrl }}"
+                  target="_blank"
+                  rel="noopener"
+                  class="font-medium text-primary break-all hover:underline"
+                >{{ url.fullShortUrl }}</a>
+                <p class="text-sm text-sand-11 truncate mt-1" title="{{ url.originalUrl }}">
                   {{ url.originalUrl }}
                 </p>
-                <div class="flex flex-wrap gap-2 mt-2">
+                <div class="flex flex-wrap gap-2 mt-4 sm:mt-auto sm:pt-4">
                   <button
-                    class="edit-btn text-xs px-2 py-1 rounded border border-sand-6 hover:bg-sand-3"
+                    class="copy-btn text-sm px-3 py-1.5 rounded-md border border-sand-6 hover:bg-sand-3 transition"
+                    data-url="{{ url.fullShortUrl }}"
+                  >Copier</button>
+                  <button
+                    class="edit-btn text-sm px-3 py-1.5 rounded-md border border-sand-6 hover:bg-sand-3 transition"
                     data-id="{{ url.id }}"
                     data-original-url="{{ url.originalUrl }}"
                     data-short-url="{{ url.shortUrl }}"
-                  >
-                    Modifier
-                </button>
+                  >Modifier</button>
                   <button
-                    class="delete-btn text-xs px-2 py-1 rounded border border-red-300 text-red-600 hover:bg-red-50"
+                    class="delete-btn text-sm px-3 py-1.5 rounded-md border border-red-300 text-red-600 hover:bg-red-50 transition"
                     data-id="{{ url.id }}"
-                  >
-                    Supprimer
-                </button>
+                    data-short-url="{{ url.shortUrl }}"
+                  >Supprimer</button>
                 </div>
               </div>
-            </div>
+            </li>
           @end
-          @if(urls.length === 0)
-            <p class="text-sm text-sand-10">
-              Aucun lien pour l'instant.
-            </p>
-          @end
+        </ul>
+      @end
+    </main>
+
+    <!-- Fenêtre de modification, ouverte par le bouton Modifier -->
+    <dialog
+      id="editBox"
+      aria-labelledby="editTitle"
+      class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-sand-4 bg-sand-1 p-6 text-sand-12 backdrop:bg-black/40"
+    >
+      <h2 id="editTitle" class="text-lg font-semibold mb-4">
+        Modifier le lien
+      </h2>
+      <form id="editForm" class="flex flex-col gap-3">
+        <input type="hidden" id="editId" />
+        <label for="editOriginalUrl" class="text-sm text-sand-11">URL complète</label>
+        <input
+          type="url"
+          id="editOriginalUrl"
+          required
+          class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2"
+        />
+        <label for="editShortUrl" class="text-sm text-sand-11">Code court</label>
+        <input
+          type="text"
+          id="editShortUrl"
+          required
+          class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2"
+        />
+        <p id="editError" class="hidden text-sm text-red-600">
+        </p>
+        <div class="flex justify-end gap-3 mt-2">
+          <button type="button" id="cancelEdit" class="px-4 py-2 rounded-lg border border-sand-6">Annuler</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-primary text-white">Enregistrer</button>
         </div>
-      </aside>
-
-      <!-- Main content -->
-      <main class="flex-1 p-4 sm:p-6 md:p-12">
-        <div class="max-w-lg mx-auto">
-          <h1 class="hidden md:block text-2xl md:text-3xl font-bold mb-6">
-            Accéder à un lien
-          </h1>
-
-          <form id="goToForm" class="flex flex-col sm:flex-row gap-3">
-            <input
-              type="text"
-              id="keyword"
-              name="keyword"
-              placeholder="phrase à encoder"
-              required
-              class="flex-1 w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-1 text-sand-12 placeholder-sand-9 focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-            <button
-              type="submit"
-              class="w-full sm:w-auto px-6 py-3 rounded-lg bg-primary text-white font-medium hover:bg-primary-lighter transition whitespace-nowrap"
-            >
-              Envoyer le mot-clé
-          </button>
-          </form>
-
-          <p id="goToError" class="hidden mt-4 text-sm text-red-600">
-          </p>
-
-          <!-- Formulaire de modification, caché par défaut -->
-          <div id="editBox" class="hidden mt-10 p-4 sm:p-6 rounded-xl border border-sand-4 bg-sand-1">
-            <h2 class="text-lg font-semibold mb-4">
-              Modifier le lien
-            </h2>
-            <form id="editForm" class="flex flex-col gap-3">
-              <input type="hidden" id="editId" />
-              <input
-                type="url"
-                id="editOriginalUrl"
-                placeholder="URL complète"
-                class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2"
-              />
-              <input
-                type="text"
-                id="editShortUrl"
-                placeholder="URL courte"
-                class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2"
-              />
-              <div class="flex flex-col sm:flex-row gap-3">
-                <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-primary text-white">
-                  Enregistrer
-              </button>
-                <button type="button" id="cancelEdit" class="w-full sm:w-auto px-4 py-2 rounded-lg border border-sand-6">
-                  Annuler
-              </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </main>
-    </div>
+      </form>
+    </dialog>
   </body>
 </html>

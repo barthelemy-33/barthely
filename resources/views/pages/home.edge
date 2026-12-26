@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>
-      AdonisJS - A fully featured web framework for Node.js
+      Barthely — Raccourcisseur d'URL et QR codes
     </title>
 
     <link rel="preconnect" href="https://fonts.bunny.net" />
@@ -73,8 +73,21 @@
     <header class="border-b border-sand-4 bg-sand-1">
       <div class="container mx-auto px-4 py-4 flex items-center justify-between">
         <span class="text-lg font-semibold text-primary">Barthely</span>
-        <a href="/urls" class="text-sm text-sand-11 hover:text-primary transition">
-        </a>
+        <nav class="flex items-center gap-4 text-sm">
+          @if(auth.user)
+            <a href="/profile" class="text-sand-11 hover:text-primary transition">Profil</a>
+            <a
+              href="/goToUrl"
+              class="px-4 py-2 rounded-lg bg-primary text-white font-medium hover:bg-primary-lighter transition"
+            >Mes liens</a>
+          @else
+            <a href="/login" class="text-sand-11 hover:text-primary transition">Connexion</a>
+            <a
+              href="/register"
+              class="px-4 py-2 rounded-lg bg-primary text-white font-medium hover:bg-primary-lighter transition"
+            >S'inscrire</a>
+          @end
+        </nav>
       </div>
     </header>
 
@@ -103,44 +116,27 @@
           type="text"
           name="shortUrl"
           id="shortUrl"
-          placeholder="Entrer le shorturl au choix (optionnel)"
+          placeholder="Code court au choix (optionnel)"
           class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-1 text-sand-12 placeholder-sand-9 focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <button
           type="submit"
           class="px-6 py-3 rounded-lg bg-primary text-white font-medium hover:bg-primary-lighter transition"
         >
-          Envoyer l'URL
-  </button>
+          Raccourcir le lien
+        </button>
         <p id="errorMessage" class="hidden mt-4 text-center text-sm text-red-600">
         </p>
       </form>
 
-      <div
-        id="result"
-        class="hidden mt-10 p-6 rounded-xl border border-sand-4 bg-sand-1 flex flex-col sm:flex-row items-center gap-6"
-      >
-        <img id="qrImage" src="" alt="QR code" class="w-32 h-32 rounded-lg border border-sand-4" />
-        <div class="flex-1 text-center sm:text-left">
-          <p class="text-sm text-sand-11 mb-1">
-            Ton lien raccourci :
-          </p>
-          <a
-            id="shortUrlLink"
-            href="#"
-            target="_blank"
-            class="text-lg font-medium text-primary break-all hover:underline"
-          ></a>
-          <div class="mt-3">
-            <button
-              id="copyButton"
-              class="text-sm px-3 py-1.5 rounded-md border border-sand-6 hover:bg-sand-3 transition"
-            >
-              Copier
-            </button>
-          </div>
-        </div>
-      </div>
+      @if(!auth.user)
+        <p class="mt-4 text-center text-sm text-sand-11">
+          <a href="/login" class="text-primary hover:underline">Connecte-toi</a>
+          ou
+          <a href="/register" class="text-primary hover:underline">crée un compte</a>
+          pour raccourcir et gérer tes liens.
+        </p>
+      @end
     </main>
 
     <footer class="text-center text-sm text-sand-9 py-8">

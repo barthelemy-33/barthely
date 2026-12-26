@@ -1,3 +1,5 @@
+import { getErrorMessage, sendRequest } from './api.js'
+
 const changePasswordForm = document.getElementById('changePasswordForm')
 const changePasswordMessage = document.getElementById('changePasswordMessage')
 
@@ -8,24 +10,20 @@ if (changePasswordForm) {
     const newPassword = document.getElementById('newPassword').value
 
     try {
-      const response = await fetch('/change-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          currentPassword: currentPassword,
-          newPassword: newPassword,
-        }),
+      const response = await sendRequest('/change-password', 'POST', {
+        currentPassword,
+        newPassword,
       })
 
       if (response.ok) {
         changePasswordMessage.textContent = 'Mot de passe changé avec succés '
         changePasswordMessage.classList.remove('hidden')
+        changePasswordMessage.classList.remove('text-red-600')
         changePasswordMessage.classList.add('text-green-600')
       } else {
-        changePasswordMessage.textContent = 'Mot de passe incorrect '
+        changePasswordMessage.textContent = await getErrorMessage(response)
         changePasswordMessage.classList.remove('hidden')
+        changePasswordMessage.classList.remove('text-green-600')
         changePasswordMessage.classList.add('text-red-600')
       }
     } catch (error) {

@@ -1,3 +1,5 @@
+import { sendRequest } from './api.js'
+
 const loginForm = document.getElementById('loginForm')
 const loginError = document.getElementById('loginError')
 
@@ -8,16 +10,7 @@ if (loginForm) {
     const password = document.getElementById('password').value
 
     try {
-      const response = await fetch('/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: email,
-          password: password,
-        }),
-      })
+      const response = await sendRequest('/login', 'POST', { email, password })
       if (!response.ok) {
         throw new Error('Une erreur est survenue')
       }

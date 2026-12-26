@@ -1,0 +1,46 @@
+import vine from '@vinejs/vine'
+
+// Codes interdits : ils masqueraient les pages de l'application
+const reservedCodes = [
+  'admin',
+  'assets',
+  'change-password',
+  'forgot-password',
+  'goToUrl',
+  'login',
+  'logout',
+  'profile',
+  'register',
+  'reset-password',
+  'urls',
+]
+
+const originalUrl = () =>
+  vine
+    .string()
+    .trim()
+    .url({ protocols: ['http', 'https'], require_protocol: true })
+    .maxLength(255)
+
+// Lettres, chiffres et . _ @ - (le premier caractère est une lettre ou un chiffre)
+const shortCode = () =>
+  vine
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9][A-Za-z0-9._@-]*$/)
+    .maxLength(50)
+    .notIn(reservedCodes)
+
+export const createUrlValidator = vine.compile(
+  vine.object({
+    originalUrl: originalUrl(),
+    shortUrl: shortCode().optional(),
+  })
+)
+
+export const updateUrlValidator = vine.compile(
+  vine.object({
+    originalUrl: originalUrl().optional(),
+    shortUrl: shortCode().optional(),
+  })
+)

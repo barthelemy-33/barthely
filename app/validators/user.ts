@@ -14,3 +14,17 @@ export const createUserValidator = vine.compile(
     password: vine.string().minLength(6),
   })
 )
+
+export const resetPasswordValidator = vine.compile(
+  vine.object({
+    token: vine.string(),
+    password: vine.string().minLength(6),
+  })
+)
+
+export const changePasswordValidator = vine.compile(
+  vine.object({
+    currentPassword: vine.string(),
+    newPassword: vine.string().minLength(6),
+  })
+)

@@ -1,10 +1,15 @@
 import User from '#models/user'
-import { createUserValidator } from '#validators/user'
+import {
+  changePasswordValidator,
+  createUserValidator,
+  resetPasswordValidator,
+} from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import string from '@adonisjs/core/helpers/string'
 import { DateTime } from 'luxon'
 import ResetPasswordNotification from '#mails/reset_password_notification'
 import mail from '@adonisjs/mail/services/main'
+import { appUrl } from '../utils/app_url.js'
 
 export default class AuthController {
   // controlleur pour l'inscription
@@ -48,7 +53,7 @@ export default class AuthController {
     user.resetTokenExpiresAt = DateTime.now().plus({ hours: 1 })
     await user.save()
 
-    const resetLink = `http://localhost:3333/reset-password?token=${token}`
+    const resetLink = appUrl(`reset-password?token=${token}`)
     await mail.send(new ResetPasswordNotification(user.email, resetLink))
 
     return response.json({
@@ -59,7 +64,7 @@ export default class AuthController {
   // controlleur d'expiration
 
   async resetPassword({ request, response }: HttpContext) {
-    const { token, password } = request.only(['token', 'password'])
+    const { token, password } = await request.validateUsing(resetPasswordValidator)
 
     const user = await User.findBy('resetToken', token)
 
@@ -81,7 +86,7 @@ export default class AuthController {
 
   async changePassword({ request, response, auth }: HttpContext) {
     const user = auth.user!
-    const { currentPassword, newPassword } = request.only(['currentPassword', 'newPassword'])
+    const { currentPassword, newPassword } = await request.validateUsing(changePasswordValidator)
 
     try {
       await User.verifyCredentials(user.email, currentPassword)

@@ -8,7 +8,16 @@ export default defineConfig({
        * Entrypoints of your application. Each entrypoint will
        * result in a separate bundle.
        */
-      entrypoints: ['resources/css/app.css', 'resources/js/app.js'],
+      entrypoints: [
+        'resources/css/app.css',
+        'resources/js/app.js',
+        'resources/js/changePassword.js',
+        'resources/js/forgot_password.js',
+        'resources/js/login.js',
+        'resources/js/profile.js',
+        'resources/js/register.js',
+        'resources/js/reset_password.js',
+      ],
 
       /**
        * Paths to watch and reload the browser on file change

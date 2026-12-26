@@ -1,3 +1,5 @@
+import { getErrorMessage, sendRequest } from './api.js'
+
 const registerForm = document.getElementById('registerForm')
 const registerError = document.getElementById('registerError')
 
@@ -16,25 +18,21 @@ if (registerForm) {
       return
     }
     try {
-      const response = await fetch('/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          fullName: name,
-          username: username,
-          email: email,
-          password: password,
-        }),
+      const response = await sendRequest('/register', 'POST', {
+        fullName: name,
+        username,
+        email,
+        password,
       })
 
       if (!response.ok) {
-        throw new Error('Une erreur est survenue')
+        registerError.textContent = await getErrorMessage(response)
+        registerError.classList.remove('hidden')
+        return
       }
       window.location.href = '/goToUrl'
     } catch (error) {
-      registerError.textContent = 'Email ou mot de passe incorrect'
+      registerError.textContent = 'Une erreur est survenue, veuillez réessayer'
       registerError.classList.remove('hidden')
     }
   })

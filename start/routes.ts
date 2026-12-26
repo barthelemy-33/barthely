@@ -43,9 +43,12 @@ router.get('/reset-password', async ({ view }) => {
 
 router.post('/forgot-password', [AuthController, 'forgotPassword'])
 router.post('/reset-password', [AuthController, 'resetPassword'])
+
+// Raccourcir un lien ne demande pas de compte
+router.post('/urls', [UrlsController, 'store']).use(middleware.silentAuth())
+
 router
   .group(() => {
-    router.post('/urls', [UrlsController, 'store'])
     router.post('/logout', [AuthController, 'logout'])
     router.get('/urls', [UrlsController, 'index'])
     router.put('/urls/:id', [UrlsController, 'update'])

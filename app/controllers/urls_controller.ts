@@ -4,12 +4,17 @@ import { appUrl } from '../utils/app_url.js'
 import { createUrlValidator, updateUrlValidator } from '#validators/url'
 import QRCode from 'qrcode'
 import Url from '#models/url'
+import { rememberGuestLink } from '#services/guest_links'
+
+// 512 px : assez grand pour être téléchargé et imprimé
+const QR_OPTIONS = { width: 512, margin: 2 }
 
 export default class UrlsController {
-  async store({ request, response, auth }: HttpContext) {
+  // Accessible sans compte : le lien n'a alors pas de propriétaire
+  async store({ request, response, auth, session }: HttpContext) {
     const { originalUrl, shortUrl: custumShortCode } =
       await request.validateUsing(createUrlValidator)
-    const user = auth.user!
+    const user = auth.user
 
     let shortCode: string
     if (custumShortCode) {
@@ -27,8 +32,11 @@ export default class UrlsController {
     }
 
     const shortUrl = appUrl(shortCode)
-    const qrCode = await QRCode.toDataURL(shortUrl)
-    await Url.create({ shortUrl: shortCode, originalUrl, userId: user.id })
+    const qrCode = await QRCode.toDataURL(shortUrl, QR_OPTIONS)
+    const url = await Url.create({ shortUrl: shortCode, originalUrl, userId: user?.id ?? null })
+    if (!user) {
+      rememberGuestLink(session, url)
+    }
     return response.json({ shortUrl, qrCode })
   }
 
@@ -111,8 +119,7 @@ export default class UrlsController {
     const urlsWithQrCode = await Promise.all(
       urls.map(async (url) => {
         const shortUrl = appUrl(url.shortUrl)
-        // 512 px : assez grand pour être téléchargé et imprimé
-        const qrCode = await QRCode.toDataURL(shortUrl, { width: 512, margin: 2 })
+        const qrCode = await QRCode.toDataURL(shortUrl, QR_OPTIONS)
         return {
           id: url.id,
           originalUrl: url.originalUrl,

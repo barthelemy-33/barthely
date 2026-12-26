@@ -2,6 +2,7 @@ import { getErrorMessage, sendRequest } from './api.js'
 
 const form = document.getElementById('urlForm')
 const errorMessage = document.getElementById('errorMessage')
+const result = document.getElementById('result')
 const deleteButtons = document.querySelectorAll('.delete-btn')
 const editButtons = document.querySelectorAll('.edit-btn')
 const editBox = document.getElementById('editBox')
@@ -11,6 +12,25 @@ const editShortUrl = document.getElementById('editShortUrl')
 const cancelEdit = document.getElementById('cancelEdit')
 const editForm = document.getElementById('editForm')
 const editError = document.getElementById('editError')
+
+// Affiche le lien court et son QR code sur la page d'accueil
+
+function showResult({ shortUrl, qrCode }) {
+  const link = document.getElementById('shortUrlLink')
+  link.href = shortUrl
+  link.textContent = shortUrl
+  document.getElementById('qrImage').src = qrCode
+  document.getElementById('copyButton').dataset.url = shortUrl
+
+  const download = document.getElementById('qrDownload')
+  download.href = qrCode
+  download.download = `qr-${shortUrl.split('/').pop()}.png`
+
+  document.getElementById('guestHint').classList.add('hidden')
+  form.reset()
+  result.classList.remove('hidden')
+  result.focus()
+}
 
 // Evenement qui va generer un shortCode et qrcode
 
@@ -27,7 +47,13 @@ if (form) {
         errorMessage.classList.remove('hidden')
         return
       }
-      window.location.href = '/goToUrl'
+
+      // Connecté : le lien est dans l'historique. Sans compte : on l'affiche ici.
+      if (result) {
+        showResult(await response.json())
+      } else {
+        window.location.href = '/goToUrl'
+      }
     } catch (err) {
       errorMessage.textContent = 'Impossible de raccourcir ce lien. Vérifie l’URL et réessaie.'
       errorMessage.classList.remove('hidden')

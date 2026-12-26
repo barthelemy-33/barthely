@@ -130,11 +130,48 @@
       </form>
 
       @if(!auth.user)
-        <p class="mt-4 text-center text-sm text-sand-11">
-          <a href="/login" class="text-primary hover:underline">Connecte-toi</a>
-          ou
-          <a href="/register" class="text-primary hover:underline">crée un compte</a>
-          pour raccourcir et gérer tes liens.
+        <!-- Résultat affiché sur place aux visiteurs sans compte -->
+        <section
+          id="result"
+          tabindex="-1"
+          aria-label="Lien raccourci"
+          class="hidden mt-8 rounded-xl border border-sand-4 bg-sand-1 p-6 focus:outline-none"
+        >
+          <div class="flex flex-col sm:flex-row items-center gap-6">
+            <img id="qrImage" alt="QR code du lien court" class="w-36 h-36 rounded-lg border border-sand-4" />
+            <div class="flex-1 min-w-0 text-center sm:text-left">
+              <p class="text-sm text-sand-11 mb-1">
+                Ton lien raccourci :
+              </p>
+              <a
+                id="shortUrlLink"
+                target="_blank"
+                rel="noopener"
+                class="text-lg font-medium text-primary break-all hover:underline"
+              ></a>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-4">
+                <button
+                  id="copyButton"
+                  type="button"
+                  class="copy-btn text-sm px-3 py-1.5 rounded-md border border-sand-6 hover:bg-sand-3 transition"
+                >Copier</button>
+                <a
+                  id="qrDownload"
+                  class="text-sm px-3 py-1.5 rounded-md border border-sand-6 hover:bg-sand-3 transition"
+                >Télécharger le QR</a>
+              </div>
+            </div>
+          </div>
+          <p class="mt-6 pt-4 border-t border-sand-4 text-sm text-sand-11 text-center">
+            <a href="/register" class="text-primary hover:underline">Crée un compte</a>
+            pour retrouver ce lien dans ton historique, le modifier ou le supprimer.
+          </p>
+        </section>
+
+        <p id="guestHint" class="mt-4 text-center text-sm text-sand-11">
+          Pas besoin de compte pour raccourcir un lien.
+          <a href="/register" class="text-primary hover:underline">Inscris-toi</a>
+          pour garder ton historique.
         </p>
       @end
     </main>

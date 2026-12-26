@@ -9,27 +9,32 @@ import string from '@adonisjs/core/helpers/string'
 import { DateTime } from 'luxon'
 import ResetPasswordNotification from '#mails/reset_password_notification'
 import mail from '@adonisjs/mail/services/main'
+import { claimGuestLinks } from '#services/guest_links'
 import { appUrl } from '../utils/app_url.js'
 
 export default class AuthController {
   // controlleur pour l'inscription
-  async register({ request, response, auth }: HttpContext) {
+  async register({ request, response, auth, session }: HttpContext) {
     const data = await request.validateUsing(createUserValidator)
     const user = await User.create(data)
     await auth.use('web').login(user)
+    await claimGuestLinks(session, user)
     return response.json({ user })
   }
   // Controlleur pour la connexion
-  async login({ request, response, auth }: HttpContext) {
+  async login({ request, response, auth, session }: HttpContext) {
     const { email, password } = request.only(['email', 'password'])
 
+    let user: User
     try {
-      const user = await User.verifyCredentials(email, password)
-      await auth.use('web').login(user)
-      return response.json({ user })
+      user = await User.verifyCredentials(email, password)
     } catch {
       return response.unauthorized({ message: 'Identifiants invalides' })
     }
+
+    await auth.use('web').login(user)
+    await claimGuestLinks(session, user)
+    return response.json({ user })
   }
 
   // Controlleur pour la deconnexion

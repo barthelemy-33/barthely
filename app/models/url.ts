@@ -11,7 +11,7 @@ export default class Url extends BaseModel {
   declare shortUrl: string
 
   @column()
-  declare userId: number
+  declare userId: number | null // null : lien créé sans compte
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

@@ -1,0 +1,55 @@
+# Déploiement sur Render (offre gratuite), avec la base de données sur Neon.
+# Les variables "sync: false" sont demandées par Render à la création du service.
+services:
+  - type: web
+    name: barthely
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build && cd build && npm ci --omit=dev
+    startCommand: cd build && node ace migration:run --force && node bin/server.js
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TZ
+        value: UTC
+      - key: LOG_LEVEL
+        value: info
+      - key: APP_KEY
+        generateValue: true
+      - key: SESSION_DRIVER
+        value: cookie
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      # Base de données Neon (adresse directe, sans "-pooler" : les migrations en ont besoin)
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      # Emails : l'offre gratuite de Render bloque les ports 25, 465 et 587
+      - key: MAIL_MAILER
+        value: smtp
+      - key: MAIL_FROM_NAME
+        value: Barthely
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: SMTP_PORT
+        value: "2525"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false

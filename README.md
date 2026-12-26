@@ -96,6 +96,12 @@ node bin/server.js
 
 Les variables d'environnement doivent être définies sur le serveur, avec `NODE_ENV=production`.
 
+### Render et Neon
+
+Le fichier [render.yaml](render.yaml) décrit tout le service. Sur Render, choisis
+**New > Blueprint**, sélectionne le dépôt, puis donne les accès à la base Neon et au service
+d'email. L'adresse du site est détectée automatiquement et les migrations se lancent au démarrage.
+
 ## Structure
 
 ```text

@@ -1,4 +1,4 @@
-import { sendRequest } from './api.js'
+import { getErrorMessage, sendRequest } from './api.js'
 import './password_toggle.js'
 
 const loginForm = document.getElementById('loginForm')
@@ -13,11 +13,16 @@ if (loginForm) {
     try {
       const response = await sendRequest('/login', 'POST', { email, password })
       if (!response.ok) {
-        throw new Error('Une erreur est survenue')
+        loginError.textContent =
+          response.status === 401
+            ? 'Email ou mot de passe incorrect'
+            : await getErrorMessage(response)
+        loginError.classList.remove('hidden')
+        return
       }
       window.location.href = '/goToUrl'
     } catch (err) {
-      loginError.textContent = 'Email ou mot de passe incorrect'
+      loginError.textContent = 'Une erreur est survenue, veuillez réessayer'
       loginError.classList.remove('hidden')
     }
   })

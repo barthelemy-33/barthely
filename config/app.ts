@@ -15,7 +15,16 @@ export const appKey = new Secret(env.get('APP_KEY'))
 /**
  * The configuration settings used by the HTTP server
  */
+const proxyHops = env.get('TRUST_PROXY_HOPS', 0)
+
 export const http = defineConfig({
+  /**
+   * Derrière un proxy, l'adresse IP du visiteur est dans X-Forwarded-For.
+   * On ne fait confiance qu'au nombre de proxys indiqué, sinon un visiteur
+   * pourrait inventer son adresse.
+   */
+  trustProxy: (_address: string, distance: number) => distance < proxyHops,
+
   generateRequestId: true,
   allowMethodSpoofing: false,
 

@@ -11,12 +11,13 @@ const UrlsController = () => import('#controllers/urls_controller')
 const AuthController = () => import('#controllers/auth_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
+import { accountThrottle, createLinkThrottle } from '#start/limiter'
 
 // silentAuth : la page reste publique, mais le menu change si on est connecté
 router.on('/').render('pages/home').use(middleware.silentAuth())
 
-router.post('/register', [AuthController, 'register'])
-router.post('/login', [AuthController, 'login'])
+router.post('/register', [AuthController, 'register']).use(accountThrottle)
+router.post('/login', [AuthController, 'login']).use(accountThrottle)
 router.get('/login', async ({ view }) => {
   return view.render('pages/login')
 })
@@ -41,11 +42,11 @@ router.get('/reset-password', async ({ view }) => {
   return view.render('pages/reset_password')
 })
 
-router.post('/forgot-password', [AuthController, 'forgotPassword'])
-router.post('/reset-password', [AuthController, 'resetPassword'])
+router.post('/forgot-password', [AuthController, 'forgotPassword']).use(accountThrottle)
+router.post('/reset-password', [AuthController, 'resetPassword']).use(accountThrottle)
 
 // Raccourcir un lien ne demande pas de compte
-router.post('/urls', [UrlsController, 'store']).use(middleware.silentAuth())
+router.post('/urls', [UrlsController, 'store']).use([middleware.silentAuth(), createLinkThrottle])
 
 router
   .group(() => {

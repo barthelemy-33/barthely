@@ -17,19 +17,8 @@ const shieldConfig = defineConfig({
    */
   csrf: {
     enabled: true,
-    exceptRoutes: [
-      '/urls',
-      '/register',
-      '/login',
-      '/logout',
-      '/forgot-password',
-      '/reset-password',
-      '/urls/:id',
-      '/change-password',
-      '/forgot-password',
-      '/reset-password',
-    ],
-    enableXsrfCookie: false,
+    exceptRoutes: [],
+    enableXsrfCookie: true,
     methods: ['POST', 'PUT', 'PATCH', 'DELETE'],
   },
 

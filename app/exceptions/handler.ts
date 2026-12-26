@@ -1,5 +1,6 @@
 import app from '@adonisjs/core/services/app'
 import { HttpContext, ExceptionHandler } from '@adonisjs/core/http'
+import { errors as shieldErrors } from '@adonisjs/shield'
 import type { StatusPageRange, StatusPageRenderer } from '@adonisjs/core/types/http'
 
 export default class HttpExceptionHandler extends ExceptionHandler {
@@ -34,6 +35,13 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * response to the client
    */
   async handle(error: unknown, ctx: HttpContext) {
+    // Par défaut, Shield redirige : fetch prendrait cette réponse pour un succès
+    if (error instanceof shieldErrors.E_BAD_CSRF_TOKEN) {
+      return ctx.response
+        .status(403)
+        .json({ message: 'La page a expiré, recharge-la puis réessaie' })
+    }
+
     return super.handle(error, ctx)
   }
 

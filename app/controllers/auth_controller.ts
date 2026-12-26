@@ -2,14 +2,15 @@ import User from '#models/user'
 import {
   changePasswordValidator,
   createUserValidator,
+  forgotPasswordValidator,
   resetPasswordValidator,
 } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
-import string from '@adonisjs/core/helpers/string'
 import { DateTime } from 'luxon'
 import ResetPasswordNotification from '#mails/reset_password_notification'
 import mail from '@adonisjs/mail/services/main'
 import { claimGuestLinks } from '#services/guest_links'
+import { createResetToken, hashResetToken } from '#services/reset_token'
 import { appUrl } from '../utils/app_url.js'
 
 export default class AuthController {
@@ -46,23 +47,23 @@ export default class AuthController {
   // Controlleur qui va gerer la route de la generation d'un token
 
   async forgotPassword({ request, response }: HttpContext) {
-    const email = request.input('email')
+    const { email } = await request.validateUsing(forgotPasswordValidator)
     const user = await User.findBy('email', email)
 
-    if (!user) {
-      return response.notFound({ message: 'Aucun compte avec cet email' })
+    if (user) {
+      const { token, hash } = createResetToken()
+      user.resetToken = hash
+      user.resetTokenExpiresAt = DateTime.now().plus({ hours: 1 })
+      await user.save()
+
+      // sendLater : la réponse n'attend pas l'envoi, qui trahirait l'existence du compte
+      const resetLink = appUrl(`reset-password?token=${token}`)
+      await mail.sendLater(new ResetPasswordNotification(user.email, resetLink))
     }
 
-    const token = string.generateRandom(32)
-    user.resetToken = token
-    user.resetTokenExpiresAt = DateTime.now().plus({ hours: 1 })
-    await user.save()
-
-    const resetLink = appUrl(`reset-password?token=${token}`)
-    await mail.send(new ResetPasswordNotification(user.email, resetLink))
-
+    // Même réponse dans tous les cas, pour ne pas révéler qui a un compte
     return response.json({
-      message: 'Un lien de réinitialisation a été généré (voir la console du serveur)',
+      message: 'Si un compte existe avec cet email, un lien vient de lui être envoyé',
     })
   }
 
@@ -71,7 +72,7 @@ export default class AuthController {
   async resetPassword({ request, response }: HttpContext) {
     const { token, password } = await request.validateUsing(resetPasswordValidator)
 
-    const user = await User.findBy('resetToken', token)
+    const user = await User.findBy('resetToken', hashResetToken(token))
 
     if (!user) {
       return response.badRequest({ message: 'Jeton invalide' })

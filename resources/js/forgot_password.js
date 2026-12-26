@@ -10,8 +10,7 @@ if (forgotPasswordForm) {
     try {
       const response = await sendRequest('/forgot-password', 'POST', { email: forgotEmail })
       if (response.ok) {
-        forgotPasswordMessage.textContent =
-          'Email envoyé avec succès, vérifiez votre boîte de réception'
+        forgotPasswordMessage.textContent = (await response.json()).message
         forgotPasswordMessage.classList.remove('hidden')
       } else {
         forgotPasswordMessage.textContent = await getErrorMessage(response)

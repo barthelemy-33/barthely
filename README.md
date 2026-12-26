@@ -1,83 +1,113 @@
-# URL Shortener avec AdonisJS & QR Code Generator
+# Barthely — raccourcisseur d'URL et QR codes
 
-Un projet éducatif pour créer un raccourcisseur d'URL avec génération de QR codes.
+Colle une URL longue, obtiens un lien court et son QR code, sans créer de compte.
+Avec un compte, tu retrouves tous tes liens et tu peux changer leur destination
+**sans réimprimer le QR code**.
 
-## 🎯 Objectifs du projet
+![Page d'accueil](docs/accueil.png)
 
-- Créer une application de raccourcissement d'URL avec AdonisJS
-- Générer des QR codes pour les URLs raccourcies
-- Développer une interface utilisateur intuitive
-- Mettre en pratique les concepts de routing et controllers
+## Fonctionnalités
 
-## 📋 Fonctionnalités à implémenter
+- **Liens courts** avec un code automatique de 6 caractères ou un code au choix
+- **QR code** pour chaque lien, à télécharger en PNG
+- **Utilisable sans compte** : les liens créés avant l'inscription rejoignent ensuite l'historique
+- **Historique** : copier, modifier et supprimer ses liens
+- **Comptes** : inscription, connexion, profil, mot de passe oublié par email
+- **Rôle administrateur** : une route JSON liste tous les liens (`GET /admin/urls`)
+- Interface adaptée au mobile
 
-- [ ] Formulaire de saisie d'URL
-- [ ] Génération d'URLs courtes uniques
-- [ ] Création de QR codes
-- [ ] Page d'affichage des résultats
-- [ ] Redirection vers les URLs originales
+| Mes liens | Inscription |
+| --- | --- |
+| ![Historique des liens](docs/mes-liens.png) | ![Page d'inscription](docs/inscription.png) |
 
-## 🛠️ Installation
+## Technologies
+
+| Rôle | Outil |
+| --- | --- |
+| Serveur | [AdonisJS 6](https://adonisjs.com) et TypeScript |
+| Base de données | PostgreSQL avec Lucid |
+| Pages | Edge, Tailwind CSS 4 et JavaScript, compilés par Vite |
+| Tests | Japa |
+
+## Choix techniques
+
+- **Validation côté serveur** de toutes les données, avec des messages en français. Seules les
+  adresses `http(s)` sont acceptées, et les codes qui masqueraient une page (`login`, `profile`…)
+  sont réservés.
+- **Chaque lien appartient à son auteur** : personne d'autre ne peut le modifier ni le supprimer.
+- **Mots de passe** hachés avec scrypt. Le jeton de réinitialisation est haché en base, expire
+  après une heure et ne sert qu'une fois.
+- **« Mot de passe oublié »** répond toujours la même chose, pour ne pas révéler qui a un compte.
+- **Protection CSRF** sur tous les formulaires.
+- **Limites de requêtes** : 20 liens par heure et par adresse IP sans compte, 100 par utilisateur
+  connecté, et 20 actions de compte par quart d'heure et par adresse IP.
+
+## Installation
+
+Il faut Node.js 22 ou plus récent et PostgreSQL.
 
 ```bash
-npm init adonis-ts-app@latest url-shortener
-cd url-shortener
-npm install @adonisjs/view
-npm install qrcode
-
-📦 Packages nécessaires
-@adonisjs/view - Pour le templating avec Edge
-qrcode - Pour la génération des QR codes
-
-
-GitHub Copilot
-📦 Packages nécessaires
-@adonisjs/view - Pour le templating avec Edge
-qrcode - Pour la génération des QR codes
-
-📚 Documentation utile
-AdonisJS Documentation
-QRCode Documentation
-Edge Templates
-
-✨ Points à développer
-
-1. Routes (start/routes.ts)
-Route pour la page d'accueil
-Route pour le raccourcissement d'URL
-Route pour la redirection
-Route pour la génération de QR code
-
-2. Controllers
-ShortUrlController: Gestion des URLs
-QrCodeController: Génération des QR codes
-
-3. Vues
-Layout principal
-Page d'accueil avec formulaire
-Page de résultats
-Composants header/footer
-
-🎨 Interface utilisateur
-L'interface doit inclure:
-
-Un formulaire de saisie d'URL
-Un affichage clair de l'URL raccourcie
-Le QR code généré
-Un design responsive et intuitif
-
-
-💡 Conseils
-Utilisez TailwindCSS pour le styling (déjà inclus dans AdonisJS)
-Testez vos URLs avant de les raccourcir
-Générez des codes courts uniques
-Gérez les erreurs proprement
-Commentez votre code
-
-📝 Critères d'évaluation
-Fonctionnalité du raccourcissement d'URL
-Génération correcte des QR codes
-Qualité du code et organisation
-Interface utilisateur et expérience utilisateur
-Gestion des erreurs
+git clone <adresse-du-dépôt>
+cd <dossier-du-dépôt>
+npm ci
+cp .env.example .env
+node ace generate:key
 ```
+
+Remplis ensuite `.env` avec les accès à ta base et à ton serveur d'email, crée la base, puis :
+
+```bash
+node ace migration:run
+npm run dev
+```
+
+L'application est sur <http://localhost:3333>.
+
+### Variables à connaître
+
+| Variable | Rôle |
+| --- | --- |
+| `APP_URL` | Adresse réelle du site, utilisée dans les QR codes et les emails |
+| `SHORT_DOMAIN` | Domaine affiché dans les liens courts (celui de `APP_URL` par défaut) |
+| `TRUST_PROXY_HOPS` | Nombre de proxys devant l'app en production, souvent `1` |
+| `SMTP_*`, `MAIL_*` | Envoi des emails |
+
+## Tests
+
+Les tests utilisent une base séparée, `barthely_test`, à créer une seule fois :
+
+```bash
+createdb barthely_test
+npm test
+```
+
+Ils refusent de démarrer si le nom de la base ne finit pas par `_test`.
+
+## Mise en production
+
+```bash
+npm ci
+npm run build
+cd build
+npm ci --omit=dev
+node ace migration:run --force
+node bin/server.js
+```
+
+Les variables d'environnement doivent être définies sur le serveur, avec `NODE_ENV=production`.
+
+## Structure
+
+```text
+app/controllers   actions des routes
+app/services      liens des visiteurs, jetons de réinitialisation
+app/validators    règles de validation
+resources/views   pages et composants Edge
+resources/js      JavaScript des pages
+start             routes, limites, messages de validation
+tests             tests unitaires et fonctionnels
+```
+
+## Auteur
+
+Conçu et développé par Barthe Nsiala, dans le cadre de la formation Kadea Academy.

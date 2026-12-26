@@ -1,0 +1,162 @@
+import { test } from '@japa/runner'
+import mail from '@adonisjs/mail/services/main'
+import hash from '@adonisjs/core/services/hash'
+import { DateTime } from 'luxon'
+import Url from '#models/url'
+import User from '#models/user'
+import ResetPasswordNotification from '#mails/reset_password_notification'
+import { hashResetToken } from '#services/reset_token'
+import { createUser, isolateTests } from '#tests/helpers'
+
+const alice = {
+  fullName: 'Alice Test',
+  username: 'alice',
+  email: 'alice@example.com',
+  password: 'secret1',
+}
+
+test.group('Inscription et connexion', (group) => {
+  isolateTests(group)
+
+  test('crée un compte sans jamais renvoyer le mot de passe', async ({ client, assert }) => {
+    const response = await client.post('/register').json(alice).withCsrfToken()
+
+    response.assertStatus(200)
+    assert.notProperty(response.body().user, 'password')
+    const user = await User.findByOrFail('email', alice.email)
+    assert.isTrue(await hash.verify(user.password, 'secret1'))
+  })
+
+  test('refuse un {field} déjà utilisé')
+    .with([
+      { field: 'email', data: { ...alice, username: 'autre' } },
+      { field: 'username', data: { ...alice, email: 'autre@example.com' } },
+    ])
+    .run(async ({ client, assert }, { field, data }) => {
+      await createUser('alice')
+      const response = await client.post('/register').json(data).accept('json').withCsrfToken()
+
+      response.assertStatus(422)
+      assert.equal(response.body().errors[0].field, field)
+    })
+
+  test('les liens créés avant l’inscription rejoignent le compte', async ({ client, assert }) => {
+    const guestLink = await Url.create({
+      shortUrl: 'avant',
+      originalUrl: 'https://example.com',
+      userId: null,
+    })
+    const response = await client
+      .post('/register')
+      .json(alice)
+      .withSession({ guestUrlIds: [guestLink.id] })
+      .withCsrfToken()
+
+    response.assertStatus(200)
+    await guestLink.refresh()
+    assert.equal(guestLink.userId, response.body().user.id)
+  })
+
+  test('le lien d’un autre compte ne change jamais de propriétaire', async ({ client, assert }) => {
+    const bob = await createUser('bob')
+    const link = await Url.create({
+      shortUrl: 'bob1',
+      originalUrl: 'https://example.com',
+      userId: bob.id,
+    })
+    await client
+      .post('/register')
+      .json(alice)
+      .withSession({ guestUrlIds: [link.id] })
+      .withCsrfToken()
+
+    await link.refresh()
+    assert.equal(link.userId, bob.id)
+  })
+
+  test('accepte le bon mot de passe et refuse le mauvais', async ({ client }) => {
+    await createUser('alice')
+    const login = (password: string) =>
+      client.post('/login').json({ email: alice.email, password }).withCsrfToken()
+
+    const accepted = await login('secret1')
+    accepted.assertStatus(200)
+    const refused = await login('mauvais')
+    refused.assertStatus(401)
+  })
+})
+
+test.group('Mot de passe', (group) => {
+  isolateTests(group)
+  group.each.teardown(() => mail.restore())
+
+  test('« mot de passe oublié » ne révèle pas qui a un compte', async ({ client, assert }) => {
+    const { mails } = mail.fake()
+    await createUser('alice')
+    const ask = (email: string) => client.post('/forgot-password').json({ email }).withCsrfToken()
+
+    const known = await ask(alice.email)
+    const unknown = await ask('inconnu@example.com')
+
+    assert.equal(known.status(), 200)
+    assert.equal(unknown.status(), 200)
+    assert.deepEqual(known.body(), unknown.body())
+    mails.assertQueuedCount(ResetPasswordNotification, 1)
+  })
+
+  test('le jeton marche une seule fois et n’est pas stocké en clair', async ({
+    client,
+    assert,
+  }) => {
+    const user = await createUser('alice')
+    user.merge({
+      resetToken: hashResetToken('jeton'),
+      resetTokenExpiresAt: DateTime.now().plus({ hours: 1 }),
+    })
+    await user.save()
+    assert.notEqual(user.resetToken, 'jeton')
+
+    const reset = () =>
+      client.post('/reset-password').json({ token: 'jeton', password: 'nouveau1' }).withCsrfToken()
+
+    const first = await reset()
+    first.assertStatus(200)
+    await user.refresh()
+    assert.isTrue(await hash.verify(user.password, 'nouveau1'))
+
+    const second = await reset()
+    second.assertStatus(400)
+  })
+
+  test('refuse un jeton expiré', async ({ client }) => {
+    const user = await createUser('alice')
+    user.merge({
+      resetToken: hashResetToken('jeton'),
+      resetTokenExpiresAt: DateTime.now().minus({ minutes: 1 }),
+    })
+    await user.save()
+
+    const response = await client
+      .post('/reset-password')
+      .json({ token: 'jeton', password: 'nouveau1' })
+      .withCsrfToken()
+    response.assertStatus(400)
+  })
+
+  test('changer de mot de passe demande l’actuel', async ({ client, assert }) => {
+    const user = await createUser('alice')
+    const change = (currentPassword: string) =>
+      client
+        .post('/change-password')
+        .json({ currentPassword, newPassword: 'nouveau1' })
+        .loginAs(user)
+        .withCsrfToken()
+
+    const refused = await change('mauvais')
+    refused.assertStatus(400)
+    const accepted = await change('secret1')
+    accepted.assertStatus(200)
+    await user.refresh()
+    assert.isTrue(await hash.verify(user.password, 'nouveau1'))
+  })
+})

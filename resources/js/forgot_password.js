@@ -1,4 +1,4 @@
-import { sendRequest } from './api.js'
+import { getErrorMessage, sendRequest } from './api.js'
 
 const forgotPasswordForm = document.getElementById('forgotPasswordForm')
 const forgotPasswordMessage = document.getElementById('forgotPasswordMessage')
@@ -12,6 +12,9 @@ if (forgotPasswordForm) {
       if (response.ok) {
         forgotPasswordMessage.textContent =
           'Email envoyé avec succès, vérifiez votre boîte de réception'
+        forgotPasswordMessage.classList.remove('hidden')
+      } else {
+        forgotPasswordMessage.textContent = await getErrorMessage(response)
         forgotPasswordMessage.classList.remove('hidden')
       }
     } catch (error) {

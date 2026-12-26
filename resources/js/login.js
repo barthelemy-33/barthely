@@ -1,4 +1,5 @@
 import { sendRequest } from './api.js'
+import './password_toggle.js'
 
 const loginForm = document.getElementById('loginForm')
 const loginError = document.getElementById('loginError')

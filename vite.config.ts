@@ -1,8 +1,10 @@
 import { defineConfig } from 'vite'
 import adonisjs from '@adonisjs/vite/client'
+import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [
+    tailwindcss(),
     adonisjs({
       /**
        * Entrypoints of your application. Each entrypoint will
@@ -14,7 +16,6 @@ export default defineConfig({
         'resources/js/changePassword.js',
         'resources/js/forgot_password.js',
         'resources/js/login.js',
-        'resources/js/profile.js',
         'resources/js/register.js',
         'resources/js/reset_password.js',
       ],

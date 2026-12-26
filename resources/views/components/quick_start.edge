@@ -1,0 +1,18 @@
+{{-- Bouton flottant de l'accueil. Au survol, chaque icône s'élargit et montre son nom. --}}
+<div
+  id="quickStart"
+  class="invisible fixed right-4 bottom-4 z-20 flex translate-y-4 items-center gap-2 rounded-2xl border border-white/20 bg-night p-2 text-white opacity-0 shadow-xl transition-all duration-300 motion-reduce:transition-none sm:right-6 sm:bottom-6"
+>
+  <span class="hidden px-3 font-semibold sm:block">Commence ici :</span>
+  @each(item in [{ mode: 'link', icon: 'link', label: 'Lien court' }, { mode: 'qr', icon: 'qr', label: 'QR code' }])
+    <button
+      type="button"
+      data-start="{{ item.mode }}"
+      aria-label="{{ item.label }}"
+      class="start-btn group flex h-12 items-center rounded-xl bg-white px-3.5 font-semibold text-night hover:bg-primary hover:text-white focus-visible:bg-primary focus-visible:text-white focus-visible:outline-white transition-colors duration-300"
+    >
+      @!icon({ name: item.icon, size: 'size-5' })
+      <span class="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 ease-out group-hover:max-w-28 group-hover:pl-2.5 group-hover:opacity-100 group-focus-visible:max-w-28 group-focus-visible:pl-2.5 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:none)]:max-w-28 [@media(hover:none)]:pl-2.5 [@media(hover:none)]:opacity-100">{{ item.label }}</span>
+    </button>
+  @end
+</div>

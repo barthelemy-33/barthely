@@ -1,4 +1,5 @@
 import { getErrorMessage, sendRequest } from './api.js'
+import './password_toggle.js'
 
 const changePasswordForm = document.getElementById('changePasswordForm')
 const changePasswordMessage = document.getElementById('changePasswordMessage')
@@ -16,7 +17,8 @@ if (changePasswordForm) {
       })
 
       if (response.ok) {
-        changePasswordMessage.textContent = 'Mot de passe changé avec succés '
+        changePasswordMessage.textContent = 'Mot de passe changé avec succès'
+        changePasswordForm.reset()
         changePasswordMessage.classList.remove('hidden')
         changePasswordMessage.classList.remove('text-red-600')
         changePasswordMessage.classList.add('text-green-600')
@@ -27,7 +29,7 @@ if (changePasswordForm) {
         changePasswordMessage.classList.add('text-red-600')
       }
     } catch (error) {
-      changePasswordMessage.textContent = 'Une erreur est survenue veillez réessayer '
+      changePasswordMessage.textContent = 'Une erreur est survenue, veuillez réessayer'
       changePasswordMessage.classList.remove('hidden')
       changePasswordMessage.classList.add('text-red-600')
     }

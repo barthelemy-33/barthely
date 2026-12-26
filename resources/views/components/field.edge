@@ -1,0 +1,38 @@
+{{-- Champ de formulaire. Props : id, label, type, autocomplete, minlength et hint (optionnels) --}}
+<div>
+  <label for="{{ id }}" class="mb-1.5 block text-sm font-medium">{{ label }}</label>
+  <div class="relative">
+    <input
+      type="{{ type }}"
+      id="{{ id }}"
+      name="{{ id }}"
+      autocomplete="{{ autocomplete }}"
+      @if(typeof minlength !== 'undefined')
+        minlength="{{ minlength }}"
+      @end
+      @if(typeof hint !== 'undefined')
+        aria-describedby="{{ id }}Hint"
+      @end
+      required
+      class="w-full rounded-lg border border-sand-9 bg-white py-3 pl-4 {{ type === 'password' ? 'pr-12' : 'pr-4' }} focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/25"
+    />
+    @if(type === 'password')
+      <button
+        type="button"
+        data-target="{{ id }}"
+        aria-label="Afficher le mot de passe"
+        class="password-toggle absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-sand-11 hover:text-primary transition"
+      >
+        <span class="eye-open">
+          @!icon({ name: 'eye', size: 'size-5' })
+        </span>
+        <span class="eye-closed hidden">
+          @!icon({ name: 'eye-off', size: 'size-5' })
+        </span>
+      </button>
+    @end
+  </div>
+  @if(typeof hint !== 'undefined')
+    <p id="{{ id }}Hint" class="mt-1.5 text-xs text-sand-11">{{ hint }}</p>
+  @end
+</div>

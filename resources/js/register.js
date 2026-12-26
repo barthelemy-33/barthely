@@ -1,4 +1,5 @@
 import { getErrorMessage, sendRequest } from './api.js'
+import './password_toggle.js'
 
 const registerForm = document.getElementById('registerForm')
 const registerError = document.getElementById('registerError')
@@ -13,7 +14,7 @@ if (registerForm) {
     const confirmPassword = document.getElementById('confirmPassword').value
 
     if (password !== confirmPassword) {
-      registerError.textContent = 'Mot de passe est different de confirme password'
+      registerError.textContent = 'Les deux mots de passe sont différents'
       registerError.classList.remove('hidden')
       return
     }

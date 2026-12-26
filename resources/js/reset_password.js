@@ -1,4 +1,5 @@
 import { getErrorMessage, sendRequest } from './api.js'
+import './password_toggle.js'
 
 const resetPasswordForm = document.getElementById('resetPasswordForm')
 const resetPasswordMessage = document.getElementById('resetPasswordMessage')
@@ -16,7 +17,8 @@ if (resetPasswordForm) {
         password: newResetPassword,
       })
       if (response.ok) {
-        resetPasswordMessage.textContent = 'Mot de passe modifié avec succès,'
+        resetPasswordMessage.textContent =
+          'Mot de passe modifié avec succès, redirection vers la connexion…'
         resetPasswordMessage.classList.remove('hidden')
 
         setTimeout(() => {

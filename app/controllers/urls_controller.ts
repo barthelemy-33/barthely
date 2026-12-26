@@ -1,6 +1,6 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { generateShortCode } from '../utils/short_code.js'
-import { appUrl } from '../utils/app_url.js'
+import { appUrl, shortLabel } from '../utils/app_url.js'
 import { createUrlValidator, updateUrlValidator } from '#validators/url'
 import QRCode from 'qrcode'
 import Url from '#models/url'
@@ -37,7 +37,7 @@ export default class UrlsController {
     if (!user) {
       rememberGuestLink(session, url)
     }
-    return response.json({ shortUrl, qrCode })
+    return response.json({ shortUrl, label: shortLabel(shortCode), qrCode })
   }
 
   // la fonction va rediriger vers le vrai url
@@ -125,6 +125,7 @@ export default class UrlsController {
           originalUrl: url.originalUrl,
           shortUrl: url.shortUrl,
           fullShortUrl: shortUrl,
+          label: shortLabel(url.shortUrl),
           qrCode: qrCode,
         }
       })

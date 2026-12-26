@@ -3,6 +3,8 @@ import { getErrorMessage, sendRequest } from './api.js'
 const form = document.getElementById('urlForm')
 const errorMessage = document.getElementById('errorMessage')
 const result = document.getElementById('result')
+const createPanel = document.getElementById('createPanel')
+const modeButtons = document.querySelectorAll('.mode-btn')
 const deleteButtons = document.querySelectorAll('.delete-btn')
 const editButtons = document.querySelectorAll('.edit-btn')
 const editBox = document.getElementById('editBox')
@@ -15,21 +17,94 @@ const editError = document.getElementById('editError')
 
 // Affiche le lien court et son QR code sur la page d'accueil
 
-function showResult({ shortUrl, qrCode }) {
+function showResult({ shortUrl, label, qrCode }) {
   const link = document.getElementById('shortUrlLink')
   link.href = shortUrl
-  link.textContent = shortUrl
-  document.getElementById('qrImage').src = qrCode
+  link.textContent = label
+
+  const qrImage = document.getElementById('qrImage')
+  qrImage.src = qrCode
+  qrImage.alt = `QR code du lien ${label}`
+
   document.getElementById('copyButton').dataset.url = shortUrl
 
   const download = document.getElementById('qrDownload')
   download.href = qrCode
   download.download = `qr-${shortUrl.split('/').pop()}.png`
 
-  document.getElementById('guestHint').classList.add('hidden')
   form.reset()
-  result.classList.remove('hidden')
+  createPanel.classList.add('hidden')
+  result.classList.replace('hidden', 'flex')
   result.focus()
+}
+
+// Revient au formulaire après un résultat
+
+function showForm() {
+  result.classList.replace('flex', 'hidden')
+  createPanel.classList.remove('hidden')
+}
+
+if (result) {
+  document.getElementById('newLinkButton').addEventListener('click', () => {
+    showForm()
+    document.getElementById('originalUrl').focus()
+  })
+}
+
+// Onglets "Lien court" et "QR code"
+
+const modes = {
+  link: { title: 'Raccourcis un lien long', submit: 'Raccourcir le lien' },
+  qr: { title: 'Crée un QR code', submit: 'Créer le QR code' },
+}
+
+modeButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    const mode = button.dataset.mode
+    modeButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)))
+    document.getElementById('formTitle').textContent = modes[mode].title
+    document.getElementById('submitLabel').textContent = modes[mode].submit
+
+    // Le code au choix ne concerne que les liens courts
+    document.getElementById('shortUrlField').classList.toggle('hidden', mode === 'qr')
+    document.getElementById('shortUrl').value = ''
+    errorMessage.classList.add('hidden')
+    showForm()
+  })
+})
+
+// Bouton flottant : choisit l'onglet et ramène au formulaire
+
+const quickStart = document.getElementById('quickStart')
+
+if (quickStart) {
+  document.querySelectorAll('.start-btn').forEach((button) => {
+    button.addEventListener('click', () => {
+      document.querySelector(`.mode-btn[data-mode="${button.dataset.start}"]`).click()
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      createPanel.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' })
+      document.getElementById('originalUrl').focus({ preventScroll: true })
+    })
+  })
+
+  // Visible seulement quand ni le formulaire ni le pied de page ne sont à l'écran
+  const onScreen = new Set()
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        onScreen.add(entry.target)
+      } else {
+        onScreen.delete(entry.target)
+      }
+    })
+    const hide = onScreen.size > 0
+    quickStart.classList.toggle('invisible', hide)
+    quickStart.classList.toggle('opacity-0', hide)
+    quickStart.classList.toggle('translate-y-4', hide)
+  })
+  observer.observe(createPanel.parentElement)
+  observer.observe(document.querySelector('footer'))
 }
 
 // Evenement qui va generer un shortCode et qrcode
@@ -40,6 +115,8 @@ if (form) {
     errorMessage.classList.add('hidden')
     const originalUrl = document.getElementById('originalUrl').value
     const shortUrl = document.getElementById('shortUrl').value
+    const submitButton = form.querySelector('button[type="submit"]')
+    submitButton.disabled = true
     try {
       const response = await sendRequest('/urls', 'POST', { originalUrl, shortUrl })
       if (!response.ok) {
@@ -49,7 +126,7 @@ if (form) {
       }
 
       // Connecté : le lien est dans l'historique. Sans compte : on l'affiche ici.
-      if (result) {
+      if (result.dataset.guest === 'true') {
         showResult(await response.json())
       } else {
         window.location.href = '/goToUrl'
@@ -57,6 +134,8 @@ if (form) {
     } catch (err) {
       errorMessage.textContent = 'Impossible de raccourcir ce lien. Vérifie l’URL et réessaie.'
       errorMessage.classList.remove('hidden')
+    } finally {
+      submitButton.disabled = false
     }
   })
 }

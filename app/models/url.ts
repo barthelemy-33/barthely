@@ -14,6 +14,9 @@ export default class Url extends BaseModel {
   declare userId: number | null // null : lien créé sans compte
 
   @column()
+  declare isQr: boolean // créé avec l'onglet « QR code »
+
+  @column()
   declare qrColor: string
 
   @column()

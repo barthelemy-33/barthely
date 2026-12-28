@@ -4,6 +4,9 @@
     <strong class="text-lg font-semibold text-sand-12">{{ stats.total }}</strong>
     {{ stats.total > 1 ? 'visites' : 'visite' }}
     au total
+    @if(stats.scans > 0)
+      (dont {{ stats.scans }} par QR code)
+    @end
   </p>
   @if(stats.recent === 0)
     <p class="mt-1 text-xs text-sand-11">

@@ -1,6 +1,6 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { generateShortCode } from '../utils/short_code.js'
-import { appUrl, shortLabel } from '../utils/app_url.js'
+import { appUrl, qrUrl, shortLabel } from '../utils/app_url.js'
 import { createUrlValidator, updateUrlValidator } from '#validators/url'
 import QRCode from 'qrcode'
 import Url from '#models/url'
@@ -19,8 +19,11 @@ const BLOCKED_MESSAGE = 'Ce lien a été bloqué par un administrateur'
 export default class UrlsController {
   // Accessible sans compte : le lien n'a alors pas de propriétaire
   async store({ request, response, auth, session }: HttpContext) {
-    const { originalUrl, shortUrl: custumShortCode } =
-      await request.validateUsing(createUrlValidator)
+    const {
+      originalUrl,
+      shortUrl: custumShortCode,
+      isQr,
+    } = await request.validateUsing(createUrlValidator)
     const user = auth.user
 
     let shortCode: string
@@ -39,8 +42,13 @@ export default class UrlsController {
     }
 
     const shortUrl = appUrl(shortCode)
-    const qrCode = await QRCode.toDataURL(shortUrl, QR_OPTIONS)
-    const url = await Url.create({ shortUrl: shortCode, originalUrl, userId: user?.id ?? null })
+    const qrCode = await QRCode.toDataURL(qrUrl(shortCode), QR_OPTIONS)
+    const url = await Url.create({
+      shortUrl: shortCode,
+      originalUrl,
+      isQr: isQr ?? false,
+      userId: user?.id ?? null,
+    })
     if (!user) {
       rememberGuestLink(session, url)
     }
@@ -58,7 +66,10 @@ export default class UrlsController {
     if (realUrl) {
       if (isHumanVisit(request)) {
         // Un problème de statistiques ne doit jamais empêcher le lien de s'ouvrir
-        await recordClick(realUrl.id).catch((err) => logger.error({ err }, 'Visite non comptée'))
+        const isScan = 'qr' in request.qs()
+        await recordClick(realUrl.id, isScan).catch((err) =>
+          logger.error({ err }, 'Visite non comptée')
+        )
       }
       return response.redirect(realUrl.originalUrl)
     } else {
@@ -168,7 +179,7 @@ export default class UrlsController {
         shortUrl: url.shortUrl,
         fullShortUrl: shortUrl,
         label: shortLabel(url.shortUrl),
-        qrCode: renderQrCode(shortUrl, {
+        qrCode: renderQrCode(qrUrl(url.shortUrl), {
           color: url.qrColor,
           background: url.qrBackground,
           logo: url.qrLogo,

@@ -4,15 +4,18 @@ import db from '@adonisjs/lucid/services/db'
 export const STATS_DAYS = 30
 
 type DayClicks = { date: string; label: string; clicks: number; height: number }
-export type ClickStats = { total: number; recent: number; days: DayClicks[] }
+export type ClickStats = { total: number; scans: number; recent: number; days: DayClicks[] }
 
 // Ajoute une visite au compteur du jour (jours en heure UTC).
+// Un scan de QR code est une visite, comptée aussi dans « scans ».
 // Une seule requête : deux visites au même moment sont bien comptées toutes les deux.
-export const recordClick = async (urlId: number) => {
+export const recordClick = async (urlId: number, isScan = false) => {
   await db.rawQuery(
-    `INSERT INTO url_clicks (url_id, day, clicks) VALUES (?, ?, 1)
-     ON CONFLICT (url_id, day) DO UPDATE SET clicks = url_clicks.clicks + 1`,
-    [urlId, DateTime.utc().toISODate()]
+    `INSERT INTO url_clicks (url_id, day, clicks, scans) VALUES (?, ?, 1, ?)
+     ON CONFLICT (url_id, day) DO UPDATE SET
+       clicks = url_clicks.clicks + 1,
+       scans = url_clicks.scans + EXCLUDED.scans`,
+    [urlId, DateTime.utc().toISODate(), isScan ? 1 : 0]
   )
 }
 
@@ -29,13 +32,16 @@ export const getClickStats = async (urlIds: number[]): Promise<Map<number, Click
     .groupBy('url_id')
     .select('url_id')
     .sum('clicks as total')
+    .sum('scans as scans')
   const rows = await db
     .from('url_clicks')
     .whereIn('url_id', urlIds)
     .where('day', '>=', dates[0].toISODate()!)
     .select('url_id', 'clicks', db.raw(`to_char(day, 'YYYY-MM-DD') as date`))
 
-  const totalByUrl = new Map(totals.map((row) => [row.url_id, Number(row.total)]))
+  const totalByUrl = new Map(
+    totals.map((row) => [row.url_id, { total: Number(row.total), scans: Number(row.scans) }])
+  )
   const clicksByDay = new Map(rows.map((row) => [`${row.url_id} ${row.date}`, row.clicks]))
 
   return new Map(
@@ -49,7 +55,7 @@ export const getClickStats = async (urlIds: number[]): Promise<Map<number, Click
         height: max > 0 ? Math.round((clicks[index] / max) * 100) : 0,
       }))
       const recent = clicks.reduce((sum, value) => sum + value, 0)
-      return [id, { total: totalByUrl.get(id) ?? 0, recent, days }]
+      return [id, { ...(totalByUrl.get(id) ?? { total: 0, scans: 0 }), recent, days }]
     })
   )
 }

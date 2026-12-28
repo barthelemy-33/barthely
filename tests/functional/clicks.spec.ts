@@ -62,6 +62,16 @@ test.group('Statistiques de clics', (group) => {
     assert.equal(total, 1)
   })
 
+  test('distingue les scans des clics', async ({ client, assert }) => {
+    const url = await createUrl('menu')
+    for (const path of ['/menu', '/menu?qr', '/menu?qr']) {
+      await client.get(path).header('user-agent', BROWSER).redirects(0)
+    }
+    const { total, scans } = await statsOf(url)
+    assert.equal(total, 3)
+    assert.equal(scans, 2)
+  })
+
   test('le graphique couvre 30 jours et le total garde tout', async ({ assert }) => {
     const url = await createUrl('menu')
     const daysAgo = (days: number) => DateTime.utc().minus({ days }).toISODate()

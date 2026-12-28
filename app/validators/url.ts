@@ -36,6 +36,7 @@ export const createUrlValidator = vine.compile(
   vine.object({
     originalUrl: originalUrl(),
     shortUrl: shortCode().optional(),
+    isQr: vine.boolean().optional(),
   })
 )
 

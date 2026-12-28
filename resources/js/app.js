@@ -116,10 +116,12 @@ if (form) {
     errorMessage.classList.add('hidden')
     const originalUrl = document.getElementById('originalUrl').value
     const shortUrl = document.getElementById('shortUrl').value
+    const isQr =
+      document.querySelector('.mode-btn[data-mode="qr"]').getAttribute('aria-pressed') === 'true'
     const submitButton = form.querySelector('button[type="submit"]')
     submitButton.disabled = true
     try {
-      const response = await sendRequest('/urls', 'POST', { originalUrl, shortUrl })
+      const response = await sendRequest('/urls', 'POST', { originalUrl, shortUrl, isQr })
       if (!response.ok) {
         errorMessage.textContent = await getErrorMessage(response)
         errorMessage.classList.remove('hidden')

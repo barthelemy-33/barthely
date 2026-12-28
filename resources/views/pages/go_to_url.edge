@@ -33,6 +33,7 @@
               <div class="flex flex-col sm:flex-row gap-5">
                 <div class="flex flex-col items-center gap-2 shrink-0">
                   <img
+                    id="qr-{{ url.id }}"
                     src="{{ url.qrCode }}"
                     alt="QR code du lien {{ url.shortUrl }}"
                     class="w-36 h-36 rounded-lg border border-sand-4"
@@ -40,8 +41,13 @@
                   <a
                     href="{{ url.qrCode }}"
                     download="qr-{{ url.shortUrl }}.svg"
-                    class="text-xs text-primary hover:underline"
+                    class="qr-download text-xs text-primary hover:underline"
                   >Télécharger le QR</a>
+                  <button
+                    class="qr-btn text-xs text-primary hover:underline"
+                    data-id="{{ url.id }}"
+                    aria-label="Personnaliser le QR code du lien {{ url.shortUrl }}"
+                  >Personnaliser</button>
                 </div>
 
                 <div class="flex flex-col flex-1 min-w-0">
@@ -113,5 +119,6 @@
         </div>
       </form>
     </dialog>
+    @!qrDialog()
   @!siteFooter()
 @end

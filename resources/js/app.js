@@ -1,4 +1,5 @@
 import { getErrorMessage, sendRequest } from './api.js'
+import './qr_code.js'
 
 const form = document.getElementById('urlForm')
 const errorMessage = document.getElementById('errorMessage')

@@ -31,7 +31,7 @@ visite, la première page peut mettre une minute à s'ouvrir)
 
 | Rôle | Outil |
 | --- | --- |
-| Serveur | [AdonisJS 6](https://adonisjs.com) et TypeScript |
+| Serveur | [AdonisJS 7](https://adonisjs.com) et TypeScript |
 | Base de données | PostgreSQL avec Lucid |
 | Pages | Edge, Tailwind CSS 4 et JavaScript, compilés par Vite |
 | Tests | Japa |
@@ -55,7 +55,7 @@ visite, la première page peut mettre une minute à s'ouvrir)
 
 ## Installation
 
-Il faut Node.js 22 ou plus récent et PostgreSQL.
+Il faut Node.js 24 et PostgreSQL.
 
 ```bash
 git clone <adresse-du-dépôt>

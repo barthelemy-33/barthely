@@ -23,7 +23,6 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 - [ ] Vérifier l'adresse email à l'inscription
 - [ ] Accepter les URL de plus de 255 caractères
 - [ ] Installer la police dans le projet, au lieu de la charger depuis un autre site
-- [ ] Passer à AdonisJS 7, pour corriger les dernières vulnérabilités signalées par `npm audit`
 
 ## Déjà fait
 
@@ -32,4 +31,5 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 - [x] Statistiques de clics : visites par lien et par jour, avec un graphique
 - [x] Comptes, mot de passe oublié et connexion avec Google
 - [x] Validation, protection CSRF et limites de requêtes
+- [x] Passage à AdonisJS 7 : `npm audit` ne signale plus aucune vulnérabilité
 - [x] Tests automatiques, lancés par GitHub à chaque envoi

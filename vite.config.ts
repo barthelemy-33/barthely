@@ -10,7 +10,7 @@ export default defineConfig({
        * Entrypoints of your application. Each entrypoint will
        * result in a separate bundle.
        */
-      entrypoints: [
+      entryPoints: [
         'resources/css/app.css',
         'resources/js/app.js',
         'resources/js/changePassword.js',

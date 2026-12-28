@@ -17,3 +17,8 @@ export const createUser = (name: string) => {
     password: 'secret1',
   })
 }
+
+export const createAdmin = async () => {
+  const admin = await createUser('admin')
+  return admin.merge({ role: 'administrateur' }).save()
+}

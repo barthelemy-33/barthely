@@ -22,6 +22,9 @@ export default class Url extends BaseModel {
   @column({ serializeAs: null })
   declare qrLogo: string | null
 
+  @column.dateTime()
+  declare blockedAt: DateTime | null // rempli : lien bloqué par un administrateur
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

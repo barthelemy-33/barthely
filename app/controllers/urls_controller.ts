@@ -13,6 +13,9 @@ import { isHumanVisit } from '../utils/is_human_visit.js'
 // 512 px : assez grand pour être téléchargé et imprimé
 const QR_OPTIONS = { width: 512, margin: 2 }
 
+// Sinon le propriétaire pourrait contourner le blocage
+const BLOCKED_MESSAGE = 'Ce lien a été bloqué par un administrateur'
+
 export default class UrlsController {
   // Accessible sans compte : le lien n'a alors pas de propriétaire
   async store({ request, response, auth, session }: HttpContext) {
@@ -46,9 +49,12 @@ export default class UrlsController {
 
   // la fonction va rediriger vers le vrai url
 
-  async redirect({ params, request, response, logger }: HttpContext) {
+  async redirect({ params, request, response, logger, view }: HttpContext) {
     const originalCode = params.code
     const realUrl = await Url.findBy('shortUrl', originalCode)
+    if (realUrl?.blockedAt) {
+      return response.status(410).send(await view.render('pages/link_blocked'))
+    }
     if (realUrl) {
       if (isHumanVisit(request)) {
         // Un problème de statistiques ne doit jamais empêcher le lien de s'ouvrir
@@ -79,6 +85,9 @@ export default class UrlsController {
     const user = auth.user!
     if (url.userId !== user.id) {
       return response.forbidden({ message: 'Ce lien ne vous appartient pas' })
+    }
+    if (url.blockedAt) {
+      return response.forbidden({ message: BLOCKED_MESSAGE })
     }
     const { originalUrl: newOriginalUlr, shortUrl: newShortCode } =
       await request.validateUsing(updateUrlValidator)
@@ -137,6 +146,9 @@ export default class UrlsController {
       return response.forbidden({ message: 'Ce lien ne vous appartient pas' })
     }
 
+    if (url.blockedAt) {
+      return response.forbidden({ message: BLOCKED_MESSAGE })
+    }
     await url.delete()
     return response.json('Lien supprimé avec succès')
   }

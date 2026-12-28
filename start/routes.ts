@@ -8,6 +8,7 @@
 */
 
 const UrlsController = () => import('#controllers/urls_controller')
+const AdminController = () => import('#controllers/admin_controller')
 const AuthController = () => import('#controllers/auth_controller')
 const GoogleAuthController = () => import('#controllers/google_auth_controller')
 import router from '@adonisjs/core/services/router'
@@ -70,10 +71,15 @@ router
   .use(middleware.auth())
 
 router
-  .get('/admin/urls', [UrlsController, 'adminIndex'])
+  .group(() => {
+    router.get('/urls', [UrlsController, 'adminIndex'])
+    router.post('/urls/:id/block', [AdminController, 'block'])
+    router.delete('/urls/:id/block', [AdminController, 'unblock'])
+  })
+  .prefix('/admin')
   .use([middleware.auth(), middleware.role({ roles: ['administrateur'] })])
 
 // Avant '/:code', sinon « health » serait pris pour un lien court
 router.get('/health', ({ response }) => response.ok({ status: 'ok' }))
 
-router.get('/:code', [UrlsController, 'redirect'])
+router.get('/:code', [UrlsController, 'redirect']).use(middleware.silentAuth())

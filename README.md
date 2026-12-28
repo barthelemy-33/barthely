@@ -15,6 +15,7 @@ visite, la première page peut mettre une minute à s'ouvrir)
 
 - **Liens courts** avec un code automatique de 6 caractères ou un code au choix
 - **QR code** pour chaque lien, à télécharger en PNG
+- **QR codes personnalisés** : couleurs au choix et logo au centre, avec aperçu immédiat
 - **Utilisable sans compte** : les liens créés avant l'inscription rejoignent ensuite l'historique
 - **Historique** : copier, modifier et supprimer ses liens
 - **Statistiques de clics** : total et graphique des 30 derniers jours pour chaque lien
@@ -49,6 +50,8 @@ visite, la première page peut mettre une minute à s'ouvrir)
   car l'adresse n'est pas vérifiée à l'inscription. Il faut se connecter, puis le relier.
 - **Statistiques sans données personnelles** : un simple compteur par lien et par jour, sans adresse
   IP ni cookie. Les robots connus et les aperçus de messageries ne sont pas comptés.
+- **QR codes toujours lisibles** : le serveur refuse les couleurs trop proches, et le code corrige
+  jusqu'à 25 % d'erreurs pour compenser la partie cachée par le logo.
 - **Protection CSRF** sur tous les formulaires.
 - **Limites de requêtes** : 20 liens par heure et par adresse IP sans compte, 100 par utilisateur
   connecté, et 20 actions de compte par quart d'heure et par adresse IP.
@@ -122,7 +125,7 @@ La route `GET /health` répond `{"status":"ok"}` quand l'application tourne.
 
 ```text
 app/controllers   actions des routes
-app/services      liens des visiteurs, statistiques, jetons de réinitialisation
+app/services      liens des visiteurs, statistiques, QR codes, jetons de réinitialisation
 app/validators    règles de validation
 resources/views   pages et composants Edge
 resources/js      JavaScript des pages

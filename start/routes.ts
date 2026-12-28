@@ -72,6 +72,7 @@ router
 
 router
   .group(() => {
+    router.get('/', [AdminController, 'index'])
     router.get('/urls', [UrlsController, 'adminIndex'])
     router.post('/urls/:id/block', [AdminController, 'block'])
     router.delete('/urls/:id/block', [AdminController, 'unblock'])

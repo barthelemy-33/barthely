@@ -19,13 +19,36 @@ export const recordClick = async (urlId: number, isScan = false) => {
   )
 }
 
-// Total et visites des 30 derniers jours pour chaque lien, jours sans visite compris
-export const getClickStats = async (urlIds: number[]): Promise<Map<number, ClickStats>> => {
+// Les 30 derniers jours, du plus ancien à aujourd'hui
+export const lastDays = (): DateTime[] => {
   const today = DateTime.utc().startOf('day')
-  const dates = Array.from({ length: STATS_DAYS }, (_, index) =>
+  return Array.from({ length: STATS_DAYS }, (_, index) =>
     today.minus({ days: STATS_DAYS - 1 - index })
   )
+}
 
+// Prépare le graphique : jours sans visite compris, hauteur en % du meilleur jour
+export const buildClickStats = (
+  totals: { total: number; scans: number },
+  clicksOn: (date: string) => number
+): ClickStats => {
+  const dates = lastDays()
+  const clicks = dates.map((day) => clicksOn(day.toISODate()!))
+  const max = Math.max(...clicks)
+  return {
+    ...totals,
+    recent: clicks.reduce((sum, value) => sum + value, 0),
+    days: dates.map((day, index) => ({
+      date: day.toISODate()!,
+      label: day.setLocale('fr').toFormat('d LLL'),
+      clicks: clicks[index],
+      height: max > 0 ? Math.round((clicks[index] / max) * 100) : 0,
+    })),
+  }
+}
+
+// Total et visites des 30 derniers jours pour chaque lien
+export const getClickStats = async (urlIds: number[]): Promise<Map<number, ClickStats>> => {
   const totals = await db
     .from('url_clicks')
     .whereIn('url_id', urlIds)
@@ -36,7 +59,7 @@ export const getClickStats = async (urlIds: number[]): Promise<Map<number, Click
   const rows = await db
     .from('url_clicks')
     .whereIn('url_id', urlIds)
-    .where('day', '>=', dates[0].toISODate()!)
+    .where('day', '>=', lastDays()[0].toISODate()!)
     .select('url_id', 'clicks', db.raw(`to_char(day, 'YYYY-MM-DD') as date`))
 
   const totalByUrl = new Map(
@@ -45,17 +68,12 @@ export const getClickStats = async (urlIds: number[]): Promise<Map<number, Click
   const clicksByDay = new Map(rows.map((row) => [`${row.url_id} ${row.date}`, row.clicks]))
 
   return new Map(
-    urlIds.map((id) => {
-      const clicks = dates.map((day) => clicksByDay.get(`${id} ${day.toISODate()}`) ?? 0)
-      const max = Math.max(...clicks)
-      const days = dates.map((day, index) => ({
-        date: day.toISODate()!,
-        label: day.setLocale('fr').toFormat('d LLL'),
-        clicks: clicks[index],
-        height: max > 0 ? Math.round((clicks[index] / max) * 100) : 0,
-      }))
-      const recent = clicks.reduce((sum, value) => sum + value, 0)
-      return [id, { ...(totalByUrl.get(id) ?? { total: 0, scans: 0 }), recent, days }]
-    })
+    urlIds.map((id) => [
+      id,
+      buildClickStats(
+        totalByUrl.get(id) ?? { total: 0, scans: 0 },
+        (date) => clicksByDay.get(`${id} ${date}`) ?? 0
+      ),
+    ])
   )
 }

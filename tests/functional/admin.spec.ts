@@ -1,7 +1,9 @@
 import { test } from '@japa/runner'
 import { DateTime } from 'luxon'
 import Url from '#models/url'
-import { getClickStats } from '#services/click_stats'
+import User from '#models/user'
+import { getAdminStats } from '#services/admin_stats'
+import { getClickStats, recordClick } from '#services/click_stats'
 import { createAdmin, createUser, isolateTests } from '#tests/helpers'
 
 test.group('Blocage des liens', (group) => {
@@ -71,5 +73,82 @@ test.group('Blocage des liens', (group) => {
 
     await url.refresh()
     assert.equal(url.originalUrl, 'https://example.com')
+  })
+})
+
+test.group('Page d’administration', (group) => {
+  isolateTests(group)
+
+  test('refuse les visiteurs et les simples utilisateurs', async ({ client }) => {
+    const alice = await createUser('alice')
+    const refused = await client.get('/admin').loginAs(alice)
+    refused.assertStatus(403)
+    const visitor = await client.get('/admin').redirects(0)
+    visitor.assertStatus(302)
+  })
+
+  test('compte les clients, liens, QR codes, clics et scans avec leur date', async ({ assert }) => {
+    const alice = await createUser('alice')
+    const old = await createUser('ancien')
+    await old.merge({ googleId: 'g1' }).save()
+    await User.query()
+      .where('id', old.id)
+      .update({ createdAt: DateTime.utc().minus({ days: 40 }).toSQL() })
+    const link = await Url.create({ shortUrl: 'a', originalUrl: 'https://a.fr', userId: alice.id })
+    await Url.create({ shortUrl: 'b', originalUrl: 'https://b.fr', isQr: true })
+    await recordClick(link.id)
+    await recordClick(link.id, true)
+    await recordClick(link.id, true)
+
+    const stats = await getAdminStats()
+    assert.deepEqual(stats.users, { total: 2, recent: 1 })
+    assert.equal(stats.googleUsers, 1)
+    assert.deepEqual(stats.links, { total: 1, recent: 1 })
+    assert.deepEqual(stats.qrCodes, { total: 1, recent: 1 })
+    assert.deepEqual(stats.clicks, { total: 1, recent: 1 })
+    assert.deepEqual(stats.scans, { total: 2, recent: 2 })
+    assert.equal(stats.visits.recent, 3)
+    assert.lengthOf(stats.activity, 1)
+    assert.deepInclude(stats.activity[0], { users: 1, links: 1, qrCodes: 1, clicks: 1, scans: 2 })
+  })
+
+  test('cherche par {name}')
+    .with([
+      { name: 'code', q: 'MENU', found: true },
+      { name: 'adresse', q: 'exemple.com/carte', found: true },
+      { name: 'email', q: 'alice@', found: true },
+      { name: 'texte absent', q: 'zzz', found: false },
+      { name: 'joker SQL', q: '%', found: false },
+    ])
+    .run(async ({ client, assert }, { q, found }) => {
+      const alice = await createUser('alice')
+      await Url.create({
+        shortUrl: 'menu',
+        originalUrl: 'https://exemple.com/carte',
+        userId: alice.id,
+      })
+      const page = await client
+        .get('/admin')
+        .qs({ q })
+        .loginAs(await createAdmin())
+      page.assertStatus(200)
+      assert.equal(page.text().includes('Aucun lien trouvé'), !found)
+    })
+
+  test('affiche 20 liens par page', async ({ client, assert }) => {
+    const admin = await createAdmin()
+    await Url.createMany(
+      Array.from({ length: 21 }, (_, index) => ({
+        shortUrl: `lien-${index}`,
+        originalUrl: 'https://example.com',
+      }))
+    )
+    const first = await client.get('/admin').loginAs(admin)
+    assert.include(first.text(), 'Page 1 sur 2')
+    assert.notInclude(first.text(), 'lien-0<')
+    const second = await client.get('/admin?page=2').loginAs(admin)
+    assert.include(second.text(), 'lien-0<')
+    const invalid = await client.get('/admin?page=abc').loginAs(admin)
+    invalid.assertStatus(200)
   })
 })

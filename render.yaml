@@ -38,20 +38,14 @@ services:
         sync: false
       - key: DB_SSL
         value: "true"
-      # Emails : l'offre gratuite de Render bloque les ports 25, 465 et 587
+      # Emails par l'API de Brevo : l'offre gratuite de Render bloque les ports SMTP
       - key: MAIL_MAILER
-        value: smtp
+        value: brevo
       - key: MAIL_FROM_NAME
         value: Barthely
       - key: MAIL_FROM_ADDRESS
         sync: false
-      - key: SMTP_HOST
-        value: smtp-relay.brevo.com
-      - key: SMTP_PORT
-        value: "2525"
-      - key: SMTP_USERNAME
-        sync: false
-      - key: SMTP_PASSWORD
+      - key: BREVO_API_KEY
         sync: false
       # Connexion avec Google
       - key: GOOGLE_CLIENT_ID

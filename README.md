@@ -73,7 +73,8 @@ L'application est sur <http://localhost:3333>.
 | `APP_URL` | Adresse réelle du site, utilisée dans les QR codes et les emails |
 | `SHORT_DOMAIN` | Domaine affiché dans les liens courts (celui de `APP_URL` par défaut) |
 | `TRUST_PROXY_HOPS` | Nombre de proxys devant l'app en production, souvent `1` |
-| `SMTP_*`, `MAIL_*` | Envoi des emails |
+| `MAIL_MAILER` | `smtp`, ou `brevo` pour envoyer par l'API de Brevo avec `BREVO_API_KEY` |
+| `SMTP_*` | Accès au serveur d'email quand `MAIL_MAILER=smtp` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Connexion avec Google ; sans elles, le bouton est masqué |
 
 ## Tests

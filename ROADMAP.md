@@ -20,7 +20,6 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 
 ## Technique
 
-- [ ] Lancer les tests sur GitHub à chaque envoi, avec un badge dans le README
 - [ ] Vérifier l'adresse email à l'inscription
 - [ ] Accepter les URL de plus de 255 caractères
 - [ ] Installer la police dans le projet, au lieu de la charger depuis un autre site
@@ -33,4 +32,4 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 - [x] Statistiques de clics : visites par lien et par jour, avec un graphique
 - [x] Comptes, mot de passe oublié et connexion avec Google
 - [x] Validation, protection CSRF et limites de requêtes
-- [x] Tests automatiques
+- [x] Tests automatiques, lancés par GitHub à chaque envoi

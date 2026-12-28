@@ -1,5 +1,7 @@
 # Barthely — raccourcisseur d'URL et QR codes
 
+[![Tests](https://github.com/barthelemy-33/barthely/actions/workflows/tests.yml/badge.svg)](https://github.com/barthelemy-33/barthely/actions/workflows/tests.yml)
+
 Colle une URL longue, obtiens un lien court et son QR code, sans créer de compte.
 Avec un compte, tu retrouves tous tes liens et tu peux changer leur destination
 **sans réimprimer le QR code**.
@@ -93,6 +95,8 @@ npm test
 ```
 
 Ils refusent de démarrer si le nom de la base ne finit pas par `_test`.
+
+GitHub les lance aussi à chaque envoi sur `main` : voir [tests.yml](.github/workflows/tests.yml).
 
 ## Mise en production
 

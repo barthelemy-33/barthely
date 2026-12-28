@@ -4,6 +4,10 @@
   script: 'register.js',
   asideTitle: 'Change la destination d\'un lien sans réimprimer son QR code.',
 })
+  @!googleButton({ label: 'Continuer avec Google' })
+  @if(googleEnabled)
+    <p class="my-5 flex items-center gap-4 text-sm text-sand-11 before:h-px before:flex-1 before:bg-sand-6 after:h-px after:flex-1 after:bg-sand-6">ou</p>
+  @end
   <form id="registerForm" class="flex flex-col gap-4">
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       @!field({ id: 'name', label: 'Nom complet', type: 'text', autocomplete: 'name', minlength: 3 })

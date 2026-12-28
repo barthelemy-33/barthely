@@ -47,5 +47,6 @@ export const middleware = router.named({
   role: () => import('#middleware/role_middleware'),
   guest: () => import('#middleware/guest_middleware'),
   auth: () => import('#middleware/auth_middleware'),
+  googleEnabled: () => import('#middleware/google_enabled_middleware'),
   silentAuth: () => import('#middleware/silent_auth_middleware'),
 })

@@ -23,7 +23,10 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare email: string
 
   @column({ serializeAs: null })
-  declare password: string
+  declare password: string | null // null : compte créé avec Google
+
+  @column({ serializeAs: null })
+  declare googleId: string | null
 
   @column()
   declare role: string

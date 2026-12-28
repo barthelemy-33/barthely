@@ -9,6 +9,7 @@
 
 const UrlsController = () => import('#controllers/urls_controller')
 const AuthController = () => import('#controllers/auth_controller')
+const GoogleAuthController = () => import('#controllers/google_auth_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
 import { accountThrottle, createLinkThrottle } from '#start/limiter'
@@ -44,6 +45,15 @@ router.get('/reset-password', async ({ view }) => {
 
 router.post('/forgot-password', [AuthController, 'forgotPassword']).use(accountThrottle)
 router.post('/reset-password', [AuthController, 'resetPassword']).use(accountThrottle)
+
+// Connexion avec Google. silentAuth : un utilisateur connecté relie son compte
+router
+  .group(() => {
+    router.get('/redirect', [GoogleAuthController, 'redirect'])
+    router.get('/callback', [GoogleAuthController, 'callback'])
+  })
+  .prefix('/auth/google')
+  .use([middleware.googleEnabled(), middleware.silentAuth()])
 
 // Raccourcir un lien ne demande pas de compte
 router.post('/urls', [UrlsController, 'store']).use([middleware.silentAuth(), createLinkThrottle])

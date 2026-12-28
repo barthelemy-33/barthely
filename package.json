@@ -58,6 +58,7 @@
     "vite": "^6.1.0"
   },
   "dependencies": {
+    "@adonisjs/ally": "^5.1.2",
     "@adonisjs/auth": "^9.6.0",
     "@adonisjs/core": "^6.17.2",
     "@adonisjs/limiter": "^2.4.0",

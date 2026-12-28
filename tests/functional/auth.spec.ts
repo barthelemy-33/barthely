@@ -24,7 +24,7 @@ test.group('Inscription et connexion', (group) => {
     response.assertStatus(200)
     assert.notProperty(response.body().user, 'password')
     const user = await User.findByOrFail('email', alice.email)
-    assert.isTrue(await hash.verify(user.password, 'secret1'))
+    assert.isTrue(await hash.verify(user.password!, 'secret1'))
   })
 
   test('refuse un {field} déjà utilisé')
@@ -122,7 +122,7 @@ test.group('Mot de passe', (group) => {
     const first = await reset()
     first.assertStatus(200)
     await user.refresh()
-    assert.isTrue(await hash.verify(user.password, 'nouveau1'))
+    assert.isTrue(await hash.verify(user.password!, 'nouveau1'))
 
     const second = await reset()
     second.assertStatus(400)
@@ -157,6 +157,6 @@ test.group('Mot de passe', (group) => {
     const accepted = await change('secret1')
     accepted.assertStatus(200)
     await user.refresh()
-    assert.isTrue(await hash.verify(user.password, 'nouveau1'))
+    assert.isTrue(await hash.verify(user.password!, 'nouveau1'))
   })
 })

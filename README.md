@@ -12,7 +12,8 @@ Avec un compte, tu retrouves tous tes liens et tu peux changer leur destination
 - **QR code** pour chaque lien, à télécharger en PNG
 - **Utilisable sans compte** : les liens créés avant l'inscription rejoignent ensuite l'historique
 - **Historique** : copier, modifier et supprimer ses liens
-- **Comptes** : inscription, connexion, profil, mot de passe oublié par email
+- **Comptes** : inscription, connexion par mot de passe ou avec Google, profil, mot de passe
+  oublié par email
 - **Rôle administrateur** : une route JSON liste tous les liens (`GET /admin/urls`)
 - Interface adaptée au mobile
 
@@ -38,6 +39,8 @@ Avec un compte, tu retrouves tous tes liens et tu peux changer leur destination
 - **Mots de passe** hachés avec scrypt. Le jeton de réinitialisation est haché en base, expire
   après une heure et ne sert qu'une fois.
 - **« Mot de passe oublié »** répond toujours la même chose, pour ne pas révéler qui a un compte.
+- **Connexion avec Google** : un compte existant n'est jamais relié automatiquement par son email,
+  car l'adresse n'est pas vérifiée à l'inscription. Il faut se connecter, puis le relier.
 - **Protection CSRF** sur tous les formulaires.
 - **Limites de requêtes** : 20 liens par heure et par adresse IP sans compte, 100 par utilisateur
   connecté, et 20 actions de compte par quart d'heure et par adresse IP.
@@ -71,6 +74,7 @@ L'application est sur <http://localhost:3333>.
 | `SHORT_DOMAIN` | Domaine affiché dans les liens courts (celui de `APP_URL` par défaut) |
 | `TRUST_PROXY_HOPS` | Nombre de proxys devant l'app en production, souvent `1` |
 | `SMTP_*`, `MAIL_*` | Envoi des emails |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Connexion avec Google ; sans elles, le bouton est masqué |
 
 ## Tests
 
@@ -113,6 +117,10 @@ resources/js      JavaScript des pages
 start             routes, limites, messages de validation
 tests             tests unitaires et fonctionnels
 ```
+
+## Et après ?
+
+Les prochaines étapes sont dans la [feuille de route](ROADMAP.md).
 
 ## Auteur
 

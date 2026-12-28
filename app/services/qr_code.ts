@@ -25,10 +25,10 @@ export const isReadable = (color: string, background: string): boolean => {
   return (luminance(background) + 0.05) / (luminance(color) + 0.05) >= MIN_CONTRAST
 }
 
-// QR code en SVG. Le niveau Q corrige jusqu'à 25 % d'erreurs : le logo peut cacher le centre.
+// QR code en SVG. Le niveau H corrige jusqu'à 30 % d'erreurs : le logo peut cacher le centre.
 // Le groupe « logo » est toujours présent, pour que l'aperçu de la page puisse le remplir.
 export const renderQrCode = (text: string, { color, background, logo }: QrStyle): string => {
-  const { size, data } = QRCode.create(text, { errorCorrectionLevel: 'Q' }).modules
+  const { size, data } = QRCode.create(text, { errorCorrectionLevel: 'H' }).modules
   const total = size + MARGIN * 2
 
   let path = ''
@@ -41,7 +41,7 @@ export const renderQrCode = (text: string, { color, background, logo }: QrStyle)
   }
 
   // Côté impair comme celui du QR code : le logo cache des modules entiers
-  const box = Math.floor((size * 0.24 - 1) / 2) * 2 + 1
+  const box = Math.floor((size * 0.34 - 1) / 2) * 2 + 1
   const boxStart = (total - box) / 2
   const logoSize = box - 1
   const logoStart = (total - logoSize) / 2

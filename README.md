@@ -51,7 +51,7 @@ visite, la première page peut mettre une minute à s'ouvrir)
 - **Statistiques sans données personnelles** : un simple compteur par lien et par jour, sans adresse
   IP ni cookie. Les robots connus et les aperçus de messageries ne sont pas comptés.
 - **QR codes toujours lisibles** : le serveur refuse les couleurs trop proches, et le code corrige
-  jusqu'à 25 % d'erreurs pour compenser la partie cachée par le logo.
+  jusqu'à 30 % d'erreurs pour compenser la partie cachée par le logo.
 - **Protection CSRF** sur tous les formulaires.
 - **Limites de requêtes** : 20 liens par heure et par adresse IP sans compte, 100 par utilisateur
   connecté, et 20 actions de compte par quart d'heure et par adresse IP.

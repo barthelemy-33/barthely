@@ -84,6 +84,13 @@ test.group('Redirection', (group) => {
     response.assertHeader('location', 'https://example.com/carte')
   })
 
+  test('/health répond sans être pris pour un lien court', async ({ client }) => {
+    const response = await client.get('/health')
+
+    response.assertStatus(200)
+    response.assertBody({ status: 'ok' })
+  })
+
   test('un code inconnu répond 404', async ({ client }) => {
     const response = await client.get('/inconnu')
     response.assertStatus(404)

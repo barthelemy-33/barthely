@@ -72,4 +72,7 @@ router
   .get('/admin/urls', [UrlsController, 'adminIndex'])
   .use([middleware.auth(), middleware.role({ roles: ['administrateur'] })])
 
+// Avant '/:code', sinon « health » serait pris pour un lien court
+router.get('/health', ({ response }) => response.ok({ status: 'ok' }))
+
 router.get('/:code', [UrlsController, 'redirect'])

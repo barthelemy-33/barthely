@@ -7,6 +7,7 @@ const reservedCodes = [
   'change-password',
   'forgot-password',
   'goToUrl',
+  'health',
   'login',
   'logout',
   'profile',

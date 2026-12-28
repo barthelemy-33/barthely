@@ -4,12 +4,12 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 
 ## Mise en ligne
 
-- [ ] Base de données sur Neon
-- [ ] Emails avec Brevo
-- [ ] Site sur Render
-- [ ] Connexion avec Google : identifiants, adresses de redirection et publication
-- [ ] Vérifier que la limite par adresse IP distingue bien les visiteurs (`TRUST_PROXY_HOPS`)
-- [ ] Refaire les captures du README avec l'adresse du site en ligne
+- [x] Base de données sur Neon
+- [x] Emails avec Brevo
+- [x] Site sur Render
+- [x] Connexion avec Google : identifiants, adresses de redirection et publication
+- [x] Vérifier que la limite par adresse IP distingue bien les visiteurs (`TRUST_PROXY_HOPS`)
+- [x] Refaire les captures du README avec l'adresse du site en ligne
 
 ## Prochaines fonctionnalités
 

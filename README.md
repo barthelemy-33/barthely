@@ -4,6 +4,9 @@ Colle une URL longue, obtiens un lien court et son QR code, sans créer de compt
 Avec un compte, tu retrouves tous tes liens et tu peux changer leur destination
 **sans réimprimer le QR code**.
 
+**Site en ligne : <https://barthely.onrender.com>** (hébergement gratuit : après une période sans
+visite, la première page peut mettre une minute à s'ouvrir)
+
 ![Page d'accueil](docs/accueil.png)
 
 ## Fonctionnalités
@@ -72,7 +75,7 @@ L'application est sur <http://localhost:3333>.
 | --- | --- |
 | `APP_URL` | Adresse réelle du site, utilisée dans les QR codes et les emails |
 | `SHORT_DOMAIN` | Domaine affiché dans les liens courts (celui de `APP_URL` par défaut) |
-| `TRUST_PROXY_HOPS` | Nombre de proxys devant l'app en production, souvent `1` |
+| `TRUST_PROXY_HOPS` | Nombre de proxys devant l'app en production (`3` sur Render) |
 | `MAIL_MAILER` | `smtp`, ou `brevo` pour envoyer par l'API de Brevo avec `BREVO_API_KEY` |
 | `SMTP_*` | Accès au serveur d'email quand `MAIL_MAILER=smtp` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Connexion avec Google ; sans elles, le bouton est masqué |
@@ -106,6 +109,7 @@ Les variables d'environnement doivent être définies sur le serveur, avec `NODE
 Le fichier [render.yaml](render.yaml) décrit tout le service. Sur Render, choisis
 **New > Blueprint**, sélectionne le dépôt, puis donne les accès à la base Neon et au service
 d'email. L'adresse du site est détectée automatiquement et les migrations se lancent au démarrage.
+La route `GET /health` répond `{"status":"ok"}` quand l'application tourne.
 
 ## Structure
 

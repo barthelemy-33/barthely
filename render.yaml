@@ -23,8 +23,9 @@ services:
         generateValue: true
       - key: SESSION_DRIVER
         value: cookie
+      # Valeur vérifiée en ligne : chaque visiteur a bien son propre compteur
       - key: TRUST_PROXY_HOPS
-        value: "1"
+        value: "3"
       # Base de données Neon (adresse directe, sans "-pooler" : les migrations en ont besoin)
       - key: DB_HOST
         sync: false

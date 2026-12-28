@@ -21,6 +21,8 @@ const dbConfig = defineConfig({
         naturalSort: true,
         paths: ['database/migrations'],
       },
+      // Les modèles sont écrits à la main dans app/models
+      schemaGeneration: { enabled: false },
     },
   },
 })

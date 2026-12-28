@@ -18,15 +18,19 @@ visite, la première page peut mettre une minute à s'ouvrir)
 - **QR codes personnalisés** : couleurs au choix et logo au centre, avec aperçu immédiat
 - **Utilisable sans compte** : les liens créés avant l'inscription rejoignent ensuite l'historique
 - **Historique** : copier, modifier et supprimer ses liens
-- **Statistiques de clics** : total et graphique des 30 derniers jours pour chaque lien
+- **Statistiques de clics** : total, scans de QR codes et graphique des 30 derniers jours
+  pour chaque lien
 - **Comptes** : inscription, connexion par mot de passe ou avec Google, profil, mot de passe
   oublié par email
-- **Rôle administrateur** : une route JSON liste tous les liens (`GET /admin/urls`)
+- **Administration** (`/admin`) : clients, liens, QR codes, clics et scans avec leur date,
+  disponibilité du site, recherche dans tous les liens et blocage de ceux qui sont dangereux
 - Interface adaptée au mobile
 
 | Mes liens | Inscription |
 | --- | --- |
 | ![Historique des liens](docs/mes-liens.png) | ![Page d'inscription](docs/inscription.png) |
+
+![Page d'administration](docs/administration.png)
 
 ## Technologies
 
@@ -52,6 +56,8 @@ visite, la première page peut mettre une minute à s'ouvrir)
   IP ni cookie. Les robots connus et les aperçus de messageries ne sont pas comptés.
 - **QR codes toujours lisibles** : le serveur refuse les couleurs trop proches, et le code corrige
   jusqu'à 30 % d'erreurs pour compenser la partie cachée par le logo.
+- **Un lien bloqué garde son code** : son propriétaire ne peut ni le modifier, ni le supprimer pour
+  reprendre la même adresse.
 - **Protection CSRF** sur tous les formulaires.
 - **Limites de requêtes** : 20 liens par heure et par adresse IP sans compte, 100 par utilisateur
   connecté, et 20 actions de compte par quart d'heure et par adresse IP.
@@ -87,6 +93,15 @@ L'application est sur <http://localhost:3333>.
 | `MAIL_MAILER` | `smtp`, ou `brevo` pour envoyer par l'API de Brevo avec `BREVO_API_KEY` |
 | `SMTP_*` | Accès au serveur d'email quand `MAIL_MAILER=smtp` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Connexion avec Google ; sans elles, le bouton est masqué |
+| `UPTIMEROBOT_API_KEY`, `UPTIMEROBOT_MONITOR_ID` | Disponibilité affichée dans l'administration (facultatif) |
+
+### Devenir administrateur
+
+Le rôle ne se donne pas depuis le site. Dans la base de données :
+
+```sql
+UPDATE users SET role = 'administrateur' WHERE email = 'ton-adresse@exemple.com';
+```
 
 ## Tests
 

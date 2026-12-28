@@ -179,6 +179,7 @@ export default class UrlsController {
         shortUrl: url.shortUrl,
         fullShortUrl: shortUrl,
         label: shortLabel(url.shortUrl),
+        blocked: url.blockedAt !== null,
         qrCode: renderQrCode(qrUrl(url.shortUrl), {
           color: url.qrColor,
           background: url.qrBackground,

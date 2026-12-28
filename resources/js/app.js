@@ -214,6 +214,33 @@ if (editForm) {
   })
 }
 
+// Page d'administration : bloquer ou débloquer un lien
+
+document.querySelectorAll('.block-btn').forEach((button) => {
+  button.addEventListener('click', async () => {
+    const { id, shortUrl, blocked } = button.dataset
+    const unblock = blocked === 'true'
+    const question = unblock
+      ? `Débloquer le lien « ${shortUrl} » ? Il ouvrira de nouveau son site.`
+      : `Bloquer le lien « ${shortUrl} » ? Il n'ouvrira plus son site.`
+    if (!window.confirm(question)) {
+      return
+    }
+    button.disabled = true
+    try {
+      const response = await sendRequest(`/admin/urls/${id}/block`, unblock ? 'DELETE' : 'POST')
+      if (response.ok) {
+        window.location.reload()
+        return
+      }
+      window.alert(await getErrorMessage(response))
+    } catch (err) {
+      window.alert('Une erreur est survenue, veuillez réessayer')
+    }
+    button.disabled = false
+  })
+})
+
 // bouton se deconnecter
 const logoutBtnTop = document.getElementById('logoutBtnTop')
 

@@ -74,6 +74,18 @@ test.group('Blocage des liens', (group) => {
     await url.refresh()
     assert.equal(url.originalUrl, 'https://example.com')
   })
+
+  test('le propriétaire voit que son lien est bloqué', async ({ client }) => {
+    const alice = await createUser('alice')
+    await Url.create({
+      shortUrl: 'piege',
+      originalUrl: 'https://example.com',
+      userId: alice.id,
+      blockedAt: DateTime.now(),
+    })
+    const page = await client.get('/goToUrl').loginAs(alice)
+    page.assertTextIncludes('Un administrateur a désactivé ce lien')
+  })
 })
 
 test.group('Page d’administration', (group) => {

@@ -5,6 +5,8 @@ import { createUrlValidator, updateUrlValidator } from '#validators/url'
 import QRCode from 'qrcode'
 import Url from '#models/url'
 import { rememberGuestLink } from '#services/guest_links'
+import { getClickStats, recordClick } from '#services/click_stats'
+import { isHumanVisit } from '../utils/is_human_visit.js'
 
 // 512 px : assez grand pour être téléchargé et imprimé
 const QR_OPTIONS = { width: 512, margin: 2 }
@@ -42,10 +44,14 @@ export default class UrlsController {
 
   // la fonction va rediriger vers le vrai url
 
-  async redirect({ params, response }: HttpContext) {
+  async redirect({ params, request, response, logger }: HttpContext) {
     const originalCode = params.code
     const realUrl = await Url.findBy('shortUrl', originalCode)
     if (realUrl) {
+      if (isHumanVisit(request)) {
+        // Un problème de statistiques ne doit jamais empêcher le lien de s'ouvrir
+        await recordClick(realUrl.id).catch((err) => logger.error({ err }, 'Visite non comptée'))
+      }
       return response.redirect(realUrl.originalUrl)
     } else {
       return response.notFound({ message: '404' })
@@ -115,6 +121,7 @@ export default class UrlsController {
   async goToUrl({ view, auth }: HttpContext) {
     const user = auth.user!
     const urls = await Url.query().where('userId', user.id).orderBy('id', 'desc')
+    const stats = await getClickStats(urls.map((url) => url.id))
 
     const urlsWithQrCode = await Promise.all(
       urls.map(async (url) => {
@@ -127,6 +134,7 @@ export default class UrlsController {
           fullShortUrl: shortUrl,
           label: shortLabel(url.shortUrl),
           qrCode: qrCode,
+          stats: stats.get(url.id),
         }
       })
     )

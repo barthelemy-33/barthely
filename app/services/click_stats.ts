@@ -1,0 +1,55 @@
+import { DateTime } from 'luxon'
+import db from '@adonisjs/lucid/services/db'
+
+export const STATS_DAYS = 30
+
+type DayClicks = { date: string; label: string; clicks: number; height: number }
+export type ClickStats = { total: number; recent: number; days: DayClicks[] }
+
+// Ajoute une visite au compteur du jour (jours en heure UTC).
+// Une seule requête : deux visites au même moment sont bien comptées toutes les deux.
+export const recordClick = async (urlId: number) => {
+  await db.rawQuery(
+    `INSERT INTO url_clicks (url_id, day, clicks) VALUES (?, ?, 1)
+     ON CONFLICT (url_id, day) DO UPDATE SET clicks = url_clicks.clicks + 1`,
+    [urlId, DateTime.utc().toISODate()]
+  )
+}
+
+// Total et visites des 30 derniers jours pour chaque lien, jours sans visite compris
+export const getClickStats = async (urlIds: number[]): Promise<Map<number, ClickStats>> => {
+  const today = DateTime.utc().startOf('day')
+  const dates = Array.from({ length: STATS_DAYS }, (_, index) =>
+    today.minus({ days: STATS_DAYS - 1 - index })
+  )
+
+  const totals = await db
+    .from('url_clicks')
+    .whereIn('url_id', urlIds)
+    .groupBy('url_id')
+    .select('url_id')
+    .sum('clicks as total')
+  const rows = await db
+    .from('url_clicks')
+    .whereIn('url_id', urlIds)
+    .where('day', '>=', dates[0].toISODate()!)
+    .select('url_id', 'clicks', db.raw(`to_char(day, 'YYYY-MM-DD') as date`))
+
+  const totalByUrl = new Map(totals.map((row) => [row.url_id, Number(row.total)]))
+  const clicksByDay = new Map(rows.map((row) => [`${row.url_id} ${row.date}`, row.clicks]))
+
+  return new Map(
+    urlIds.map((id) => {
+      const clicks = dates.map((day) => clicksByDay.get(`${id} ${day.toISODate()}`) ?? 0)
+      const max = Math.max(...clicks)
+      const days = dates.map((day, index) => ({
+        date: day.toISODate()!,
+        label: day.setLocale('fr').toFormat('d LLL'),
+        clicks: clicks[index],
+        height: max > 0 ? Math.round((clicks[index] / max) * 100) : 0,
+      }))
+      const recent = clicks.reduce((sum, value) => sum + value, 0)
+      return [id, { total: totalByUrl.get(id) ?? 0, recent, days }]
+    })
+  )
+}

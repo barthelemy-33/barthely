@@ -1,0 +1,56 @@
+{{-- Visites d'un lien sur 30 jours. Props : stats (voir services/click_stats) --}}
+<section class="border-t border-sand-4 pt-4" aria-label="Statistiques de visites">
+  <p class="text-sm text-sand-11">
+    <strong class="text-lg font-semibold text-sand-12">{{ stats.total }}</strong>
+    {{ stats.total > 1 ? 'visites' : 'visite' }}
+    au total
+  </p>
+  @if(stats.recent === 0)
+    <p class="mt-1 text-xs text-sand-11">
+      {{
+        stats.total === 0
+          ? 'Partage ton lien pour voir ses visites ici.'
+          : 'Aucune visite ces 30 derniers jours.'
+      }}
+    </p>
+  @else
+    <p class="mt-1 text-xs text-sand-11">{{ stats.recent }} ces 30 derniers jours</p>
+    {{-- Survoler ou toucher une colonne affiche sa valeur ; la liste dessous donne la même chose en texte --}}
+    <div class="mt-9 flex h-16 border-b border-sand-6" aria-hidden="true">
+      @each((day, index) in stats.days)
+        <div class="group relative flex h-full flex-1 items-end px-px hover:bg-sand-3">
+          @if(day.clicks > 0)
+            <div
+              class="min-h-1 w-full rounded-t-sm bg-primary group-hover:bg-primary-dark"
+              style="height: {{ day.height }}%"
+            ></div>
+          @end
+
+          <span
+            class="pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-md bg-night px-2 py-1 text-xs text-white group-[:hover]:block {{ index < 15 ? 'left-0' : 'right-0' }}"
+          >
+            {{ day.label }}
+            :
+            {{ day.clicks }}
+            {{ day.clicks > 1 ? 'visites' : 'visite' }}
+          </span>
+        </div>
+      @end
+    </div>
+    <div class="mt-1 flex justify-between text-xs text-sand-11" aria-hidden="true">
+      <span>{{ stats.days[0].label }}</span>
+      <span>Aujourd'hui</span>
+    </div>
+    <details class="mt-2 text-xs">
+      <summary class="w-fit cursor-pointer text-primary hover:underline">Détail par jour</summary>
+      <ul class="mt-2 max-h-40 overflow-y-auto">
+        @each(day in stats.days.filter((item) => item.clicks > 0).reverse())
+          <li class="flex justify-between border-b border-sand-4 py-1">
+            <span>{{ day.label }}</span>
+            <span>{{ day.clicks }} {{ day.clicks > 1 ? 'visites' : 'visite' }}</span>
+          </li>
+        @end
+      </ul>
+    </details>
+  @end
+</section>

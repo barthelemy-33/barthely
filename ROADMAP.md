@@ -13,7 +13,6 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 
 ## Prochaines fonctionnalités
 
-- [ ] **Statistiques de clics** : visites par lien et par jour, avec un graphique
 - [ ] **QR codes personnalisés** : couleurs et logo au centre
 - [ ] **Page d'administration** : voir tous les liens et bloquer un lien dangereux
 - [ ] **Recherche et pagination** dans « Mes liens »
@@ -31,6 +30,7 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 
 - [x] Liens courts et QR codes, avec ou sans compte
 - [x] Historique : copier, modifier et supprimer ses liens
+- [x] Statistiques de clics : visites par lien et par jour, avec un graphique
 - [x] Comptes, mot de passe oublié et connexion avec Google
 - [x] Validation, protection CSRF et limites de requêtes
 - [x] Tests automatiques

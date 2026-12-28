@@ -15,6 +15,7 @@ visite, la première page peut mettre une minute à s'ouvrir)
 - **QR code** pour chaque lien, à télécharger en PNG
 - **Utilisable sans compte** : les liens créés avant l'inscription rejoignent ensuite l'historique
 - **Historique** : copier, modifier et supprimer ses liens
+- **Statistiques de clics** : total et graphique des 30 derniers jours pour chaque lien
 - **Comptes** : inscription, connexion par mot de passe ou avec Google, profil, mot de passe
   oublié par email
 - **Rôle administrateur** : une route JSON liste tous les liens (`GET /admin/urls`)
@@ -44,6 +45,8 @@ visite, la première page peut mettre une minute à s'ouvrir)
 - **« Mot de passe oublié »** répond toujours la même chose, pour ne pas révéler qui a un compte.
 - **Connexion avec Google** : un compte existant n'est jamais relié automatiquement par son email,
   car l'adresse n'est pas vérifiée à l'inscription. Il faut se connecter, puis le relier.
+- **Statistiques sans données personnelles** : un simple compteur par lien et par jour, sans adresse
+  IP ni cookie. Les robots connus et les aperçus de messageries ne sont pas comptés.
 - **Protection CSRF** sur tous les formulaires.
 - **Limites de requêtes** : 20 liens par heure et par adresse IP sans compte, 100 par utilisateur
   connecté, et 20 actions de compte par quart d'heure et par adresse IP.
@@ -115,7 +118,7 @@ La route `GET /health` répond `{"status":"ok"}` quand l'application tourne.
 
 ```text
 app/controllers   actions des routes
-app/services      liens des visiteurs, jetons de réinitialisation
+app/services      liens des visiteurs, statistiques, jetons de réinitialisation
 app/validators    règles de validation
 resources/views   pages et composants Edge
 resources/js      JavaScript des pages

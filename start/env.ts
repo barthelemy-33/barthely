@@ -66,4 +66,12 @@ export default await Env.create(new URL('../', import.meta.url), {
   */
   GOOGLE_CLIENT_ID: Env.schema.string.optional(),
   GOOGLE_CLIENT_SECRET: Env.schema.string.optional(),
+
+  /*
+  |----------------------------------------------------------
+  | Disponibilité affichée dans l'administration (facultatif)
+  |----------------------------------------------------------
+  */
+  UPTIMEROBOT_API_KEY: Env.schema.string.optional(),
+  UPTIMEROBOT_MONITOR_ID: Env.schema.number.optional(),
 })

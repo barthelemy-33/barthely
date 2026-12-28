@@ -3,9 +3,22 @@ import { DateTime } from 'luxon'
 import Url from '#models/url'
 import { getAdminStats } from '#services/admin_stats'
 import { getClickStats } from '#services/click_stats'
+import { getUptime, uptimeEnabled } from '#services/uptime'
+import { connectedApps } from '../utils/connected_apps.js'
 import { shortLabel } from '../utils/app_url.js'
 
 const PER_PAGE = 20
+
+const describeUptime = (uptime: number | null): { value: string; note: string } => {
+  if (uptime !== null) {
+    const value = uptime.toLocaleString('fr', { maximumFractionDigits: 2 })
+    return { value: `${value} %`, note: 'Sur 30 jours, par UptimeRobot' }
+  }
+  return {
+    value: '—',
+    note: uptimeEnabled ? 'Mesure indisponible pour le moment' : 'UptimeRobot n’est pas branché',
+  }
+}
 
 export default class AdminController {
   // Chiffres du site et liste de tous les liens, avec une recherche
@@ -25,13 +38,16 @@ export default class AdminController {
       })
     }
     const urls = await query.paginate(page, PER_PAGE)
-    const [stats, clicks] = await Promise.all([
+    const [stats, clicks, uptime] = await Promise.all([
       getAdminStats(),
       getClickStats(urls.all().map((url) => url.id)),
+      getUptime(),
     ])
 
     return view.render('pages/admin', {
       stats,
+      connectedApps,
+      uptime: describeUptime(uptime),
       search,
       pagination: { page, lastPage: urls.lastPage, total: urls.total },
       urls: urls.all().map((url) => ({

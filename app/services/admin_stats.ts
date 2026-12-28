@@ -65,7 +65,7 @@ export const getAdminStats = async (): Promise<AdminStats> => {
     .map((date) => {
       const iso = date.toISODate()!
       return {
-        label: date.setLocale('fr').toFormat('d LLL yyyy'),
+        label: date.setLocale('fr').toFormat('d LLL'),
         users: on(users, iso, 'users'),
         links: on(urls, iso, 'links'),
         qrCodes: on(urls, iso, 'qr_codes'),

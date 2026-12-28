@@ -6,6 +6,8 @@ import QRCode from 'qrcode'
 import Url from '#models/url'
 import { rememberGuestLink } from '#services/guest_links'
 import { getClickStats, recordClick } from '#services/click_stats'
+import { isReadable, renderQrCode } from '#services/qr_code'
+import { qrStyleValidator } from '#validators/qr_code'
 import { isHumanVisit } from '../utils/is_human_visit.js'
 
 // 512 px : assez grand pour être téléchargé et imprimé
@@ -97,6 +99,29 @@ export default class UrlsController {
     return response.json(url)
   }
 
+  // Change les couleurs et le logo du QR code
+
+  async updateQr({ params, request, response, auth }: HttpContext) {
+    const url = await Url.find(params.id)
+    if (!url) {
+      return response.notFound({ message: '404' })
+    }
+    if (url.userId !== auth.user!.id) {
+      return response.forbidden({ message: 'Ce lien ne vous appartient pas' })
+    }
+
+    const { color, background, logo } = await request.validateUsing(qrStyleValidator)
+    if (!isReadable(color, background)) {
+      return response.unprocessableEntity({
+        message:
+          'Le QR code serait difficile à lire : choisis un code plus foncé sur un fond clair',
+      })
+    }
+
+    await url.merge({ qrColor: color, qrBackground: background, qrLogo: logo }).save()
+    return response.json(url)
+  }
+
   // Fonction qui va supprimer un Url
 
   async destroy({ params, response, auth }: HttpContext) {
@@ -123,21 +148,22 @@ export default class UrlsController {
     const urls = await Url.query().where('userId', user.id).orderBy('id', 'desc')
     const stats = await getClickStats(urls.map((url) => url.id))
 
-    const urlsWithQrCode = await Promise.all(
-      urls.map(async (url) => {
-        const shortUrl = appUrl(url.shortUrl)
-        const qrCode = await QRCode.toDataURL(shortUrl, QR_OPTIONS)
-        return {
-          id: url.id,
-          originalUrl: url.originalUrl,
-          shortUrl: url.shortUrl,
-          fullShortUrl: shortUrl,
-          label: shortLabel(url.shortUrl),
-          qrCode: qrCode,
-          stats: stats.get(url.id),
-        }
-      })
-    )
+    const urlsWithQrCode = urls.map((url) => {
+      const shortUrl = appUrl(url.shortUrl)
+      return {
+        id: url.id,
+        originalUrl: url.originalUrl,
+        shortUrl: url.shortUrl,
+        fullShortUrl: shortUrl,
+        label: shortLabel(url.shortUrl),
+        qrCode: renderQrCode(shortUrl, {
+          color: url.qrColor,
+          background: url.qrBackground,
+          logo: url.qrLogo,
+        }),
+        stats: stats.get(url.id),
+      }
+    })
 
     return view.render('pages/go_to_url', { urls: urlsWithQrCode, user })
   }

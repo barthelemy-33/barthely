@@ -63,6 +63,7 @@ router
     router.post('/logout', [AuthController, 'logout'])
     router.get('/urls', [UrlsController, 'index'])
     router.put('/urls/:id', [UrlsController, 'update'])
+    router.put('/urls/:id/qr', [UrlsController, 'updateQr'])
     router.delete('/urls/:id', [UrlsController, 'destroy'])
     router.get('/goToUrl', [UrlsController, 'goToUrl'])
   })

@@ -13,6 +13,15 @@ export default class Url extends BaseModel {
   @column()
   declare userId: number | null // null : lien créé sans compte
 
+  @column()
+  declare qrColor: string
+
+  @column()
+  declare qrBackground: string
+
+  @column({ serializeAs: null })
+  declare qrLogo: string | null
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

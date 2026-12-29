@@ -23,7 +23,7 @@ const originalUrl = () =>
     .string()
     .trim()
     .url({ protocols: ['http', 'https'], require_protocol: true })
-    .maxLength(255)
+    .maxLength(2048)
 
 // Lettres, chiffres et . _ @ - (le premier caractère est une lettre ou un chiffre)
 const shortCode = () =>

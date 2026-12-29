@@ -18,8 +18,36 @@ test.group('Création de liens', (group) => {
     assert.isNull(url.userId)
   })
 
+  test('accepte une adresse de 2048 caractères, et la garde entière', async ({
+    client,
+    assert,
+  }) => {
+    const longUrl = 'https://example.com/?q='.padEnd(2048, 'a')
+    const alice = await createUser('alice')
+    const created = await client
+      .post('/urls')
+      .json({ originalUrl: longUrl })
+      .loginAs(alice)
+      .withCsrfToken()
+    created.assertStatus(200)
+
+    const url = await Url.firstOrFail()
+    const visit = await client.get(`/${url.shortUrl}`).redirects(0)
+    assert.equal(visit.header('location'), longUrl)
+
+    const otherUrl = 'https://example.org/?q='.padEnd(2048, 'b')
+    const updated = await client
+      .put(`/urls/${url.id}`)
+      .json({ originalUrl: otherUrl })
+      .loginAs(alice)
+      .withCsrfToken()
+    updated.assertStatus(200)
+    await url.refresh()
+    assert.equal(url.originalUrl, otherUrl)
+  })
+
   test('refuse une adresse invalide : {$self}')
-    .with(['', 'pas-une-url', 'javascript:alert(1)', `https://example.com/${'a'.repeat(300)}`])
+    .with(['', 'pas-une-url', 'javascript:alert(1)', `https://example.com/${'a'.repeat(2048)}`])
     .run(async ({ client }, originalUrl) => {
       const response = await client
         .post('/urls')

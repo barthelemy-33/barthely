@@ -258,6 +258,10 @@ export default class UrlsController {
         fullShortUrl: shortUrl,
         label: shortLabel(url.shortUrl),
         blocked: url.blockedAt !== null,
+        isProtected: url.password !== null,
+        isExpired: url.isExpired,
+        expiresOn: url.expiresOn?.toISODate() ?? '',
+        expiresLabel: url.expiresOn?.setLocale('fr').toFormat('d LLL yyyy'),
         qrCode: renderQrCode(qrUrl(url.shortUrl), {
           color: url.qrColor,
           background: url.qrBackground,

@@ -12,6 +12,9 @@ const editBox = document.getElementById('editBox')
 const editId = document.getElementById('editId')
 const editOriginalUrl = document.getElementById('editOriginalUrl')
 const editShortUrl = document.getElementById('editShortUrl')
+const editExpiresOn = document.getElementById('editExpiresOn')
+const editPassword = document.getElementById('editPassword')
+const editRemovePassword = document.getElementById('editRemovePassword')
 const cancelEdit = document.getElementById('cancelEdit')
 const editForm = document.getElementById('editForm')
 const editError = document.getElementById('editError')
@@ -189,10 +192,31 @@ editButtons.forEach((button) => {
     editId.value = button.dataset.id
     editOriginalUrl.value = button.dataset.originalUrl
     editShortUrl.value = button.dataset.shortUrl
+    editExpiresOn.value = button.dataset.expiresOn
+
+    // Le mot de passe actuel est haché : on ne peut pas l'afficher
+    const isProtected = button.dataset.protected === 'true'
+    editPassword.value = ''
+    editPassword.disabled = false
+    editRemovePassword.checked = false
+    document.getElementById('editPasswordHint').textContent = isProtected
+      ? 'Laisse vide pour garder le mot de passe actuel.'
+      : 'Il sera demandé avant d’ouvrir le lien (4 caractères minimum).'
+    const removeField = document.getElementById('removePasswordField')
+    removeField.classList.toggle('hidden', !isProtected)
+    removeField.classList.toggle('flex', isProtected)
     editError.classList.add('hidden')
     editBox.showModal()
   })
 })
+
+// « Retirer le mot de passe » désactive le champ du nouveau
+
+if (editRemovePassword) {
+  editRemovePassword.addEventListener('change', () => {
+    editPassword.disabled = editRemovePassword.checked
+  })
+}
 
 // Button annuler
 
@@ -211,7 +235,15 @@ if (editForm) {
     const id = editId.value
     const originalUrl = editOriginalUrl.value
     const shortUrl = editShortUrl.value
-    const response = await sendRequest(`/urls/${id}`, 'PUT', { originalUrl, shortUrl })
+    const data = { originalUrl, shortUrl, expiresOn: editExpiresOn.value }
+
+    // Absent : le serveur garde le mot de passe actuel. Vide : il le retire.
+    if (editRemovePassword.checked) {
+      data.password = ''
+    } else if (editPassword.value) {
+      data.password = editPassword.value
+    }
+    const response = await sendRequest(`/urls/${id}`, 'PUT', data)
 
     if (response.ok) {
       window.location.reload()

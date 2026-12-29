@@ -99,6 +99,7 @@ router
     router.get('/home', [DashboardController, 'home'])
     router.get('/links', [DashboardController, 'links'])
     router.get('/qr-codes', [DashboardController, 'qrCodes'])
+    router.get('/analytics', [DashboardController, 'analytics'])
     router.on('/goToUrl').redirectToPath('/links') // ancienne adresse
   })
   .use(middleware.auth())

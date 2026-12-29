@@ -14,6 +14,9 @@
   --color-primary-dark: #4531d9;
   --color-primary-soft: #eceaff;
 
+  /* Scans dans les graphiques, à côté du violet des clics */
+  --color-scan: #eb6834;
+
   --color-night: #17113a;
   --color-night-light: #2a2159;
 

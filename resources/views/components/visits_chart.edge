@@ -1,0 +1,70 @@
+{{-- Clics et scans par jour. Props : stats (voir services/analytics) --}}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h2 class="text-lg font-semibold">{{ stats.byWeek ? 'Visites par semaine' : 'Visites par jour' }}</h2>
+  <ul class="flex gap-4 text-sm">
+    <li class="flex items-center gap-2"><span class="size-3 rounded-sm bg-primary"></span>Clics</li>
+    <li class="flex items-center gap-2"><span class="size-3 rounded-sm bg-scan"></span>Scans</li>
+  </ul>
+</div>
+@if(stats.max === 0)
+  <p class="mt-6 rounded-xl border border-dashed border-sand-7 p-8 text-center text-sm text-sand-11">Aucune visite pendant cette période.</p>
+@else
+  <div class="mt-4 flex gap-2" aria-hidden="true">
+    <div class="flex h-52 flex-col justify-between text-right text-xs text-sand-11">
+      <span>{{ stats.max }}</span>
+      <span>0</span>
+    </div>
+    <div class="min-w-0 flex-1">
+      <div class="flex h-52 border-t border-b border-t-sand-4 border-b-sand-7">
+        @each((day, index) in stats.series)
+          <div class="group relative flex h-full min-w-0 flex-1 items-end px-px hover:bg-sand-3">
+            {{-- Scans en haut, clics en bas, séparés par un trait blanc --}}
+            <div class="grow-up mx-auto flex h-full w-full max-w-8 flex-col justify-end gap-0.5" style="--i: {{ index }}">
+              @if(day.scans > 0)
+                <div class="min-h-0.5 rounded-t-sm bg-scan" style="height: {{ (day.scans / stats.max) * 100 }}%"></div>
+              @end
+              @if(day.clicks > 0)
+                <div class="min-h-0.5 bg-primary {{ day.scans > 0 ? '' : 'rounded-t-sm' }}" style="height: {{ (day.clicks / stats.max) * 100 }}%"></div>
+              @end
+            </div>
+            <span
+              class="pointer-events-none absolute top-2 z-10 hidden whitespace-nowrap rounded-lg bg-night px-3 py-2 text-xs text-white group-[:hover]:block {{ index < stats.series.length / 2 ? 'left-full' : 'right-full' }}"
+            >
+              <strong class="block">{{ day.label }}</strong>
+              {{ day.clicks }} {{ day.clicks > 1 ? 'clics' : 'clic' }}<br />
+              {{ day.scans }} {{ day.scans > 1 ? 'scans' : 'scan' }}
+            </span>
+          </div>
+        @end
+      </div>
+      <div class="mt-1 flex justify-between text-xs text-sand-11">
+        <span>{{ stats.series[0].label.replace('Semaine du ', '') }}</span>
+        <span>{{ stats.series[Math.floor(stats.series.length / 2)].label.replace('Semaine du ', '') }}</span>
+        <span>Aujourd'hui</span>
+      </div>
+    </div>
+  </div>
+  <details class="mt-4 text-sm">
+    <summary class="w-fit cursor-pointer text-primary hover:underline">Voir le détail</summary>
+    <div class="mt-2 max-h-64 overflow-auto" tabindex="0" role="region" aria-label="Détail des visites">
+      <table class="w-full text-right">
+        <thead class="sticky top-0 bg-white text-xs text-sand-11">
+          <tr>
+            <th scope="col" class="py-2 text-left font-medium">{{ stats.byWeek ? 'Semaine' : 'Jour' }}</th>
+            <th scope="col" class="py-2 font-medium">Clics</th>
+            <th scope="col" class="py-2 font-medium">Scans</th>
+          </tr>
+        </thead>
+        <tbody>
+          @each(day in stats.series.filter((item) => item.clicks + item.scans > 0).reverse())
+            <tr class="border-t border-sand-4">
+              <th scope="row" class="py-2 text-left font-normal">{{ day.label }}</th>
+              <td class="py-2">{{ day.clicks }}</td>
+              <td class="py-2">{{ day.scans }}</td>
+            </tr>
+          @end
+        </tbody>
+      </table>
+    </div>
+  </details>
+@end

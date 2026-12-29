@@ -3,6 +3,7 @@ import { DateTime } from 'luxon'
 import Url from '#models/url'
 import { getAdminStats } from '#services/admin_stats'
 import { getClickStats } from '#services/click_stats'
+import { listUrls, readListOptions } from '#services/url_list'
 import { getUptime, uptimeEnabled } from '#services/uptime'
 import { connectedApps } from '../utils/connected_apps.js'
 import { shortLabel } from '../utils/app_url.js'
@@ -23,24 +24,15 @@ const describeUptime = (uptime: number | null): { value: string; note: string } 
 export default class AdminController {
   // Chiffres du site et liste de tous les liens, avec une recherche
   async index({ request, view }: HttpContext) {
-    const search = String(request.input('q') ?? '').trim()
-    const page = Math.max(1, Math.min(Number.parseInt(request.input('page')) || 1, 100_000))
-
-    const query = Url.query().preload('user').orderBy('id', 'desc')
-    if (search) {
-      // % et _ sont des jokers en SQL : on les cherche comme du texte
-      const text = `%${search.replace(/[\\%_]/g, '\\$&')}%`
-      query.where((group) => {
-        group
-          .whereILike('shortUrl', text)
-          .orWhereILike('originalUrl', text)
-          .orWhereHas('user', (user) => user.whereILike('email', text))
-      })
-    }
-    const urls = await query.paginate(page, PER_PAGE)
+    const options = readListOptions(request)
+    const { urls, pagination } = await listUrls(Url.query().preload('user'), options, {
+      path: '/admin',
+      perPage: PER_PAGE,
+      withEmail: true,
+    })
     const [stats, clicks, uptime] = await Promise.all([
       getAdminStats(),
-      getClickStats(urls.all().map((url) => url.id)),
+      getClickStats(urls.map((url) => url.id)),
       getUptime(),
     ])
 
@@ -48,9 +40,9 @@ export default class AdminController {
       stats,
       connectedApps,
       uptime: describeUptime(uptime),
-      search,
-      pagination: { page, lastPage: urls.lastPage, total: urls.total },
-      urls: urls.all().map((url) => ({
+      search: options.search,
+      pagination,
+      urls: urls.map((url) => ({
         id: url.id,
         label: shortLabel(url.shortUrl),
         shortUrl: url.shortUrl,

@@ -1,0 +1,12 @@
+{{-- Boutons Précédent et Suivant. Props : pagination (voir services/url_list) --}}
+@if(pagination.lastPage > 1)
+  <nav aria-label="Pages" class="mt-8 flex items-center justify-center gap-4 text-sm">
+    @if(pagination.previous)
+      <a href="{{ pagination.previous }}" rel="prev" class="rounded-lg border border-sand-6 bg-white px-4 py-2 font-medium hover:bg-sand-3 transition">Précédent</a>
+    @end
+    <span>Page {{ pagination.page }} sur {{ pagination.lastPage }}</span>
+    @if(pagination.next)
+      <a href="{{ pagination.next }}" rel="next" class="rounded-lg border border-sand-6 bg-white px-4 py-2 font-medium hover:bg-sand-3 transition">Suivant</a>
+    @end
+  </nav>
+@end

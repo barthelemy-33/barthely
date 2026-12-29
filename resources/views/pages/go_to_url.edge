@@ -7,7 +7,7 @@
             Mes liens
           </h1>
           <p class="text-sm text-sand-11 mt-1">
-            {{ urls.length }} {{ urls.length > 1 ? 'liens raccourcis' : 'lien raccourci' }}
+            {{ pagination.total }} {{ pagination.total > 1 ? 'liens raccourcis' : 'lien raccourci' }}
           </p>
         </div>
         <a
@@ -90,6 +90,7 @@
             </li>
           @end
         </ul>
+        @!pagination({ pagination })
       @end
     </main>
 

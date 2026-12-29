@@ -112,17 +112,7 @@
         </ul>
       @end
 
-      @if(pagination.lastPage > 1)
-        <nav aria-label="Pages" class="mt-6 flex items-center justify-center gap-4 text-sm">
-          @if(pagination.page > 1)
-            <a href="/admin?q={{ encodeURIComponent(search) }}&page={{ pagination.page - 1 }}" class="font-medium text-primary hover:underline">Précédent</a>
-          @end
-          <span>Page {{ pagination.page }} sur {{ pagination.lastPage }}</span>
-          @if(pagination.page < pagination.lastPage)
-            <a href="/admin?q={{ encodeURIComponent(search) }}&page={{ pagination.page + 1 }}" class="font-medium text-primary hover:underline">Suivant</a>
-          @end
-        </nav>
-      @end
+      @!pagination({ pagination })
     </section>
   </main>
   @!siteFooter()

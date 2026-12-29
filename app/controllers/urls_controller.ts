@@ -6,12 +6,15 @@ import QRCode from 'qrcode'
 import Url from '#models/url'
 import { rememberGuestLink } from '#services/guest_links'
 import { getClickStats, recordClick } from '#services/click_stats'
+import { listUrls, readListOptions, SORTS } from '#services/url_list'
 import { isReadable, renderQrCode } from '#services/qr_code'
 import { qrStyleValidator } from '#validators/qr_code'
 import { isHumanVisit } from '../utils/is_human_visit.js'
 
 // 512 px : assez grand pour être téléchargé et imprimé
 const QR_OPTIONS = { width: 512, margin: 2 }
+
+const LINKS_PER_PAGE = 10
 
 // Sinon le propriétaire pourrait contourner le blocage
 const BLOCKED_MESSAGE = 'Ce lien a été bloqué par un administrateur'
@@ -166,9 +169,13 @@ export default class UrlsController {
 
   // Fonction qui va permettrer d'afficher le vue dans gotoList
 
-  async goToUrl({ view, auth }: HttpContext) {
+  async goToUrl({ request, view, auth }: HttpContext) {
     const user = auth.user!
-    const urls = await Url.query().where('userId', user.id).orderBy('id', 'desc')
+    const options = readListOptions(request)
+    const { urls, pagination } = await listUrls(Url.query().where('userId', user.id), options, {
+      path: '/goToUrl',
+      perPage: LINKS_PER_PAGE,
+    })
     const stats = await getClickStats(urls.map((url) => url.id))
 
     const urlsWithQrCode = urls.map((url) => {
@@ -189,7 +196,13 @@ export default class UrlsController {
       }
     })
 
-    return view.render('pages/go_to_url', { urls: urlsWithQrCode, user })
+    return view.render('pages/go_to_url', {
+      urls: urlsWithQrCode,
+      user,
+      pagination,
+      sorts: SORTS,
+      ...options,
+    })
   }
 
   // Controlleur pour la route d'admin

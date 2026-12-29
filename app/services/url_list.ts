@@ -35,7 +35,7 @@ export const readListOptions = (request: HttpRequest): ListOptions => {
   }
 }
 
-// Cherche dans le code court et l'adresse, et dans l'email de l'auteur pour un administrateur
+// Cherche dans le titre, le code court et l'adresse, et dans l'email de l'auteur pour un administrateur
 const applySearch = (query: UrlQuery, search: string, withEmail: boolean) => {
   if (!search) {
     return
@@ -43,7 +43,7 @@ const applySearch = (query: UrlQuery, search: string, withEmail: boolean) => {
   // % et _ sont des jokers en SQL : on les cherche comme du texte
   const text = `%${search.replace(/[\\%_]/g, '\\$&')}%`
   query.where((group) => {
-    group.whereILike('shortUrl', text).orWhereILike('originalUrl', text)
+    group.whereILike('shortUrl', text).orWhereILike('originalUrl', text).orWhereILike('title', text)
     if (withEmail) {
       group.orWhereHas('user', (user) => user.whereILike('email', text))
     }

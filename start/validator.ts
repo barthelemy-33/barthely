@@ -43,6 +43,7 @@ vine.messagesProvider = new SimpleMessagesProvider(
     shortCode: 'code court',
     token: 'jeton',
     name: 'nom',
+    title: 'titre',
     frameText: 'texte du cadre',
   }
 )

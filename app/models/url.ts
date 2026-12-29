@@ -17,6 +17,9 @@ export default class Url extends BaseModel {
   declare shortUrl: string
 
   @column()
+  declare title: string | null // null : on affiche le nom du site
+
+  @column()
   declare userId: number | null // null : lien créé sans compte
 
   @belongsTo(() => User)

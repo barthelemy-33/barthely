@@ -9,6 +9,7 @@ import { generateShortCode } from '../utils/short_code.js'
 export interface LinkChanges {
   originalUrl?: string
   shortCode?: string
+  title?: string | null
   expiresOn?: DateTime | null
   password?: string | null
 }
@@ -31,7 +32,13 @@ const freeCode = async (): Promise<string> => {
   return code
 }
 
-const applyOptions = async (url: Url, { expiresOn, password }: LinkChanges): Promise<void> => {
+const applyOptions = async (
+  url: Url,
+  { title, expiresOn, password }: LinkChanges
+): Promise<void> => {
+  if (title !== undefined) {
+    url.title = title
+  }
   if (expiresOn !== undefined) {
     url.expiresOn = expiresOn
   }
@@ -95,6 +102,7 @@ export const serializeLink = (url: Url) => ({
   shortCode: url.shortUrl,
   shortUrl: appUrl(url.shortUrl),
   originalUrl: url.originalUrl,
+  title: url.title ?? null,
   expiresOn: url.expiresOn?.toISODate() ?? null,
   isExpired: url.isExpired,
   isProtected: Boolean(url.password),

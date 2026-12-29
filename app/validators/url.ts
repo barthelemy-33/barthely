@@ -41,11 +41,15 @@ const shortCode = () =>
     .maxLength(50)
     .notIn(reservedCodes)
 
+// Absent : on garde le titre. Vide : on affiche le nom du site
+const title = () => vine.string().trim().maxLength(100).nullable().optional()
+
 export const createUrlValidator = vine.compile(
   vine.object({
     originalUrl: originalUrl(),
     shortUrl: shortCode().optional(),
     isQr: vine.boolean().optional(),
+    title: title(),
   })
 )
 
@@ -63,6 +67,7 @@ const expiresOn = () =>
 export const updateUrlValidator = vine.compile(
   vine.object({
     originalUrl: originalUrl().optional(),
+    title: title(),
     shortUrl: shortCode().optional(),
     password: password(),
     expiresOn: expiresOn(),
@@ -75,6 +80,7 @@ export const apiCreateLinkValidator = vine.compile(
     originalUrl: originalUrl(),
     shortCode: shortCode().optional(),
     isQr: vine.boolean().optional(),
+    title: title(),
     password: password(),
     expiresOn: expiresOn(),
   })
@@ -83,6 +89,7 @@ export const apiCreateLinkValidator = vine.compile(
 export const apiUpdateLinkValidator = vine.compile(
   vine.object({
     originalUrl: originalUrl().optional(),
+    title: title(),
     shortCode: shortCode().optional(),
     password: password(),
     expiresOn: expiresOn(),

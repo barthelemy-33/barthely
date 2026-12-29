@@ -1,9 +1,11 @@
 import hash from '@adonisjs/core/services/hash'
+import db from '@adonisjs/lucid/services/db'
 import type { DateTime } from 'luxon'
 import Url from '#models/url'
 import { matchTags } from '#services/tags'
 import { notifyWebhooks } from '#services/webhooks'
 import { appUrl } from '../utils/app_url.js'
+import { isReservedCode } from '../utils/reserved_codes.js'
 import { generateShortCode } from '../utils/short_code.js'
 
 // Réglages communs au site et à l'API. Absent : on ne change rien. null : on retire.
@@ -20,17 +22,29 @@ type LinkError = { status: number; message: string }
 type LinkResult = { url: Url; error?: undefined } | { url?: undefined; error: LinkError }
 
 const TAKEN: LinkError = { status: 409, message: 'Ce code court est déjà utilisé' }
+const RETIRED: LinkError = {
+  status: 409,
+  message: 'Ce code a déjà servi à un autre lien : choisis-en un nouveau',
+}
 // Sinon le propriétaire pourrait contourner le blocage
 const BLOCKED: LinkError = { status: 403, message: 'Ce lien a été bloqué par un administrateur' }
 
-const isTaken = async (code: string): Promise<boolean> =>
-  (await Url.findBy('shortUrl', code)) !== null
+// Un code supprimé reste pris pour toujours : il est peut-être imprimé quelque part
+const codeError = async (code: string): Promise<LinkError | null> => {
+  if (await Url.findBy('shortUrl', code)) {
+    return TAKEN
+  }
+  if (await db.from('retired_codes').where('code', code).first()) {
+    return RETIRED
+  }
+  return null
+}
 
 const freeCode = async (): Promise<string> => {
   let code: string
   do {
     code = generateShortCode(6)
-  } while (await isTaken(code))
+  } while (isReservedCode(code) || (await codeError(code)))
   return code
 }
 
@@ -56,8 +70,11 @@ const applyOptions = async (
 export const createLink = async (
   data: LinkChanges & { originalUrl: string; userId: number | null; isQr?: boolean }
 ): Promise<LinkResult> => {
-  if (data.shortCode && (await isTaken(data.shortCode))) {
-    return { error: TAKEN }
+  if (data.shortCode) {
+    const error = await codeError(data.shortCode)
+    if (error) {
+      return { error }
+    }
   }
   const url = new Url()
   url.merge({
@@ -78,8 +95,9 @@ export const updateLink = async (url: Url, changes: LinkChanges): Promise<LinkRe
   }
   const { originalUrl, shortCode } = changes
   if (shortCode && shortCode !== url.shortUrl) {
-    if (await isTaken(shortCode)) {
-      return { error: TAKEN }
+    const error = await codeError(shortCode)
+    if (error) {
+      return { error }
     }
     url.shortUrl = shortCode
   }

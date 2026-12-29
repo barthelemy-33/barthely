@@ -55,8 +55,10 @@
       type="text"
       id="editShortUrl"
       required
+      aria-describedby="editShortUrlHint"
       class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2"
     />
+    <p id="editShortUrlHint" class="text-xs text-sand-11">Si tu le changes, l'ancien code ne marchera plus et ne pourra plus être repris.</p>
     <div class="flex items-center justify-between gap-3">
       <label for="editExpiresOn" class="text-sm text-sand-11">Date de fin (facultatif)</label>
       <button type="button" id="clearExpiresOn" class="hidden text-sm text-primary hover:underline">Retirer la date</button>

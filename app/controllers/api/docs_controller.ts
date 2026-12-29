@@ -51,7 +51,7 @@ const errors = [
   { name: '401', text: 'La clé est absente, fausse ou supprimée.' },
   { name: '403', text: 'Un administrateur a bloqué ce lien.' },
   { name: '404', text: "Ce lien n'existe pas, ou il n'est pas à toi." },
-  { name: '409', text: 'Ce code court est déjà utilisé.' },
+  { name: '409', text: 'Ce code court est déjà utilisé, ou a déjà servi à un lien supprimé.' },
   { name: '422', text: 'Un champ n’est pas valide : « errors » donne le détail.' },
   {
     name: '429',

@@ -81,6 +81,8 @@ Les chiffres de ces captures sont des exemples.
 - **QR codes toujours lisibles** : le serveur refuse les couleurs trop proches, et le code corrige
   jusqu'à 30 % d'erreurs pour compenser la partie cachée par le logo. Le même fichier dessine
   l'aperçu et le résultat, qui sont donc toujours identiques.
+- **Un code court ne sert qu'une fois** : supprimé ou changé, il n'est plus jamais redonné, même si le
+  compte est effacé. Un QR code imprimé ne peut donc pas ouvrir le site d'un inconnu.
 - **Un lien bloqué garde son code** : son propriétaire ne peut ni le modifier, ni le supprimer pour
   reprendre la même adresse.
 - **Un lien expiré n'est pas supprimé** : il marche jusqu'à la fin du jour choisi, à l'heure de

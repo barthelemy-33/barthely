@@ -19,7 +19,7 @@
 curl {{ apiUrl }}/links \
   -H "Authorization: Bearer TA_CLE" \
   -H "Content-Type: application/json" \
-  -d '{"originalUrl": "https://exemple.com/une-longue-adresse"}'
+  -d '{"originalUrl": "https://exemple.com/une-longue-adresse", "title": "Menu"}'
       @end
       @codeBlock({ title: 'Réponse' })
 {
@@ -29,6 +29,7 @@ curl {{ apiUrl }}/links \
     "shortCode": "aB3xY9",
     "shortUrl": "{{ exampleUrl }}",
     "originalUrl": "https://exemple.com/une-longue-adresse",
+    "title": "Menu",
     "expiresOn": null,
     "isExpired": false,
     "isProtected": false,

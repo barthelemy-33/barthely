@@ -14,6 +14,7 @@ visite, la première page peut mettre une minute à s'ouvrir)
 ## Fonctionnalités
 
 - **Liens courts** avec un code automatique de 6 caractères ou un code au choix
+- **Titres** au choix pour reconnaître ses liens, trouvés aussi par la recherche
 - **Adresses longues** acceptées, jusqu'à 2 048 caractères
 - **QR codes** à télécharger en PNG, rangés à part des liens courts
 - **QR codes personnalisés** : motifs, formes des coins, couleurs, cadre avec un texte, et logo, icône

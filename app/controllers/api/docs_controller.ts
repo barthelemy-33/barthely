@@ -5,7 +5,7 @@ const routes = [
   {
     method: 'GET',
     path: '/links',
-    text: 'Tes liens, par 20. « page » choisit la page, « q » cherche.',
+    text: 'Tes liens, par 20. « page » choisit la page, « q » cherche dans le titre, le code et l’adresse.',
   },
   { method: 'POST', path: '/links', text: 'Crée un lien.' },
   { method: 'GET', path: '/links/:id', text: 'Montre un lien.' },
@@ -24,6 +24,10 @@ const routes = [
 
 const fields = [
   { name: 'originalUrl', text: "L'adresse à ouvrir, en http ou https, jusqu'à 2 048 caractères." },
+  {
+    name: 'title',
+    text: 'Un nom pour t’y retrouver, jusqu’à 100 caractères. « null » le retire.',
+  },
   { name: 'shortCode', text: 'Le code au choix. Sans lui, Barthely en crée un.' },
   {
     name: 'isQr',

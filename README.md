@@ -18,6 +18,8 @@ visite, la première page peut mettre une minute à s'ouvrir)
 - **QR codes personnalisés** : couleurs au choix et logo au centre, avec aperçu immédiat
 - **Utilisable sans compte** : les liens créés avant l'inscription rejoignent ensuite l'historique
 - **Historique** : rechercher, trier, copier, modifier et supprimer ses liens
+- **Liens temporaires ou protégés** : une date de fin et un mot de passe, au choix, pour les liens
+  créés avec un compte
 - **Statistiques de clics** : total, scans de QR codes et graphique des 30 derniers jours
   pour chaque lien
 - **Comptes** : inscription, connexion par mot de passe ou avec Google, profil, mot de passe
@@ -58,9 +60,14 @@ visite, la première page peut mettre une minute à s'ouvrir)
   jusqu'à 30 % d'erreurs pour compenser la partie cachée par le logo.
 - **Un lien bloqué garde son code** : son propriétaire ne peut ni le modifier, ni le supprimer pour
   reprendre la même adresse.
+- **Un lien expiré n'est pas supprimé** : il marche jusqu'à la fin du jour choisi, à l'heure de
+  Kinshasa, puis garde ses statistiques. Repousser la date le rouvre.
+- **Lien protégé** : son mot de passe est haché, la page qui le demande ne montre pas la destination,
+  et la visite ne compte qu'après le bon mot de passe.
 - **Protection CSRF** sur tous les formulaires.
 - **Limites de requêtes** : 20 liens par heure et par adresse IP sans compte, 100 par utilisateur
-  connecté, et 20 actions de compte par quart d'heure et par adresse IP.
+  connecté, 20 actions de compte par quart d'heure et par adresse IP, et 10 mots de passe faux par
+  quart d'heure pour un même lien et une même adresse IP.
 
 ## Installation
 

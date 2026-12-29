@@ -17,7 +17,7 @@ visite, la première page peut mettre une minute à s'ouvrir)
 - **QR code** pour chaque lien, à télécharger en PNG
 - **QR codes personnalisés** : couleurs au choix et logo au centre, avec aperçu immédiat
 - **Utilisable sans compte** : les liens créés avant l'inscription rejoignent ensuite l'historique
-- **Historique** : copier, modifier et supprimer ses liens
+- **Historique** : rechercher, trier, copier, modifier et supprimer ses liens
 - **Statistiques de clics** : total, scans de QR codes et graphique des 30 derniers jours
   pour chaque lien
 - **Comptes** : inscription, connexion par mot de passe ou avec Google, profil, mot de passe

@@ -14,7 +14,6 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 ## Prochaines fonctionnalités
 
 - [ ] **API et webhooks** : connecter Barthely à d'autres applications
-- [ ] **Recherche et pagination** dans « Mes liens »
 - [ ] **Liens qui expirent** ou protégés par un mot de passe
 
 ## Technique
@@ -30,6 +29,7 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 - [x] Statistiques de clics : visites par lien et par jour, avec un graphique
 - [x] QR codes personnalisés : couleurs et logo au centre
 - [x] Page d'administration : chiffres du site, recherche et blocage des liens
+- [x] Recherche, tri et pagination dans « Mes liens »
 - [x] Comptes, mot de passe oublié et connexion avec Google
 - [x] Validation, protection CSRF et limites de requêtes
 - [x] Passage à AdonisJS 7 : `npm audit` ne signale plus aucune vulnérabilité

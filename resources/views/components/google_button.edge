@@ -1,10 +1,10 @@
-{{-- Connexion avec Google, affichée seulement si elle est configurée --}}
+{{-- Connexion avec Google, affichée seulement si elle est configurée. Props : label, signup (optionnel) --}}
 @if(flashMessages.has('googleError'))
   <p role="alert" class="mb-5 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">{{ flashMessages.get('googleError') }}</p>
 @end
 @if(googleEnabled)
   <a
-    href="/auth/google/redirect"
+    href="/auth/google/redirect{{ typeof signup !== 'undefined' ? '?inscription' : '' }}"
     class="flex w-full items-center justify-center gap-3 rounded-lg border border-sand-9 bg-white px-6 py-3.5 font-semibold hover:bg-sand-3 transition"
   >
     <svg viewBox="0 0 48 48" aria-hidden="true" class="size-5 shrink-0">

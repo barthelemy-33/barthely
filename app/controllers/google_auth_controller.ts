@@ -6,15 +6,20 @@ import {
   type GoogleProfile,
 } from '#services/google_account'
 
+const SIGNUP_KEY = 'googleSignup'
+
 export default class GoogleAuthController {
   // Envoie l'utilisateur sur la page de connexion de Google
-  async redirect({ ally }: HttpContext) {
+  async redirect({ ally, request, session }: HttpContext) {
+    // Retenu dans la session, car Google ne nous rend pas ce choix
+    session.put(SIGNUP_KEY, 'inscription' in request.qs())
     return ally.use('google').redirect()
   }
 
   // Google renvoie l'utilisateur ici après son choix
   async callback({ ally, auth, response, session, logger }: HttpContext) {
     const currentUser = auth.user
+    const isSignup = session.pull(SIGNUP_KEY, false)
     const fail = (message: string) => {
       session.flash('googleError', message)
       return response.redirect(currentUser ? '/profile' : '/login')
@@ -39,7 +44,7 @@ export default class GoogleAuthController {
 
     const result = currentUser
       ? await linkGoogleAccount(currentUser, profile)
-      : await findOrCreateGoogleUser(profile)
+      : await findOrCreateGoogleUser(profile, isSignup)
     if ('error' in result) {
       return fail(result.error)
     }

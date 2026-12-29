@@ -4,7 +4,7 @@
   script: 'register.js',
   asideTitle: 'Change la destination d\'un lien sans réimprimer son QR code.',
 })
-  @!googleButton({ label: 'Continuer avec Google' })
+  @!googleButton({ label: 'S\'inscrire avec Google', signup: true })
   @if(googleEnabled)
     <p class="my-5 flex items-center gap-4 text-sm text-sand-11 before:h-px before:flex-1 before:bg-sand-6 after:h-px after:flex-1 after:bg-sand-6">ou</p>
   @end

@@ -84,6 +84,17 @@ test.group('Inscription et connexion', (group) => {
     const refused = await login('mauvais')
     refused.assertStatus(401)
   })
+
+  test('envoie vers « Mes liens » si on est déjà connecté', async ({ client }) => {
+    const user = await createUser('alice')
+    for (const page of ['/login', '/register']) {
+      const visitor = await client.get(page).redirects(0)
+      visitor.assertStatus(200)
+      const connected = await client.get(page).loginAs(user).redirects(0)
+      connected.assertStatus(302)
+      connected.assertHeader('location', '/goToUrl')
+    }
+  })
 })
 
 test.group('Mot de passe', (group) => {

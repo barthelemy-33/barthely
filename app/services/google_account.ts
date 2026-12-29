@@ -41,8 +41,11 @@ export const linkGoogleAccount = async (
   return { user }
 }
 
-// Retrouve le compte relié à Google, ou en crée un
-export const findOrCreateGoogleUser = async (profile: GoogleProfile): Promise<GoogleResult> => {
+// Retrouve le compte relié à Google. Il n'est créé que depuis la page d'inscription
+export const findOrCreateGoogleUser = async (
+  profile: GoogleProfile,
+  isSignup: boolean
+): Promise<GoogleResult> => {
   const linked = await User.findBy('googleId', profile.id)
   if (linked) {
     return { user: linked }
@@ -62,6 +65,10 @@ export const findOrCreateGoogleUser = async (profile: GoogleProfile): Promise<Go
       error:
         'Un compte existe déjà avec cet email. Connecte-toi avec ton mot de passe, puis relie Google depuis ton profil.',
     }
+  }
+
+  if (!isSignup) {
+    return { error: `Aucun compte n'existe avec ${profile.email}. Crée d'abord ton compte.` }
   }
 
   const username = await availableUsername(profile.email)

@@ -18,8 +18,8 @@ test.group('Connexion avec Google', (group) => {
   isolateTests(group)
 
   test('crée un compte sans mot de passe, puis le retrouve', async ({ assert }) => {
-    const first = await findOrCreateGoogleUser(profile)
-    const second = await findOrCreateGoogleUser({ ...profile, email: 'nouvelle@example.com' })
+    const first = await findOrCreateGoogleUser(profile, true)
+    const second = await findOrCreateGoogleUser({ ...profile, email: 'nouvelle@example.com' }, true)
 
     assert.property(first, 'user')
     assert.property(second, 'user')
@@ -29,16 +29,31 @@ test.group('Connexion avec Google', (group) => {
     assert.equal(users[0].username, 'alice')
   })
 
+  test('la page de connexion ne crée jamais de compte', async ({ assert }) => {
+    assert.property(await findOrCreateGoogleUser(profile, false), 'error')
+    assert.lengthOf(await User.all(), 0)
+
+    await findOrCreateGoogleUser(profile, true)
+    assert.property(await findOrCreateGoogleUser(profile, false), 'user')
+  })
+
+  test('retient si la demande vient de la page d’inscription', async ({ client }) => {
+    const login = await client.get('/auth/google/redirect').redirects(0)
+    login.assertSession('googleSignup', false)
+    const signup = await client.get('/auth/google/redirect?inscription').redirects(0)
+    signup.assertSession('googleSignup', true)
+  })
+
   test('choisit un autre nom d’utilisateur s’il est déjà pris', async ({ assert }) => {
     await createUser('alice')
-    await findOrCreateGoogleUser({ ...profile, email: 'alice@autre.example' })
+    await findOrCreateGoogleUser({ ...profile, email: 'alice@autre.example' }, true)
     const user = await User.findByOrFail('googleId', profile.id)
     assert.match(user.username, /^alice.{4}$/)
   })
 
   test('ne prend jamais le contrôle d’un compte qui a le même email', async ({ assert }) => {
     const alice = await createUser('alice')
-    const result = await findOrCreateGoogleUser({ ...profile, email: 'Alice@Example.com' })
+    const result = await findOrCreateGoogleUser({ ...profile, email: 'Alice@Example.com' }, true)
 
     assert.property(result, 'error')
     await alice.refresh()
@@ -46,7 +61,7 @@ test.group('Connexion avec Google', (group) => {
   })
 
   test('refuse un email Google non vérifié', async ({ assert }) => {
-    const result = await findOrCreateGoogleUser({ ...profile, emailVerified: false })
+    const result = await findOrCreateGoogleUser({ ...profile, emailVerified: false }, true)
     assert.property(result, 'error')
     assert.lengthOf(await User.all(), 0)
   })
@@ -58,7 +73,7 @@ test.group('Connexion avec Google', (group) => {
   })
 
   test('un compte Google ne s’ouvre pas avec un mot de passe', async ({ client }) => {
-    await findOrCreateGoogleUser(profile)
+    await findOrCreateGoogleUser(profile, true)
     const response = await client
       .post('/login')
       .json({ email: profile.email, password: 'null' })

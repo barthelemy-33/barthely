@@ -20,14 +20,11 @@ router.on('/').render('pages/home').use(middleware.silentAuth())
 
 router.post('/register', [AuthController, 'register']).use(accountThrottle)
 router.post('/login', [AuthController, 'login']).use(accountThrottle)
-router.get('/login', async ({ view }) => {
-  return view.render('pages/login')
-})
+// guest : inutile de se connecter deux fois
+router.on('/login').render('pages/login').use(middleware.guest())
 router.post('/change-password', [AuthController, 'changePassword']).use(middleware.auth())
 
-router.get('/register', async ({ view }) => {
-  return view.render('pages/register')
-})
+router.on('/register').render('pages/register').use(middleware.guest())
 
 router
   .get('/profile', async ({ view, auth }) => {

@@ -75,7 +75,7 @@ test.group('Création de liens', (group) => {
       .json({ originalUrl: 'https://example.org', shortUrl: 'concert' })
       .withCsrfToken()
 
-    response.assertStatus(400)
+    response.assertStatus(409)
     response.assertBodyContains({ message: 'Ce code court est déjà utilisé' })
   })
 

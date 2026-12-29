@@ -17,7 +17,8 @@ const shieldConfig = defineConfig({
    */
   csrf: {
     enabled: true,
-    exceptRoutes: [],
+    // L'API ne lit jamais les cookies : seule la clé compte, donc rien à falsifier
+    exceptRoutes: (ctx) => ctx.route?.pattern.startsWith('/api/v1/') ?? false,
     enableXsrfCookie: true,
     methods: ['POST', 'PUT', 'PATCH', 'DELETE'],
   },

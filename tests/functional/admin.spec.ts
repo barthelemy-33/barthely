@@ -69,7 +69,7 @@ test.group('Blocage des liens', (group) => {
       .json({ originalUrl: 'https://example.org', shortUrl: 'piege' })
       .loginAs(alice)
       .withCsrfToken()
-    reuse.assertStatus(400)
+    reuse.assertStatus(409)
 
     await url.refresh()
     assert.equal(url.originalUrl, 'https://example.com')

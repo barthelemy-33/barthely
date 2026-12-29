@@ -44,17 +44,41 @@ export const createUrlValidator = vine.compile(
   })
 )
 
+// Absent : on garde le mot de passe. Vide : le lien est ouvert à tous
+const password = () => vine.string().minLength(4).maxLength(100).nullable().optional()
+
+// Absente : on garde la date. Vide : le lien n'expire plus
+const expiresOn = () =>
+  vine
+    .date({ formats: ['YYYY-MM-DD'] })
+    .nullable()
+    .transform((value) => (value ? DateTime.fromJSDate(value) : null))
+    .optional()
+
 export const updateUrlValidator = vine.compile(
   vine.object({
     originalUrl: originalUrl().optional(),
     shortUrl: shortCode().optional(),
-    // Absent : on garde le mot de passe. Vide : le lien est ouvert à tous
-    password: vine.string().minLength(4).maxLength(100).nullable().optional(),
-    // Absente : on garde la date. Vide : le lien n'expire plus
-    expiresOn: vine
-      .date({ formats: ['YYYY-MM-DD'] })
-      .nullable()
-      .transform((value) => (value ? DateTime.fromJSDate(value) : null))
-      .optional(),
+    password: password(),
+    expiresOn: expiresOn(),
+  })
+)
+
+// Dans l'API, « shortCode » est le code et « shortUrl » l'adresse complète
+export const apiCreateLinkValidator = vine.compile(
+  vine.object({
+    originalUrl: originalUrl(),
+    shortCode: shortCode().optional(),
+    password: password(),
+    expiresOn: expiresOn(),
+  })
+)
+
+export const apiUpdateLinkValidator = vine.compile(
+  vine.object({
+    originalUrl: originalUrl().optional(),
+    shortCode: shortCode().optional(),
+    password: password(),
+    expiresOn: expiresOn(),
   })
 )

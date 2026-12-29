@@ -13,10 +13,11 @@ const AuthController = () => import('#controllers/auth_controller')
 const EmailVerificationController = () => import('#controllers/email_verification_controller')
 const ProfileController = () => import('#controllers/profile_controller')
 const ApiKeysController = () => import('#controllers/api_keys_controller')
+const ApiLinksController = () => import('#controllers/api/links_controller')
 const GoogleAuthController = () => import('#controllers/google_auth_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
-import { accountThrottle, createLinkThrottle } from '#start/limiter'
+import { accountThrottle, apiThrottle, createLinkThrottle } from '#start/limiter'
 
 // Un identifiant trop grand ferait échouer la base
 const ID = /^\d{1,9}$/
@@ -95,6 +96,19 @@ router
   })
   .prefix('/admin')
   .use([middleware.auth(), middleware.role({ roles: ['administrateur'] })])
+
+// API publique : une clé remplace la session
+router
+  .group(() => {
+    router.get('/links', [ApiLinksController, 'index'])
+    router.post('/links', [ApiLinksController, 'store']).use(createLinkThrottle)
+    router.get('/links/:id', [ApiLinksController, 'show']).where('id', ID)
+    router.patch('/links/:id', [ApiLinksController, 'update']).where('id', ID)
+    router.delete('/links/:id', [ApiLinksController, 'destroy']).where('id', ID)
+    router.get('/links/:id/stats', [ApiLinksController, 'stats']).where('id', ID)
+  })
+  .prefix('/api/v1')
+  .use([middleware.auth({ guards: ['api'] }), apiThrottle])
 
 // Avant '/:code', sinon « health » serait pris pour un lien court
 router.get('/health', ({ response }) => response.ok({ status: 'ok' }))

@@ -21,6 +21,15 @@ export const createLinkThrottle = limiter.define('create_link', ({ auth, request
     .limitExceeded((error) => error.setMessage(message))
 })
 
+// API : par utilisateur, toutes clés confondues
+export const apiThrottle = limiter.define('api', ({ auth }) => {
+  return limiter
+    .allowRequests(60)
+    .every('1 minute')
+    .usingKey(`user_${auth.user!.id}`)
+    .limitExceeded((error) => error.setMessage('Trop de requêtes, réessaie dans une minute'))
+})
+
 // Mot de passe d'un lien : 10 erreurs par lien et par adresse IP
 export const linkPasswordLimiter = limiter.use({ requests: 10, duration: '15 minutes' })
 

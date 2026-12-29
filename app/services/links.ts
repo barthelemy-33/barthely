@@ -1,0 +1,99 @@
+import hash from '@adonisjs/core/services/hash'
+import type { DateTime } from 'luxon'
+import Url from '#models/url'
+import { appUrl } from '../utils/app_url.js'
+import { generateShortCode } from '../utils/short_code.js'
+
+// Réglages communs au site et à l'API. Absent : on ne change rien. null : on retire.
+export interface LinkChanges {
+  originalUrl?: string
+  shortCode?: string
+  expiresOn?: DateTime | null
+  password?: string | null
+}
+
+type LinkError = { status: number; message: string }
+type LinkResult = { url: Url; error?: undefined } | { url?: undefined; error: LinkError }
+
+const TAKEN: LinkError = { status: 409, message: 'Ce code court est déjà utilisé' }
+// Sinon le propriétaire pourrait contourner le blocage
+const BLOCKED: LinkError = { status: 403, message: 'Ce lien a été bloqué par un administrateur' }
+
+const isTaken = async (code: string): Promise<boolean> =>
+  (await Url.findBy('shortUrl', code)) !== null
+
+const freeCode = async (): Promise<string> => {
+  let code: string
+  do {
+    code = generateShortCode(6)
+  } while (await isTaken(code))
+  return code
+}
+
+const applyOptions = async (url: Url, { expiresOn, password }: LinkChanges): Promise<void> => {
+  if (expiresOn !== undefined) {
+    url.expiresOn = expiresOn
+  }
+  if (password !== undefined) {
+    url.password = password ? await hash.make(password) : null
+  }
+}
+
+export const createLink = async (
+  data: LinkChanges & { originalUrl: string; userId: number | null; isQr?: boolean }
+): Promise<LinkResult> => {
+  if (data.shortCode && (await isTaken(data.shortCode))) {
+    return { error: TAKEN }
+  }
+  const url = new Url()
+  url.merge({
+    originalUrl: data.originalUrl,
+    shortUrl: data.shortCode ?? (await freeCode()),
+    userId: data.userId,
+    isQr: data.isQr ?? false,
+  })
+  await applyOptions(url, data)
+  await url.save()
+  return { url }
+}
+
+export const updateLink = async (url: Url, changes: LinkChanges): Promise<LinkResult> => {
+  if (url.blockedAt) {
+    return { error: BLOCKED }
+  }
+  const { originalUrl, shortCode } = changes
+  if (shortCode && shortCode !== url.shortUrl) {
+    if (await isTaken(shortCode)) {
+      return { error: TAKEN }
+    }
+    url.shortUrl = shortCode
+  }
+  if (originalUrl) {
+    url.originalUrl = originalUrl
+  }
+  await applyOptions(url, changes)
+  await url.save()
+  return { url }
+}
+
+export const deleteLink = async (url: Url): Promise<LinkResult> => {
+  if (url.blockedAt) {
+    return { error: BLOCKED }
+  }
+  await url.delete()
+  return { url }
+}
+
+// Un lien tel que l'API le montre : jamais le mot de passe, même haché
+export const serializeLink = (url: Url) => ({
+  id: url.id,
+  shortCode: url.shortUrl,
+  shortUrl: appUrl(url.shortUrl),
+  originalUrl: url.originalUrl,
+  expiresOn: url.expiresOn?.toISODate() ?? null,
+  isExpired: url.isExpired,
+  isProtected: Boolean(url.password),
+  isBlocked: Boolean(url.blockedAt),
+  createdAt: url.createdAt.toUTC().toISO(),
+  updatedAt: url.updatedAt.toUTC().toISO(),
+})

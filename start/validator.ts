@@ -20,6 +20,8 @@ vine.messagesProvider = new SimpleMessagesProvider(
     'email.database.unique': 'Cet email est déjà utilisé',
     'shortUrl.regex': 'Le code court ne peut contenir que des lettres, des chiffres et . _ @ -',
     'shortUrl.notIn': "Ce code est réservé par l'application",
+    'shortCode.regex': 'Le code court ne peut contenir que des lettres, des chiffres et . _ @ -',
+    'shortCode.notIn': "Ce code est réservé par l'application",
     'expiresOn.date': "La date de fin n'est pas valide",
     'code.regex': 'Le code contient 6 chiffres',
     'color.regex': "La couleur du code n'est pas valide",
@@ -34,6 +36,7 @@ vine.messagesProvider = new SimpleMessagesProvider(
     newPassword: 'nouveau mot de passe',
     originalUrl: 'URL',
     shortUrl: 'code court',
+    shortCode: 'code court',
     token: 'jeton',
     name: 'nom',
   }

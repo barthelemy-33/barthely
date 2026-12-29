@@ -1,11 +1,11 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import hash from '@adonisjs/core/services/hash'
 import { linkPasswordLimiter } from '#start/limiter'
-import { generateShortCode } from '../utils/short_code.js'
 import { appUrl, qrUrl, shortLabel } from '../utils/app_url.js'
 import { createUrlValidator, updateUrlValidator } from '#validators/url'
 import QRCode from 'qrcode'
 import Url from '#models/url'
+import { createLink, deleteLink, updateLink } from '#services/links'
 import { rememberGuestLink } from '#services/guest_links'
 import { getClickStats, recordClick } from '#services/click_stats'
 import { listUrls, readListOptions, SORTS } from '#services/url_list'
@@ -18,45 +18,31 @@ const QR_OPTIONS = { width: 512, margin: 2 }
 
 const LINKS_PER_PAGE = 10
 
-// Sinon le propriétaire pourrait contourner le blocage
-const BLOCKED_MESSAGE = 'Ce lien a été bloqué par un administrateur'
-
 export default class UrlsController {
   // Accessible sans compte : le lien n'a alors pas de propriétaire
   async store({ request, response, auth, session }: HttpContext) {
     const {
       originalUrl,
-      shortUrl: custumShortCode,
+      shortUrl: customShortCode,
       isQr,
     } = await request.validateUsing(createUrlValidator)
     const user = auth.user
 
-    let shortCode: string
-    if (custumShortCode) {
-      const existingCode = await Url.findBy('shortUrl', custumShortCode)
-      if (existingCode) {
-        return response.badRequest({ message: 'Ce code court est déjà utilisé' })
-      } else {
-        shortCode = custumShortCode
-      }
-    } else {
-      // On génère un nouveau code tant que celui-ci est déjà pris
-      do {
-        shortCode = generateShortCode(6)
-      } while (await Url.findBy('shortUrl', shortCode))
-    }
-
-    const shortUrl = appUrl(shortCode)
-    const qrCode = await QRCode.toDataURL(qrUrl(shortCode), QR_OPTIONS)
-    const url = await Url.create({
-      shortUrl: shortCode,
+    const { url, error } = await createLink({
       originalUrl,
-      isQr: isQr ?? false,
+      shortCode: customShortCode,
+      isQr,
       userId: user?.id ?? null,
     })
+    if (error) {
+      return response.status(error.status).json({ message: error.message })
+    }
     if (!user) {
       rememberGuestLink(session, url)
     }
+    const shortCode = url.shortUrl
+    const shortUrl = appUrl(shortCode)
+    const qrCode = await QRCode.toDataURL(qrUrl(shortCode), QR_OPTIONS)
     return response.json({ shortUrl, label: shortLabel(shortCode), qrCode })
   }
 
@@ -162,37 +148,11 @@ export default class UrlsController {
     if (url.userId !== user.id) {
       return response.forbidden({ message: 'Ce lien ne vous appartient pas' })
     }
-    if (url.blockedAt) {
-      return response.forbidden({ message: BLOCKED_MESSAGE })
+    const { shortUrl: shortCode, ...changes } = await request.validateUsing(updateUrlValidator)
+    const { error } = await updateLink(url, { ...changes, shortCode })
+    if (error) {
+      return response.status(error.status).json({ message: error.message })
     }
-    const {
-      originalUrl: newOriginalUlr,
-      shortUrl: newShortCode,
-      expiresOn,
-      password,
-    } = await request.validateUsing(updateUrlValidator)
-
-    if (newOriginalUlr) {
-      url.originalUrl = newOriginalUlr
-    }
-
-    if (expiresOn !== undefined) {
-      url.expiresOn = expiresOn
-    }
-
-    if (password !== undefined) {
-      url.password = password ? await hash.make(password) : null
-    }
-
-    if (newShortCode && newShortCode !== url.shortUrl) {
-      const existingCode = await Url.findBy('shortUrl', newShortCode)
-      if (existingCode) {
-        return response.badRequest({ message: 'Ce code court est déjà utilisé' })
-      }
-      url.shortUrl = newShortCode
-    }
-
-    await url.save()
     return response.json(url)
   }
 
@@ -234,10 +194,10 @@ export default class UrlsController {
       return response.forbidden({ message: 'Ce lien ne vous appartient pas' })
     }
 
-    if (url.blockedAt) {
-      return response.forbidden({ message: BLOCKED_MESSAGE })
+    const { error } = await deleteLink(url)
+    if (error) {
+      return response.status(error.status).json({ message: error.message })
     }
-    await url.delete()
     return response.json('Lien supprimé avec succès')
   }
 

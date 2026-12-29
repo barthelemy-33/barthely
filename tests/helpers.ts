@@ -1,6 +1,7 @@
 import type { Group } from '@japa/runner/core'
 import testUtils from '@adonisjs/core/services/test_utils'
 import limiter from '@adonisjs/limiter/services/main'
+import { DateTime } from 'luxon'
 import User from '#models/user'
 
 // Chaque test part d'une base vide et de compteurs à zéro
@@ -15,6 +16,7 @@ export const createUser = (name: string) => {
     username: name,
     email: `${name}@example.com`,
     password: 'secret1',
+    emailVerifiedAt: DateTime.now(),
   })
 }
 

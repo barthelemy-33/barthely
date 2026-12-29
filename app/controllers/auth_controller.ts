@@ -9,18 +9,20 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { DateTime } from 'luxon'
 import ResetPasswordNotification from '#mails/reset_password_notification'
 import mail from '@adonisjs/mail/services/main'
+import { dropPendingUser, startVerification } from '#services/email_verification'
 import { claimGuestLinks } from '#services/guest_links'
 import { createResetToken, hashResetToken } from '#services/reset_token'
 import { appUrl } from '../utils/app_url.js'
 
 export default class AuthController {
   // controlleur pour l'inscription
-  async register({ request, response, auth, session }: HttpContext) {
+  async register({ request, response, session }: HttpContext) {
+    await dropPendingUser(session)
     const data = await request.validateUsing(createUserValidator)
     const user = await User.create(data)
-    await auth.use('web').login(user)
-    await claimGuestLinks(session, user)
-    return response.json({ user })
+    // Pas encore connecté : il doit d'abord taper le code reçu par email
+    await startVerification(session, user)
+    return response.json({ user, verifyEmail: true })
   }
   // Controlleur pour la connexion
   async login({ request, response, auth, session }: HttpContext) {
@@ -31,6 +33,14 @@ export default class AuthController {
       user = await User.verifyCredentials(email, password)
     } catch {
       return response.unauthorized({ message: 'Identifiants invalides' })
+    }
+
+    if (!user.emailVerifiedAt) {
+      await startVerification(session, user)
+      return response.forbidden({
+        message: 'Confirme d’abord ton adresse email',
+        verifyEmail: true,
+      })
     }
 
     await auth.use('web').login(user)
@@ -85,6 +95,7 @@ export default class AuthController {
     user.password = password
     user.resetToken = null
     user.resetTokenExpiresAt = null
+    user.confirmEmail() // il a reçu notre email
     await user.save()
 
     return response.json({ message: 'Mot de passe mis à jour avec succès' })

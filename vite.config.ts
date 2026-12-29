@@ -19,6 +19,7 @@ export default defineConfig({
         'resources/js/password_toggle.js',
         'resources/js/register.js',
         'resources/js/reset_password.js',
+        'resources/js/verify_email.js',
       ],
 
       /**

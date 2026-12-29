@@ -21,6 +21,16 @@ export const createUserValidator = vine.compile(
   })
 )
 
+// 6 chiffres ; on accepte aussi « 123 456 »
+export const emailCodeValidator = vine.compile(
+  vine.object({
+    code: vine
+      .string()
+      .parse((value) => (typeof value === 'string' ? value.replace(/\s/g, '') : value))
+      .regex(/^\d{6}$/),
+  })
+)
+
 export const forgotPasswordValidator = vine.compile(
   vine.object({
     email: vine.string().email(),

@@ -1,4 +1,5 @@
 import string from '@adonisjs/core/helpers/string'
+import { DateTime } from 'luxon'
 import User from '#models/user'
 
 export interface GoogleProfile {
@@ -79,6 +80,7 @@ export const findOrCreateGoogleUser = async (
     password: null,
     googleId: profile.id,
     role: 'utilisateur',
+    emailVerifiedAt: DateTime.now(), // déjà vérifiée par Google
   })
   return { user }
 }

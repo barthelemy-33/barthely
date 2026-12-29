@@ -10,6 +10,7 @@
 const UrlsController = () => import('#controllers/urls_controller')
 const AdminController = () => import('#controllers/admin_controller')
 const AuthController = () => import('#controllers/auth_controller')
+const EmailVerificationController = () => import('#controllers/email_verification_controller')
 const GoogleAuthController = () => import('#controllers/google_auth_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
@@ -43,6 +44,15 @@ router.get('/reset-password', async ({ view }) => {
 
 router.post('/forgot-password', [AuthController, 'forgotPassword']).use(accountThrottle)
 router.post('/reset-password', [AuthController, 'resetPassword']).use(accountThrottle)
+
+// Code envoyé par email après l'inscription
+router.get('/verify-email', [EmailVerificationController, 'show']).use(middleware.guest())
+router
+  .group(() => {
+    router.post('/verify-email', [EmailVerificationController, 'verify'])
+    router.post('/verify-email/resend', [EmailVerificationController, 'resend'])
+  })
+  .use(accountThrottle)
 
 // Connexion avec Google. silentAuth : un utilisateur connecté relie son compte
 router

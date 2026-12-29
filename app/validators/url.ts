@@ -15,6 +15,7 @@ const reservedCodes = [
   'register',
   'reset-password',
   'urls',
+  'verify-email',
 ]
 
 const originalUrl = () =>

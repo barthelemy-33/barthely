@@ -17,8 +17,10 @@ const alice = {
 
 test.group('Inscription et connexion', (group) => {
   isolateTests(group)
+  group.each.teardown(() => mail.restore())
 
   test('crée un compte sans jamais renvoyer le mot de passe', async ({ client, assert }) => {
+    mail.fake()
     const response = await client.post('/register').json(alice).withCsrfToken()
 
     response.assertStatus(200)
@@ -40,21 +42,22 @@ test.group('Inscription et connexion', (group) => {
       assert.equal(response.body().errors[0].field, field)
     })
 
-  test('les liens créés avant l’inscription rejoignent le compte', async ({ client, assert }) => {
+  test('les liens créés avant la connexion rejoignent le compte', async ({ client, assert }) => {
+    const user = await createUser('alice')
     const guestLink = await Url.create({
       shortUrl: 'avant',
       originalUrl: 'https://example.com',
       userId: null,
     })
     const response = await client
-      .post('/register')
-      .json(alice)
+      .post('/login')
+      .json({ email: alice.email, password: alice.password })
       .withSession({ guestUrlIds: [guestLink.id] })
       .withCsrfToken()
 
     response.assertStatus(200)
     await guestLink.refresh()
-    assert.equal(guestLink.userId, response.body().user.id)
+    assert.equal(guestLink.userId, user.id)
   })
 
   test('le lien d’un autre compte ne change jamais de propriétaire', async ({ client, assert }) => {
@@ -64,11 +67,13 @@ test.group('Inscription et connexion', (group) => {
       originalUrl: 'https://example.com',
       userId: bob.id,
     })
-    await client
-      .post('/register')
-      .json(alice)
+    await createUser('alice')
+    const response = await client
+      .post('/login')
+      .json({ email: alice.email, password: alice.password })
       .withSession({ guestUrlIds: [link.id] })
       .withCsrfToken()
+    response.assertStatus(200)
 
     await link.refresh()
     assert.equal(link.userId, bob.id)

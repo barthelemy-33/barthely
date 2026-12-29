@@ -37,9 +37,25 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column.dateTime({ serializeAs: null })
   declare resetTokenExpiresAt: DateTime | null
 
+  @column.dateTime({ serializeAs: null })
+  declare emailVerifiedAt: DateTime | null // null : adresse pas encore confirmée
+
+  @column({ serializeAs: null })
+  declare emailCode: string | null // haché
+
+  @column.dateTime({ serializeAs: null })
+  declare emailCodeExpiresAt: DateTime | null
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+
+  // L'adresse appartient bien à cette personne ; reste à enregistrer
+  confirmEmail(): void {
+    this.emailVerifiedAt ??= DateTime.now()
+    this.emailCode = null
+    this.emailCodeExpiresAt = null
+  }
 }

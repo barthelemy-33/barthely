@@ -22,6 +22,7 @@ vine.messagesProvider = new SimpleMessagesProvider(
     'shortUrl.regex': 'Le code court ne peut contenir que des lettres, des chiffres et . _ @ -',
     'shortUrl.notIn': "Ce code est réservé par l'application",
     'expiresOn.date': "La date de fin n'est pas valide",
+    'code.regex': 'Le code contient 6 chiffres',
     'color.regex': "La couleur du code n'est pas valide",
     'background.regex': "La couleur du fond n'est pas valide",
     'logo.regex': 'Le logo doit être une image PNG',

@@ -24,6 +24,10 @@ export const createLinkThrottle = limiter.define('create_link', ({ auth, request
 // Mot de passe d'un lien : 10 erreurs par lien et par adresse IP
 export const linkPasswordLimiter = limiter.use({ requests: 10, duration: '15 minutes' })
 
+// Code de vérification de l'email : 5 erreurs par code, 5 envois par heure et par compte
+export const emailCodeLimiter = limiter.use({ requests: 5, duration: '15 minutes' })
+export const sendCodeLimiter = limiter.use({ requests: 5, duration: '1 hour' })
+
 // Connexion, inscription et mot de passe oublié : par adresse IP
 export const accountThrottle = limiter.define('account', ({ request }) => {
   return limiter

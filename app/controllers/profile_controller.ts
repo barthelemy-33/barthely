@@ -2,7 +2,6 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { DateTime } from 'luxon'
 import User from '#models/user'
 import Webhook from '#models/webhook'
-import { getUserSummary } from '#services/user_summary'
 import { updateProfileValidator } from '#validators/user'
 
 const formatDate = (date: Date): string =>
@@ -16,7 +15,6 @@ export default class ProfileController {
     return view.render('pages/profile', {
       user,
       memberSince: formatDate(user.createdAt.toJSDate()),
-      summary: await getUserSummary(user.id),
       apiKeys: keys.map((key) => ({
         id: key.identifier,
         name: key.name,

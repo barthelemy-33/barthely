@@ -22,8 +22,11 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 - [x] Historique : copier, modifier et supprimer ses liens
 - [x] Statistiques de clics : visites par lien et par jour, avec un graphique
 - [x] QR codes personnalisés : couleurs et logo au centre
+- [x] Liens et QR codes séparés, avec un accueil après la connexion
+- [x] Page « Analyses » : clics et scans par période, comparaison et liens les plus visités
+- [x] Nouvelle page d'accueil publique, avec des animations
 - [x] Page d'administration : chiffres du site, recherche et blocage des liens
-- [x] Recherche, tri et pagination dans « Mes liens »
+- [x] Recherche, tri et pagination dans les listes
 - [x] Liens qui expirent ou protégés par un mot de passe
 - [x] Comptes, mot de passe oublié et connexion avec Google
 - [x] Adresse email confirmée par un code à l'inscription

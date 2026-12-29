@@ -2,8 +2,8 @@
 
 [![Tests](https://github.com/barthelemy-33/barthely/actions/workflows/tests.yml/badge.svg)](https://github.com/barthelemy-33/barthely/actions/workflows/tests.yml)
 
-Colle une URL longue, obtiens un lien court et son QR code, sans créer de compte.
-Avec un compte, tu retrouves tous tes liens et tu peux changer leur destination
+Colle une URL longue, obtiens un lien court ou un QR code, sans créer de compte.
+Avec un compte, tu suis les clics et les scans, et tu peux changer la destination
 **sans réimprimer le QR code**.
 
 **Site en ligne : <https://barthely.onrender.com>** (hébergement gratuit : après une période sans
@@ -15,14 +15,15 @@ visite, la première page peut mettre une minute à s'ouvrir)
 
 - **Liens courts** avec un code automatique de 6 caractères ou un code au choix
 - **Adresses longues** acceptées, jusqu'à 2 048 caractères
-- **QR code** pour chaque lien, à télécharger en PNG
+- **QR codes** à télécharger en PNG, rangés à part des liens courts
 - **QR codes personnalisés** : couleurs au choix et logo au centre, avec aperçu immédiat
 - **Utilisable sans compte** : les liens créés avant l'inscription rejoignent ensuite l'historique
+- **Espace personnel** : un accueil après la connexion, une page « Liens » et une page « QR codes »
 - **Historique** : rechercher, trier, copier, modifier et supprimer ses liens
 - **Liens temporaires ou protégés** : une date de fin et un mot de passe, au choix, pour les liens
   créés avec un compte
-- **Statistiques de clics** : total, scans de QR codes et graphique des 30 derniers jours
-  pour chaque lien
+- **Analyses** : clics et scans sur 7, 30 ou 90 jours, comparés à la période d'avant, avec les
+  liens les plus visités et le détail de chacun
 - **Comptes** : inscription confirmée par un code envoyé par email, connexion par mot de passe ou avec Google, profil, mot de passe
   oublié par email
 - **API et webhooks** : gérer ses liens depuis un autre programme, et être prévenu quand ils
@@ -31,9 +32,15 @@ visite, la première page peut mettre une minute à s'ouvrir)
   disponibilité du site, recherche dans tous les liens et blocage de ceux qui sont dangereux
 - Interface adaptée au mobile
 
-| Mes liens                                   | Inscription                                 |
-| ------------------------------------------- | ------------------------------------------- |
-| ![Historique des liens](docs/mes-liens.png) | ![Page d'inscription](docs/inscription.png) |
+| Liens                                 | QR codes                                |
+| ------------------------------------- | --------------------------------------- |
+| ![Page des liens](docs/mes-liens.png) | ![Page des QR codes](docs/qr-codes.png) |
+
+| Analyses                                | Inscription                                 |
+| --------------------------------------- | ------------------------------------------- |
+| ![Page des analyses](docs/analyses.png) | ![Page d'inscription](docs/inscription.png) |
+
+Les chiffres de ces captures sont des exemples.
 
 ## Technologies
 
@@ -69,6 +76,8 @@ visite, la première page peut mettre une minute à s'ouvrir)
   Kinshasa, puis garde ses statistiques. Repousser la date le rouvre.
 - **Lien protégé** : son mot de passe est haché, la page qui le demande ne montre pas la destination,
   et la visite ne compte qu'après le bon mot de passe.
+- **Animations discrètes** en CSS, désactivées pour les personnes qui ont réduit les animations sur
+  leur appareil.
 - **Aucun appel à un autre site** pour afficher les pages : la police est servie par Barthely.
 - **Clés d'API** montrées une seule fois et hachées en base. L'API ne lit jamais les cookies, et le
   lien d'un autre répond « 404 », pour ne pas révéler qu'il existe.
@@ -162,6 +171,7 @@ app/validators    règles de validation
 resources/views   pages et composants Edge
 resources/js      JavaScript des pages
 start             routes, limites, messages de validation
+public            images servies telles quelles
 tests             tests unitaires et fonctionnels
 ```
 

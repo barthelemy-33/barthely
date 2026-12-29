@@ -10,7 +10,6 @@ import { createUser, isolateTests } from '#tests/helpers'
 
 const alice = {
   fullName: 'Alice Test',
-  username: 'alice',
   email: 'alice@example.com',
   password: 'secret1',
 }
@@ -29,18 +28,28 @@ test.group('Inscription et connexion', (group) => {
     assert.isTrue(await hash.verify(user.password!, 'secret1'))
   })
 
-  test('refuse un {field} déjà utilisé')
-    .with([
-      { field: 'email', data: { ...alice, username: 'autre' } },
-      { field: 'username', data: { ...alice, email: 'autre@example.com' } },
-    ])
-    .run(async ({ client, assert }, { field, data }) => {
-      await createUser('alice')
-      const response = await client.post('/register').json(data).accept('json').withCsrfToken()
+  test('refuse un email déjà utilisé', async ({ client, assert }) => {
+    await createUser('alice')
+    const response = await client.post('/register').json(alice).accept('json').withCsrfToken()
 
-      response.assertStatus(422)
-      assert.equal(response.body().errors[0].field, field)
-    })
+    response.assertStatus(422)
+    assert.equal(response.body().errors[0].field, 'email')
+  })
+
+  test('crée le nom d’utilisateur à partir de l’email', async ({ client, assert }) => {
+    mail.fake()
+    const register = async (email: string) => {
+      const response = await client
+        .post('/register')
+        .json({ ...alice, email })
+        .withCsrfToken()
+      response.assertStatus(200)
+      return response.body().user.username
+    }
+    assert.equal(await register('alice@example.com'), 'alice')
+    // Déjà pris : on ajoute 4 caractères
+    assert.match(await register('alice@example.org'), /^alice.{4}$/)
+  })
 
   test('les liens créés avant la connexion rejoignent le compte', async ({ client, assert }) => {
     const user = await createUser('alice')

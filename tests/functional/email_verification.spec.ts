@@ -10,7 +10,6 @@ import { isolateTests } from '#tests/helpers'
 
 const alice = {
   fullName: 'Alice Test',
-  username: 'alice',
   email: 'alice@example.com',
   password: 'secret1',
 }

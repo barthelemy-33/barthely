@@ -9,10 +9,7 @@
     <p class="my-5 flex items-center gap-4 text-sm text-sand-11 before:h-px before:flex-1 before:bg-sand-6 after:h-px after:flex-1 after:bg-sand-6">ou</p>
   @end
   <form id="registerForm" class="flex flex-col gap-4">
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      @!field({ id: 'name', label: 'Nom complet', type: 'text', autocomplete: 'name', minlength: 3 })
-      @!field({ id: 'username', label: 'Nom d\'utilisateur', type: 'text', autocomplete: 'username', minlength: 3 })
-    </div>
+    @!field({ id: 'name', label: 'Nom complet', type: 'text', autocomplete: 'name', minlength: 3 })
     @!field({ id: 'email', label: 'Email', type: 'email', autocomplete: 'email' })
     @!field({ id: 'password', label: 'Mot de passe', type: 'password', autocomplete: 'new-password', minlength: 6, hint: '6 caractères minimum' })
     @!field({ id: 'confirmPassword', label: 'Confirme le mot de passe', type: 'password', autocomplete: 'new-password' })

@@ -11,6 +11,7 @@ import ResetPasswordNotification from '#mails/reset_password_notification'
 import mail from '@adonisjs/mail/services/main'
 import { dropPendingUser, startVerification } from '#services/email_verification'
 import { claimGuestLinks } from '#services/guest_links'
+import { availableUsername } from '#services/username'
 import { createResetToken, hashResetToken } from '#services/reset_token'
 import { appUrl } from '../utils/app_url.js'
 
@@ -19,7 +20,8 @@ export default class AuthController {
   async register({ request, response, session }: HttpContext) {
     await dropPendingUser(session)
     const data = await request.validateUsing(createUserValidator)
-    const user = await User.create(data)
+    const username = await availableUsername(data.email)
+    const user = await User.create({ ...data, username })
     // Pas encore connecté : il doit d'abord taper le code reçu par email
     await startVerification(session, user)
     return response.json({ user, verifyEmail: true })

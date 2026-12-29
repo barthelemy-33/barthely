@@ -18,7 +18,6 @@ vine.messagesProvider = new SimpleMessagesProvider(
     'minLength': 'Le champ {{ field }} doit contenir au moins {{ min }} caractères',
     'maxLength': 'Le champ {{ field }} ne doit pas dépasser {{ max }} caractères',
     'email.database.unique': 'Cet email est déjà utilisé',
-    'username.database.unique': "Ce nom d'utilisateur est déjà utilisé",
     'shortUrl.regex': 'Le code court ne peut contenir que des lettres, des chiffres et . _ @ -',
     'shortUrl.notIn': "Ce code est réservé par l'application",
     'expiresOn.date': "La date de fin n'est pas valide",
@@ -30,7 +29,6 @@ vine.messagesProvider = new SimpleMessagesProvider(
   },
   {
     fullName: 'nom complet',
-    username: "nom d'utilisateur",
     password: 'mot de passe',
     currentPassword: 'mot de passe actuel',
     newPassword: 'nouveau mot de passe',

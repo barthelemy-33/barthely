@@ -8,7 +8,6 @@ if (registerForm) {
   registerForm.addEventListener('submit', async (event) => {
     event.preventDefault()
     const name = document.getElementById('name').value
-    const username = document.getElementById('username').value
     const email = document.getElementById('email').value
     const password = document.getElementById('password').value
     const confirmPassword = document.getElementById('confirmPassword').value
@@ -21,7 +20,6 @@ if (registerForm) {
     try {
       const response = await sendRequest('/register', 'POST', {
         fullName: name,
-        username,
         email,
         password,
       })

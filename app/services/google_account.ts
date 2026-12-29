@@ -1,6 +1,6 @@
-import string from '@adonisjs/core/helpers/string'
 import { DateTime } from 'luxon'
 import User from '#models/user'
+import { availableUsername } from '#services/username'
 
 export interface GoogleProfile {
   id: string
@@ -10,23 +10,6 @@ export interface GoogleProfile {
 }
 
 type GoogleResult = { user: User } | { error: string }
-
-// Propose un nom d'utilisateur libre à partir de l'email
-const availableUsername = async (email: string): Promise<string> => {
-  const base =
-    email
-      .split('@')[0]
-      .toLowerCase()
-      .replace(/[^a-z0-9_]/g, '')
-      .slice(0, 30)
-      .padEnd(3, '0') || 'utilisateur'
-
-  let username = base
-  while (await User.findBy('username', username)) {
-    username = `${base}${string.generateRandom(4).toLowerCase()}`
-  }
-  return username
-}
 
 // Relie Google au compte de l'utilisateur déjà connecté
 export const linkGoogleAccount = async (

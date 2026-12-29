@@ -19,10 +19,11 @@ const WebhooksController = () => import('#controllers/webhooks_controller')
 const DashboardController = () => import('#controllers/dashboard_controller')
 const QrDesignsController = () => import('#controllers/qr_designs_controller')
 const GoogleAuthController = () => import('#controllers/google_auth_controller')
+const ReportsController = () => import('#controllers/reports_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
 import { hasContactEmail, siteOwner } from '../app/utils/site_owner.js'
-import { accountThrottle, apiThrottle, createLinkThrottle } from '#start/limiter'
+import { accountThrottle, apiThrottle, createLinkThrottle, reportThrottle } from '#start/limiter'
 
 // Un identifiant trop grand ferait échouer la base
 const ID = /^\d{1,9}$/
@@ -118,6 +119,7 @@ router
     router.get('/urls', [UrlsController, 'adminIndex'])
     router.post('/urls/:id/block', [AdminController, 'block']).where('id', ID)
     router.delete('/urls/:id/block', [AdminController, 'unblock']).where('id', ID)
+    router.delete('/urls/:id/reports', [ReportsController, 'destroy']).where('id', ID)
   })
   .prefix('/admin')
   .use([middleware.auth(), middleware.role({ roles: ['administrateur'] })])
@@ -129,6 +131,8 @@ router
     router.on('/confidentialite').render('pages/privacy', information)
     router.on('/conditions').render('pages/terms', information)
     router.on('/contact').render('pages/contact', information)
+    router.get('/signaler', [ReportsController, 'create'])
+    router.post('/signaler', [ReportsController, 'store']).use(reportThrottle)
   })
   .use(middleware.silentAuth())
 

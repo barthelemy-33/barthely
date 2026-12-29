@@ -28,6 +28,7 @@ vine.messagesProvider = new SimpleMessagesProvider(
     'tags.*.maxLength': 'Une étiquette ne doit pas dépasser {{ max }} caractères',
     'tags.*.minLength': 'Une étiquette ne peut pas être vide',
     'tags.*.required': 'Une étiquette ne peut pas être vide',
+    'reason.enum': 'Choisis une raison dans la liste',
     'code.regex': 'Le code contient 6 chiffres',
     'color.regex': "La couleur du code n'est pas valide",
     'background.regex': "La couleur du fond n'est pas valide",
@@ -48,6 +49,9 @@ vine.messagesProvider = new SimpleMessagesProvider(
     token: 'jeton',
     name: 'nom',
     title: 'titre',
+    link: 'lien court',
+    reason: 'raison',
+    details: '« ce que tu as vu »',
     tags: 'étiquettes',
     frameText: 'texte du cadre',
   }

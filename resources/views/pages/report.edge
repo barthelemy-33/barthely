@@ -1,0 +1,47 @@
+@page({
+  title: 'Signaler un lien',
+  description: 'Signale un lien Barthely dangereux ou une arnaque.',
+  scripts: ['resources/js/app.js', 'resources/js/report.js'],
+})
+  @!siteHeader()
+  <main class="mx-auto w-full max-w-xl flex-1 px-5 py-10 md:py-14">
+    <div id="reportPanel">
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Signaler un lien</h1>
+      <p class="mt-3 text-sand-11">Un lien Barthely ouvre une arnaque ou un site dangereux ? Dis-le-nous : on le vérifie, et on peut le bloquer.</p>
+      @let(input = 'w-full rounded-lg border border-sand-9 bg-white px-4 py-3 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/25')
+      <form id="reportForm" class="group mt-8 flex flex-col gap-4 sm:rounded-3xl sm:border sm:border-sand-5 sm:bg-white sm:p-8">
+        <div>
+          <label for="link" class="mb-1.5 block text-sm font-medium">Lien court</label>
+          <input type="text" id="link" required maxlength="2048" value="{{ link }}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="{{ site.host }}/abc123" class="{{ input }}" />
+        </div>
+        <div>
+          <label for="reason" class="mb-1.5 block text-sm font-medium">Raison</label>
+          <select id="reason" required class="{{ input }}">
+            <option value="">Choisis une raison</option>
+            @each((label, id) in reasons)
+              <option value="{{ id }}">{{ label }}</option>
+            @end
+          </select>
+        </div>
+        <div>
+          <label for="details" class="mb-1.5 block text-sm font-medium">Ce que tu as vu (facultatif)</label>
+          <textarea id="details" rows="4" maxlength="500" class="{{ input }}"></textarea>
+        </div>
+        <div>
+          <label for="email" class="mb-1.5 block text-sm font-medium">Ton email (facultatif)</label>
+          <input type="email" id="email" maxlength="254" autocomplete="email" aria-describedby="emailHint" class="{{ input }}" />
+          <p id="emailHint" class="mt-1.5 text-xs text-sand-11">Seulement si tu veux bien qu'on te réponde. Il est effacé une fois le signalement traité.</p>
+        </div>
+        @!formMessage()
+        @!submitButton({ label: 'Envoyer le signalement' })
+      </form>
+    </div>
+    @authPanel({ id: 'thanksPanel', icon: 'check' })
+      <h2 class="mt-5 text-2xl font-bold tracking-tight">Merci pour ton aide !</h2>
+      <p class="mt-2">Ton signalement est bien arrivé. On va vérifier ce lien.</p>
+      <p class="mt-3 text-sm text-sand-11">Tu as donné un mot de passe sur ce site ? Change-le vite partout où tu l'utilises.</p>
+      <a href="/" class="mt-6 inline-block font-medium text-primary underline underline-offset-4 hover:text-primary-dark">Retour à l'accueil</a>
+    @end
+  </main>
+  @!siteFooter()
+@end

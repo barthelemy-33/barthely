@@ -40,6 +40,15 @@ export const sendCodeLimiter = limiter.use({ requests: 5, duration: '1 hour' })
 // Mot de passe oublié : par adresse email, qu'elle ait un compte ou non
 export const forgotPasswordLimiter = limiter.use({ requests: 3, duration: '1 hour' })
 
+// Signalements : par adresse IP
+export const reportThrottle = limiter.define('report', ({ request }) => {
+  return limiter
+    .allowRequests(5)
+    .every('1 hour')
+    .usingKey(`ip_${request.ip()}`)
+    .limitExceeded((error) => error.setMessage('Trop de signalements, réessaie dans une heure'))
+})
+
 // Connexion, inscription et mot de passe oublié : par adresse IP
 export const accountThrottle = limiter.define('account', ({ request }) => {
   return limiter

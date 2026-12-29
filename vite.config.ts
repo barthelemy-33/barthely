@@ -20,6 +20,7 @@ export default defineConfig({
         'resources/js/profile.js',
         'resources/js/qr_design.js',
         'resources/js/register.js',
+        'resources/js/report.js',
         'resources/js/reset_password.js',
         'resources/js/verify_email.js',
       ],

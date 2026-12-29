@@ -13,7 +13,8 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 
 ## Prochaines fonctionnalités
 
-- [ ] **API et webhooks** : connecter Barthely à d'autres applications
+- [ ] **File d'attente pour les webhooks** : aujourd'hui, un message peut se perdre si le serveur
+      redémarre pendant l'envoi
 
 ## Déjà fait
 
@@ -28,6 +29,7 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 - [x] Adresse email confirmée par un code à l'inscription
 - [x] URL longues, jusqu'à 2 048 caractères
 - [x] Police installée dans le projet, au lieu d'être chargée depuis un autre site
+- [x] API avec clés, webhooks signés et page de documentation
 - [x] Validation, protection CSRF et limites de requêtes
 - [x] Passage à AdonisJS 7 : `npm audit` ne signale plus aucune vulnérabilité
 - [x] Tests automatiques, lancés par GitHub à chaque envoi

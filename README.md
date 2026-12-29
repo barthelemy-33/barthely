@@ -25,6 +25,8 @@ visite, la première page peut mettre une minute à s'ouvrir)
   pour chaque lien
 - **Comptes** : inscription confirmée par un code envoyé par email, connexion par mot de passe ou avec Google, profil, mot de passe
   oublié par email
+- **API et webhooks** : gérer ses liens depuis un autre programme, et être prévenu quand ils
+  changent ([documentation](https://barthely.onrender.com/api))
 - **Administration** (`/admin`) : clients, liens, QR codes, clics et scans avec leur date,
   disponibilité du site, recherche dans tous les liens et blocage de ceux qui sont dangereux
 - Interface adaptée au mobile
@@ -70,9 +72,13 @@ visite, la première page peut mettre une minute à s'ouvrir)
 - **Lien protégé** : son mot de passe est haché, la page qui le demande ne montre pas la destination,
   et la visite ne compte qu'après le bon mot de passe.
 - **Aucun appel à un autre site** pour afficher les pages : la police est servie par Barthely.
+- **Clés d'API** montrées une seule fois et hachées en base. L'API ne lit jamais les cookies, et le
+  lien d'un autre répond « 404 », pour ne pas révéler qu'il existe.
+- **Webhooks signés** (HMAC SHA-256), avec deux nouveaux essais en cas d'échec. En production, le
+  serveur refuse d'appeler une adresse interne, même cachée derrière un nom de domaine.
 - **Protection CSRF** sur tous les formulaires.
 - **Limites de requêtes** : 20 liens par heure et par adresse IP sans compte, 100 par utilisateur
-  connecté, 20 actions de compte par quart d'heure et par adresse IP, et 10 mots de passe faux par
+  connecté, 60 requêtes d'API par minute, 20 actions de compte par quart d'heure et par adresse IP, et 10 mots de passe faux par
   quart d'heure pour un même lien et une même adresse IP.
 
 ## Installation
@@ -153,7 +159,7 @@ La route `GET /health` répond `{"status":"ok"}` quand l'application tourne.
 
 ```text
 app/controllers   actions des routes
-app/services      liens des visiteurs, statistiques, QR codes, jetons de réinitialisation
+app/services      liens, webhooks, statistiques, QR codes, jetons de réinitialisation
 app/validators    règles de validation
 resources/views   pages et composants Edge
 resources/js      JavaScript des pages

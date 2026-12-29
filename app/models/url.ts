@@ -33,6 +33,9 @@ export default class Url extends BaseModel {
   @column({ serializeAs: null })
   declare qrLogo: string | null
 
+  @column({ serializeAs: null })
+  declare password: string | null // haché ; null : lien ouvert à tous
+
   @column.date()
   declare expiresOn: DateTime | null // dernier jour où le lien marche
 

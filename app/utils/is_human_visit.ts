@@ -7,7 +7,7 @@ const ROBOTS = /(?<!cu)bot|crawl|spider|slurp|preview|facebookexternalhit|^whats
 export const isHumanVisit = (request: HttpRequest): boolean => {
   const purpose = request.header('sec-purpose') ?? request.header('purpose') ?? ''
   return (
-    request.method() === 'GET' &&
+    request.method() !== 'HEAD' &&
     !purpose.includes('prefetch') &&
     !ROBOTS.test(request.header('user-agent') ?? '')
   )

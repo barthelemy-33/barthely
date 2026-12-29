@@ -45,6 +45,8 @@ export const updateUrlValidator = vine.compile(
   vine.object({
     originalUrl: originalUrl().optional(),
     shortUrl: shortCode().optional(),
+    // Absent : on garde le mot de passe. Vide : le lien est ouvert à tous
+    password: vine.string().minLength(4).maxLength(100).nullable().optional(),
     // Absente : on garde la date. Vide : le lien n'expire plus
     expiresOn: vine
       .date({ formats: ['YYYY-MM-DD'] })

@@ -84,3 +84,4 @@ router
 router.get('/health', ({ response }) => response.ok({ status: 'ok' }))
 
 router.get('/:code', [UrlsController, 'redirect']).use(middleware.silentAuth())
+router.post('/:code', [UrlsController, 'unlock']).use(middleware.silentAuth())

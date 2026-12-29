@@ -1,4 +1,6 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import hash from '@adonisjs/core/services/hash'
+import { linkPasswordLimiter } from '#start/limiter'
 import { generateShortCode } from '../utils/short_code.js'
 import { appUrl, qrUrl, shortLabel } from '../utils/app_url.js'
 import { createUrlValidator, updateUrlValidator } from '#validators/url'
@@ -60,35 +62,81 @@ export default class UrlsController {
 
   // la fonction va rediriger vers le vrai url
 
-  async redirect({ params, request, response, logger, view }: HttpContext) {
-    const originalCode = params.code
-    const realUrl = await Url.findBy('shortUrl', originalCode)
-    if (realUrl?.blockedAt) {
+  async redirect(ctx: HttpContext) {
+    const url = await this.findOpenUrl(ctx)
+    if (!url) {
+      return
+    }
+    if (url.password) {
+      return ctx.view.render('pages/link_password')
+    }
+    return this.visit(url, ctx)
+  }
+
+  // Vérifie le mot de passe d'un lien protégé avant de rediriger
+
+  async unlock(ctx: HttpContext) {
+    const { request, response, view } = ctx
+    const url = await this.findOpenUrl(ctx)
+    if (!url) {
+      return
+    }
+
+    if (url.password) {
+      const refuse = async (status: number, error: string) =>
+        response.status(status).send(await view.render('pages/link_password', { error }))
+
+      const key = `link_${url.id}_${request.ip()}`
+      // Compté avant la vérification : des essais envoyés en même temps ne passent pas la limite
+      const attempts = await linkPasswordLimiter.increment(key)
+      if (attempts.consumed > attempts.limit) {
+        return refuse(429, 'Trop de tentatives, réessaie dans 15 minutes')
+      }
+      const password = request.input('password')
+      if (typeof password !== 'string' || !(await hash.verify(url.password, password))) {
+        return refuse(422, 'Mot de passe incorrect')
+      }
+      await linkPasswordLimiter.delete(key)
+    }
+    return this.visit(url, ctx)
+  }
+
+  // Cherche un lien utilisable ; sinon répond avec la page qui explique pourquoi
+
+  private async findOpenUrl({ params, response, view }: HttpContext): Promise<Url | null> {
+    const url = await Url.findBy('shortUrl', params.code)
+    if (!url) {
+      response.notFound({ message: '404' })
+      return null
+    }
+    if (url.blockedAt) {
       const page = await view.render('pages/link_unavailable', {
         heading: 'Ce lien a été désactivé',
         message: "Il a été bloqué par l'équipe de Barthely, car il pouvait être dangereux.",
       })
-      return response.status(410).send(page)
+      response.status(410).send(page)
+      return null
     }
-    if (realUrl?.isExpired) {
+    if (url.isExpired) {
       const page = await view.render('pages/link_unavailable', {
         heading: 'Ce lien a expiré',
         message: "La personne qui l'a créé avait choisi une date de fin, et elle est passée.",
       })
-      return response.status(410).send(page)
+      response.status(410).send(page)
+      return null
     }
-    if (realUrl) {
-      if (isHumanVisit(request)) {
-        // Un problème de statistiques ne doit jamais empêcher le lien de s'ouvrir
-        const isScan = 'qr' in request.qs()
-        await recordClick(realUrl.id, isScan).catch((err) =>
-          logger.error({ err }, 'Visite non comptée')
-        )
-      }
-      return response.redirect(realUrl.originalUrl)
-    } else {
-      return response.notFound({ message: '404' })
+    return url
+  }
+
+  // Compte la visite et ouvre le site
+
+  private async visit(url: Url, { request, response, logger }: HttpContext) {
+    if (isHumanVisit(request)) {
+      // Un problème de statistiques ne doit jamais empêcher le lien de s'ouvrir
+      const isScan = 'qr' in request.qs()
+      await recordClick(url.id, isScan).catch((err) => logger.error({ err }, 'Visite non comptée'))
     }
+    return response.redirect(url.originalUrl)
   }
 
   async index({ response, auth }: HttpContext) {
@@ -118,6 +166,7 @@ export default class UrlsController {
       originalUrl: newOriginalUlr,
       shortUrl: newShortCode,
       expiresOn,
+      password,
     } = await request.validateUsing(updateUrlValidator)
 
     if (newOriginalUlr) {
@@ -126,6 +175,10 @@ export default class UrlsController {
 
     if (expiresOn !== undefined) {
       url.expiresOn = expiresOn
+    }
+
+    if (password !== undefined) {
+      url.password = password ? await hash.make(password) : null
     }
 
     if (newShortCode && newShortCode !== url.shortUrl) {

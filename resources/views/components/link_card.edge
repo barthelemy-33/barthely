@@ -54,6 +54,12 @@
       <span class="font-normal text-sand-11">Créé le {{ url.createdLabel }}</span>
     </p>
 
+    @if(url.tags.length > 0)
+      <div class="mt-3 flex flex-wrap gap-2">
+        @!tagList({ tags: url.tags, path: url.isQr ? '/qr-codes' : '/links' })
+      </div>
+    @end
+
     @if(url.blocked)
       <p class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
         <strong>Bloqué.</strong> Un administrateur a désactivé ce lien : il n'ouvre plus son site.

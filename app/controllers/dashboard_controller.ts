@@ -2,6 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import Url from '#models/url'
 import { getAnalytics, PERIODS } from '#services/analytics'
 import { presentLinks } from '#services/link_view'
+import { getUserTags, MAX_TAGS, TAG_LENGTH } from '#services/tags'
 import { listUrls, readListOptions, SORTS } from '#services/url_list'
 import { getUserSummary } from '#services/user_summary'
 
@@ -18,6 +19,13 @@ const periodChoice = (days: number, href: (period: number) => string) => ({
     href: href(period),
     active: period === days,
   })),
+})
+
+// Pour la fenêtre « Modifier »
+const tagOptions = async (userId: number) => ({
+  known: await getUserTags(userId),
+  max: MAX_TAGS,
+  length: TAG_LENGTH,
 })
 
 // Pages du compte
@@ -87,6 +95,7 @@ export default class DashboardController {
 
     return view.render('pages/link_details', {
       url,
+      tagOptions: await tagOptions(userId),
       days,
       stats: await getAnalytics({ userId, days, urlId: link.id }),
       choices: [periodChoice(days, (period) => `${url.detailsPath}?jours=${period}#analyses`)],
@@ -97,10 +106,12 @@ export default class DashboardController {
   private async list({ request, view, auth }: HttpContext, isQr: boolean) {
     const options = readListOptions(request)
     const path = isQr ? '/qr-codes' : '/links'
-    const query = Url.query().where('userId', auth.user!.id).where('isQr', isQr)
+    const userId = auth.user!.id
+    const query = Url.query().where('userId', userId).where('isQr', isQr)
     const { urls, pagination } = await listUrls(query, options, { path, perPage: LINKS_PER_PAGE })
 
     return view.render('pages/link_list', {
+      tagOptions: await tagOptions(userId),
       heading: isQr ? 'QR codes' : 'Liens',
       isQr,
       path,

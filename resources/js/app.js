@@ -1,5 +1,6 @@
 import { getErrorMessage, sendRequest } from './api.js'
 import './qr_code.js'
+import { getTags, setTags } from './tags.js'
 
 const form = document.getElementById('urlForm')
 const errorMessage = document.getElementById('errorMessage')
@@ -283,6 +284,7 @@ editButtons.forEach((button) => {
   button.addEventListener('click', () => {
     editId.value = button.dataset.id
     editName.value = button.dataset.title
+    setTags(JSON.parse(button.dataset.tags))
     editOriginalUrl.value = button.dataset.originalUrl
     editShortUrl.value = button.dataset.shortUrl
     editExpiresOn.value = button.dataset.expiresOn
@@ -331,6 +333,7 @@ if (editForm) {
     const shortUrl = editShortUrl.value
     const data = {
       title: editName.value,
+      tags: getTags(),
       originalUrl,
       shortUrl,
       expiresOn: editExpiresOn.value,

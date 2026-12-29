@@ -1,4 +1,4 @@
-{{-- Fenêtre de modification, ouverte par le bouton Modifier. Props : isQr --}}
+{{-- Fenêtre de modification, ouverte par le bouton Modifier. Props : isQr, tagOptions --}}
 <dialog
   id="editBox"
   aria-labelledby="editTitle"
@@ -18,6 +18,31 @@
       placeholder="Menu du restaurant"
       class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2"
     />
+    <div id="editTagsField">
+      <label for="editTag" class="text-sm text-sand-11">Étiquettes (facultatif, {{ tagOptions.max }} maximum)</label>
+      <ul id="editTags" class="mt-2 hidden flex-wrap gap-2 not-[.hidden]:flex"></ul>
+      <input
+        type="text"
+        id="editTag"
+        maxlength="{{ tagOptions.length }}"
+        autocomplete="off"
+        placeholder="École, puis Entrée"
+        class="mt-2 w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2 disabled:opacity-50"
+      />
+      @if(tagOptions.known.length > 0)
+        <div class="mt-2 flex max-h-24 flex-wrap gap-2 overflow-y-auto">
+          @each(tag in tagOptions.known)
+            <button
+              type="button"
+              data-tag="{{ tag.name }}"
+              aria-label="Ajouter {{ tag.name }}"
+              class="tag-suggestion max-w-full truncate rounded-full border border-dashed border-sand-8 px-3 py-1 text-sm transition hover:border-primary hover:text-primary"
+            >+ {{ tag.name }}</button>
+          @end
+        </div>
+      @end
+      <p id="editTagsStatus" role="status" class="sr-only"></p>
+    </div>
     <label for="editOriginalUrl" class="text-sm text-sand-11">URL complète</label>
     <input
       type="url"

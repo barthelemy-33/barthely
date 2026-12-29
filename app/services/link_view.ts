@@ -16,6 +16,7 @@ export const presentLinks = async (urls: Url[]) => {
     isQr: url.isQr,
     originalUrl: url.originalUrl,
     title: url.title,
+    tags: url.tags,
     name: url.title ?? new URL(url.originalUrl).host.replace(/^www\./, ''),
     shortUrl: url.shortUrl,
     fullShortUrl: appUrl(url.shortUrl),

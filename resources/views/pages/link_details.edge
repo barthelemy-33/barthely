@@ -47,6 +47,16 @@
             <dt class="text-sm text-sand-11">Destination</dt>
             <dd class="mt-1 break-all">{{ url.originalUrl }}</dd>
           </div>
+          <div>
+            <dt class="text-sm text-sand-11">Étiquettes</dt>
+            <dd class="mt-1.5 flex flex-wrap gap-2">
+              @if(url.tags.length > 0)
+                @!tagList({ tags: url.tags, path: listPath })
+              @else
+                Aucune
+              @end
+            </dd>
+          </div>
           <div class="grid gap-5 sm:grid-cols-2">
             <div>
               <dt class="text-sm text-sand-11">Date de fin</dt>
@@ -98,5 +108,5 @@
     </section>
   </main>
 
-  @!editDialog({ isQr: url.isQr })
+  @!editDialog({ isQr: url.isQr, tagOptions })
 @end

@@ -1,0 +1,10 @@
+{{-- Étiquettes d'un lien : chacune ouvre la liste filtrée. Props : tags, path --}}
+@each(tag in tags)
+  <a
+    href="{{ path }}?etiquette={{ encodeURIComponent(tag) }}"
+    class="flex max-w-full items-center gap-1.5 rounded-full border border-sand-6 bg-white px-2.5 py-1 text-xs font-medium transition hover:border-primary hover:text-primary"
+  >
+    @!icon({ name: 'tag', size: 'size-3.5' })
+    <span class="truncate">{{ tag }}</span>
+  </a>
+@end

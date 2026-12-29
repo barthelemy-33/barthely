@@ -1,11 +1,13 @@
 @import 'tailwindcss';
+/* Police servie par notre site, sans passer par un autre */
+@import '@fontsource-variable/instrument-sans';
 
 /* Fichiers où Tailwind cherche les classes utilisées */
 @source '../views';
 @source '../js';
 
 @theme {
-  --font-sans: 'Instrument Sans', sans-serif;
+  --font-sans: 'Instrument Sans Variable', sans-serif;
 
   --color-primary: #5a45ff;
   --color-primary-lighter: #a599ff;

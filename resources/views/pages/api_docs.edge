@@ -1,0 +1,118 @@
+@page({
+  title: 'API',
+  scripts: ['resources/js/app.js'],
+  description: 'Crée et gère tes liens Barthely depuis tes propres programmes.',
+})
+  @!siteHeader()
+  <main class="mx-auto w-full max-w-3xl flex-1 px-5 py-10 md:py-14">
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">API de Barthely</h1>
+    <p class="mt-3 text-sand-11">Crée et gère tes liens depuis tes propres programmes, et sois prévenu quand ils changent.</p>
+
+    <section class="mt-10">
+      <h2 class="text-2xl font-bold tracking-tight">Commencer</h2>
+      <p class="mt-3">
+        Crée une clé dans ton <a href="/profile" class="font-medium text-primary underline underline-offset-4">profil</a>,
+        puis envoie-la dans l'en-tête <code>Authorization</code> de chaque requête.
+        Garde-la sur ton serveur : ne la mets jamais dans le code d'une page web.
+      </p>
+      @codeBlock({ title: 'Créer un lien' })
+curl {{ apiUrl }}/links \
+  -H "Authorization: Bearer TA_CLE" \
+  -H "Content-Type: application/json" \
+  -d '{"originalUrl": "https://exemple.com/une-longue-adresse"}'
+      @end
+      @codeBlock({ title: 'Réponse' })
+{
+  "data": {
+    "id": 12,
+    "shortCode": "aB3xY9",
+    "shortUrl": "{{ exampleUrl }}",
+    "originalUrl": "https://exemple.com/une-longue-adresse",
+    "expiresOn": null,
+    "isExpired": false,
+    "isProtected": false,
+    "isBlocked": false,
+    "createdAt": "2027-01-04T09:30:00.000Z",
+    "updatedAt": "2027-01-04T09:30:00.000Z"
+  }
+}
+      @end
+    </section>
+
+    <section class="mt-12">
+      <h2 class="text-2xl font-bold tracking-tight">Les adresses</h2>
+      <p class="mt-3">Elles commencent toutes par <code class="break-all">{{ apiUrl }}</code>.</p>
+      <dl class="mt-4 divide-y divide-sand-5 rounded-2xl border border-sand-5 bg-white px-5">
+        @each(route in routes)
+          <div class="grid gap-1 py-3 sm:grid-cols-[15rem_1fr] sm:gap-4">
+            <dt><code class="text-sm"><strong class="text-primary">{{ route.method }}</strong> {{ route.path }}</code></dt>
+            <dd class="text-sm text-sand-11">{{ route.text }}</dd>
+          </div>
+        @end
+      </dl>
+    </section>
+
+    <section class="mt-12">
+      <h2 class="text-2xl font-bold tracking-tight">Les champs d'un lien</h2>
+      <p class="mt-3">Pour créer un lien, seul <code>originalUrl</code> est obligatoire. Pour le modifier, envoie seulement ce qui change.</p>
+      <dl class="mt-4 divide-y divide-sand-5 rounded-2xl border border-sand-5 bg-white px-5">
+        @each(field in fields)
+          <div class="grid gap-1 py-3 sm:grid-cols-[15rem_1fr] sm:gap-4">
+            <dt><code class="text-sm font-semibold">{{ field.name }}</code></dt>
+            <dd class="text-sm text-sand-11">{{ field.text }}</dd>
+          </div>
+        @end
+      </dl>
+    </section>
+
+    <section class="mt-12">
+      <h2 class="text-2xl font-bold tracking-tight">Erreurs et limites</h2>
+      <p class="mt-3">Une erreur contient toujours un <code>message</code> en français. Les limites sont de 60 requêtes par minute et 100 nouveaux liens par heure.</p>
+      <dl class="mt-4 divide-y divide-sand-5 rounded-2xl border border-sand-5 bg-white px-5">
+        @each(error in errors)
+          <div class="grid gap-1 py-3 sm:grid-cols-[15rem_1fr] sm:gap-4">
+            <dt><code class="text-sm font-semibold">{{ error.name }}</code></dt>
+            <dd class="text-sm text-sand-11">{{ error.text }}</dd>
+          </div>
+        @end
+      </dl>
+    </section>
+
+    <section class="mt-12">
+      <h2 class="text-2xl font-bold tracking-tight">Webhooks</h2>
+      <p class="mt-3">
+        Donne l'adresse de ton programme dans ton profil. Barthely lui envoie une requête <code>POST</code>
+        pour <code>link.created</code>, <code>link.updated</code> et <code>link.deleted</code>, que le changement
+        vienne du site ou de l'API. Le bouton « Tester » envoie <code>ping</code>. Les clics n'envoient rien.
+      </p>
+      @codeBlock({ title: 'Message envoyé' })
+{
+  "id": "0b8f6f3e-7f0f-4c55-9a58-0d3c5c1f2a77",
+  "event": "link.created",
+  "sentAt": "2027-01-04T09:30:00.000Z",
+  "data": { "id": 12, "shortCode": "aB3xY9", … }
+}
+      @end
+      <p class="mt-4">
+        Réponds avec un code 2xx en moins de 5 secondes. Sinon, Barthely réessaie après 10 secondes, puis après
+        une minute, avec le même <code>id</code>. Les messages peuvent arriver dans le désordre, et un message peut
+        se perdre si Barthely redémarre au même moment.
+      </p>
+      <h3 class="mt-6 text-lg font-bold">Vérifier la signature</h3>
+      <p class="mt-2">Calcule la signature avec ton secret et compare-la, pour être sûr que le message vient de Barthely.</p>
+      @codeBlock({ title: 'Node.js' })
+import { createHmac, timingSafeEqual } from 'node:crypto'
+
+// body : le texte reçu, avant JSON.parse
+function isFromBarthely(headers, body, secret) {
+  const timestamp = headers['x-barthely-timestamp']
+  const age = Math.abs(Date.now() / 1000 - Number(timestamp))
+  const expected = createHmac('sha256', secret).update(`${timestamp}.${body}`).digest()
+  const received = Buffer.from(headers['x-barthely-signature'] ?? '', 'hex')
+  return age < 300 && received.length === expected.length && timingSafeEqual(received, expected)
+}
+      @end
+    </section>
+  </main>
+  @!siteFooter()
+@end

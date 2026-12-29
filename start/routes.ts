@@ -13,6 +13,7 @@ const AuthController = () => import('#controllers/auth_controller')
 const EmailVerificationController = () => import('#controllers/email_verification_controller')
 const ProfileController = () => import('#controllers/profile_controller')
 const ApiKeysController = () => import('#controllers/api_keys_controller')
+const ApiDocsController = () => import('#controllers/api/docs_controller')
 const ApiLinksController = () => import('#controllers/api/links_controller')
 const WebhooksController = () => import('#controllers/webhooks_controller')
 const GoogleAuthController = () => import('#controllers/google_auth_controller')
@@ -107,6 +108,8 @@ router
   })
   .prefix('/admin')
   .use([middleware.auth(), middleware.role({ roles: ['administrateur'] })])
+
+router.get('/api', [ApiDocsController, 'show']).use(middleware.silentAuth())
 
 // API publique : une clé remplace la session
 router

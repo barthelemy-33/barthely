@@ -34,6 +34,12 @@ test.group('API des liens', (group) => {
     }
   })
 
+  test('la documentation est publique', async ({ client }) => {
+    const response = await client.get('/api')
+    response.assertStatus(200)
+    response.assertTextIncludes('http://localhost:3333/api/v1/links')
+  })
+
   test('une clé supprimée ne marche plus', async ({ client }) => {
     const { user, key } = await createKey('alice')
     const before = await client.get(API).bearerToken(key)

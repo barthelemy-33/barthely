@@ -5,6 +5,7 @@ import {
   linkGoogleAccount,
   type GoogleProfile,
 } from '#services/google_account'
+import { logIn } from '#services/logins'
 
 const SIGNUP_KEY = 'googleSignup'
 
@@ -17,7 +18,8 @@ export default class GoogleAuthController {
   }
 
   // Google renvoie l'utilisateur ici après son choix
-  async callback({ ally, auth, response, session, logger }: HttpContext) {
+  async callback(ctx: HttpContext) {
+    const { ally, auth, response, session, logger } = ctx
     const currentUser = auth.user
     const isSignup = session.pull(SIGNUP_KEY, false)
     const fail = (message: string) => {
@@ -52,7 +54,7 @@ export default class GoogleAuthController {
     if (currentUser) {
       return response.redirect('/profile')
     }
-    await auth.use('web').login(result.user)
+    await logIn(ctx, result.user)
     await claimGuestLinks(session, result.user)
     return response.redirect('/home')
   }

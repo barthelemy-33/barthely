@@ -7,7 +7,17 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { authApiClient } from '@adonisjs/auth/plugins/api_client'
 import { shieldApiClient } from '@adonisjs/shield/plugins/api_client'
 import { sessionApiClient } from '@adonisjs/session/plugins/api_client'
+import { SessionGuard } from '@adonisjs/auth/session'
 import env from '#start/env'
+import { createLogin, LOGIN_KEY } from '#services/logins'
+
+// « loginAs » crée aussi la connexion en base, comme une vraie connexion
+const authenticateAsClient = SessionGuard.prototype.authenticateAsClient
+SessionGuard.prototype.authenticateAsClient = async function (user) {
+  const { session } = await authenticateAsClient.call(this, user)
+  const loginId = await createLogin(Number(session![this.sessionKeyName]))
+  return { session: { ...session, [LOGIN_KEY]: loginId } }
+}
 
 /**
  * This file is imported by the "bin/test.ts" entrypoint file

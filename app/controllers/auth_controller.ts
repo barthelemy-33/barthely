@@ -11,6 +11,7 @@ import ResetPasswordNotification from '#mails/reset_password_notification'
 import mail from '@adonisjs/mail/services/main'
 import { dropPendingUser, startVerification } from '#services/email_verification'
 import { claimGuestLinks } from '#services/guest_links'
+import { createLogin, endLogins, logIn, LOGIN_KEY, logOut } from '#services/logins'
 import { availableUsername } from '#services/username'
 import { createResetToken, hashResetToken } from '#services/reset_token'
 import { appUrl } from '../utils/app_url.js'
@@ -27,7 +28,8 @@ export default class AuthController {
     return response.json({ user, verifyEmail: true })
   }
   // Controlleur pour la connexion
-  async login({ request, response, auth, session }: HttpContext) {
+  async login(ctx: HttpContext) {
+    const { request, response, session } = ctx
     const { email, password } = request.only(['email', 'password'])
 
     let user: User
@@ -45,15 +47,15 @@ export default class AuthController {
       })
     }
 
-    await auth.use('web').login(user)
+    await logIn(ctx, user)
     await claimGuestLinks(session, user)
     return response.json({ user })
   }
 
   // Controlleur pour la deconnexion
-  async logout({ response, auth }: HttpContext) {
-    await auth.use('web').logout()
-    return response.json({ message: 'Déconnecté avec succès' })
+  async logout(ctx: HttpContext) {
+    await logOut(ctx)
+    return ctx.response.json({ message: 'Déconnecté avec succès' })
   }
 
   // Controlleur qui va gerer la route de la generation d'un token
@@ -99,11 +101,14 @@ export default class AuthController {
     user.resetTokenExpiresAt = null
     user.confirmEmail() // il a reçu notre email
     await user.save()
+    await endLogins(user.id)
 
     return response.json({ message: 'Mot de passe mis à jour avec succès' })
   }
 
-  async changePassword({ request, response, auth }: HttpContext) {
+  // Tous les appareils sont déconnectés. Celui-ci reçoit une nouvelle connexion :
+  // une copie de sa session actuelle ne marche donc plus non plus
+  async changePassword({ request, response, auth, session }: HttpContext) {
     const user = auth.user!
     const { currentPassword, newPassword } = await request.validateUsing(changePasswordValidator)
 
@@ -115,6 +120,8 @@ export default class AuthController {
 
     user.password = newPassword
     await user.save()
+    await endLogins(user.id)
+    session.put(LOGIN_KEY, await createLogin(user.id))
 
     return response.json({ message: 'Mot de passe mis à jour avec succès' })
   }

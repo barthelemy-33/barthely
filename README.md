@@ -98,6 +98,8 @@ Les chiffres de ces captures sont des exemples.
   lien d'un autre répond « 404 », pour ne pas révéler qu'il existe.
 - **Webhooks signés** (HMAC SHA-256), avec deux nouveaux essais en cas d'échec. En production, le
   serveur refuse d'appeler une adresse interne, même cachée derrière un nom de domaine.
+- **Changement de domaine sans casse** : les liens et QR codes de l'ancienne adresse s'ouvrent encore
+  directement, et ses autres pages mènent à la nouvelle.
 - **Protection CSRF** sur tous les formulaires.
 - **Limites de requêtes** : 20 liens par heure et par adresse IP sans compte, 100 par utilisateur
   connecté, 60 requêtes d'API par minute, 20 actions de compte par quart d'heure et par adresse IP, et 10 mots de passe faux par
@@ -128,8 +130,7 @@ L'application est sur <http://localhost:3333>.
 
 | Variable                                        | Rôle                                                                    |
 | ----------------------------------------------- | ----------------------------------------------------------------------- |
-| `APP_URL`                                       | Adresse réelle du site, utilisée dans les QR codes et les emails        |
-| `SHORT_DOMAIN`                                  | Domaine affiché dans les liens courts (celui de `APP_URL` par défaut)   |
+| `APP_URL`                                       | Seule adresse du site : liens, QR codes, emails et pages                |
 | `TRUST_PROXY_HOPS`                              | Nombre de proxys devant l'app en production (`3` sur Render)            |
 | `MAIL_MAILER`                                   | `smtp`, ou `brevo` pour envoyer par l'API de Brevo avec `BREVO_API_KEY` |
 | `SMTP_*`                                        | Accès au serveur d'email quand `MAIL_MAILER=smtp`                       |
@@ -176,6 +177,11 @@ Le fichier [render.yaml](render.yaml) décrit tout le service. Sur Render, chois
 **New > Blueprint**, sélectionne le dépôt, puis donne les accès à la base Neon et au service
 d'email. L'adresse du site est détectée automatiquement et les migrations se lancent au démarrage.
 La route `GET /health` répond `{"status":"ok"}` quand l'application tourne.
+
+### Guides
+
+- [Liste de vérification et changement de domaine](docs/lancement.md)
+- [Sauvegarder et restaurer la base](docs/sauvegarde.md)
 
 ## Structure
 

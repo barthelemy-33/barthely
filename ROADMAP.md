@@ -18,6 +18,9 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 
 ## Déjà fait
 
+- [x] Guides de lancement, de changement de domaine et de sauvegarde
+- [x] Inscrits revenus la semaine suivante, dans l'administration
+- [x] Une seule variable pour l'adresse du site, et anciens liens gardés après un changement
 - [x] Accueil lisible sans JavaScript et fichiers gardés en mémoire pour les réseaux lents
 - [x] Avertissement avant de télécharger un QR code sans compte
 - [x] Liens WhatsApp avec un message déjà écrit

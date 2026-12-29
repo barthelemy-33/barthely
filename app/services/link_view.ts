@@ -4,12 +4,15 @@ import { getClickStats } from '#services/click_stats'
 import { renderQrCode } from '#services/qr_code'
 import { appUrl, qrUrl, shortLabel } from '../utils/app_url.js'
 
+// Page de détails d'un lien ou d'un QR code
+export const detailsPath = (url: Url): string => `/${url.isQr ? 'qr-codes' : 'links'}/${url.id}`
+
 // Prépare des liens et des QR codes pour les pages du compte
 export const presentLinks = async (urls: Url[]) => {
   const stats = await getClickStats(urls.map((url) => url.id))
   return urls.map((url) => ({
     id: url.id,
-    detailsPath: `/${url.isQr ? 'qr-codes' : 'links'}/${url.id}`,
+    detailsPath: detailsPath(url),
     isQr: url.isQr,
     originalUrl: url.originalUrl,
     host: new URL(url.originalUrl).host.replace(/^www\./, ''),

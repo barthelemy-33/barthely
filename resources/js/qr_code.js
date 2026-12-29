@@ -140,6 +140,12 @@ document.querySelectorAll('.qr-btn').forEach((button) => {
   })
 })
 
+// « ?personnaliser=1 » ouvre la fenêtre. On nettoie l'adresse : elle ne se rouvre pas ensuite.
+if (new URLSearchParams(window.location.search).has('personnaliser')) {
+  window.history.replaceState(null, '', window.location.pathname)
+  document.querySelector('.qr-btn')?.click()
+}
+
 if (qrForm) {
   qrColor.addEventListener('input', updatePreview)
   qrBackground.addEventListener('input', updatePreview)

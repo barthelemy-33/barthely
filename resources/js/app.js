@@ -3,7 +3,7 @@ import './qr_code.js'
 
 const form = document.getElementById('urlForm')
 const errorMessage = document.getElementById('errorMessage')
-const result = document.getElementById('result')
+const createdBox = document.getElementById('createdBox')
 const createPanel = document.getElementById('createPanel')
 const modeButtons = document.querySelectorAll('.mode-btn')
 const deleteButtons = document.querySelectorAll('.delete-btn')
@@ -20,50 +20,85 @@ const cancelEdit = document.getElementById('cancelEdit')
 const editForm = document.getElementById('editForm')
 const editError = document.getElementById('editError')
 
-// Affiche le lien court et son QR code sur la page d'accueil
+// Écrit « Copié ! » sur un bouton pendant 2 secondes
 
-function showResult({ shortUrl, label, qrCode }) {
-  const link = document.getElementById('shortUrlLink')
-  link.href = shortUrl
-  link.textContent = label
+async function copyWithFeedback(button, copy) {
+  const label = button.querySelector('[data-label]') ?? button
+  button.dataset.text ??= label.textContent
+  try {
+    await copy()
+    label.textContent = 'Copié !'
+  } catch (err) {
+    label.textContent = 'Échec de la copie'
+  }
+  setTimeout(() => {
+    label.textContent = button.dataset.text
+  }, 2000)
+}
 
-  const qrImage = document.getElementById('qrImage')
-  const copyButton = document.getElementById('copyButton')
+// Félicitations après la création d'un lien ou d'un QR code
+
+const CONFETTI_COLORS = ['var(--color-primary)', 'var(--color-scan)', '#facc15', '#34d399']
+
+function throwConfetti() {
+  const pieces = Array.from({ length: 36 }, (_, index) => {
+    const piece = document.createElement('span')
+    piece.className = 'confetti'
+    piece.style.left = `${Math.random() * 100}%`
+    piece.style.background = CONFETTI_COLORS[index % CONFETTI_COLORS.length]
+    piece.style.animationDelay = `${Math.random() * 400}ms`
+    piece.style.setProperty('--turn', `${Math.random() * 720 - 360}deg`)
+    return piece
+  })
+  document.getElementById('confetti').replaceChildren(...pieces)
+}
+
+function showCreated({ shortUrl, label, qrCode, detailsPath }) {
   const isQr = Boolean(qrCode)
-  document.getElementById('resultTitle').textContent = isQr
-    ? 'Ton QR code est prêt'
-    : 'Ton lien est prêt'
-  qrImage.classList.toggle('hidden', !isQr)
-  copyButton.classList.toggle('hidden', isQr)
+  document.getElementById('createdTitle').textContent = isQr
+    ? 'Ton QR code est prêt !'
+    : 'Ton lien est prêt !'
+  document.getElementById('createdLink').classList.toggle('hidden', isQr)
+  document.getElementById('createdQr').classList.toggle('hidden', !isQr)
 
-  copyButton.dataset.url = shortUrl
-
-  const download = document.getElementById('qrDownload')
-  download.classList.toggle('hidden', !isQr)
   if (isQr) {
-    qrImage.src = qrCode
-    qrImage.alt = `QR code qui ouvre ${label}`
+    const image = document.getElementById('createdImage')
+    image.src = qrCode
+    image.alt = `QR code qui ouvre ${label}`
+    const download = document.getElementById('createdDownload')
     download.href = qrCode
     download.download = `qr-${shortUrl.split('/').pop()}.png`
+  } else {
+    const link = document.getElementById('createdUrl')
+    link.href = shortUrl
+    link.textContent = label
+    document.getElementById('createdCopy').dataset.url = shortUrl
+  }
+
+  // Un visiteur sans compte n'a pas de page de détails
+  if (detailsPath) {
+    document.getElementById('createdDetails').href = detailsPath
+    document.getElementById('createdCustomize').href = `${detailsPath}?personnaliser=1`
   }
 
   form.reset()
-  createPanel.classList.add('hidden')
-  result.classList.replace('hidden', 'flex')
-  result.focus()
+  createdBox.showModal()
+  throwConfetti()
 }
 
-// Revient au formulaire après un résultat
+if (createdBox) {
+  document.getElementById('createdCopyImage').addEventListener('click', (event) => {
+    copyWithFeedback(event.currentTarget, async () => {
+      const image = fetch(document.getElementById('createdImage').src).then((res) => res.blob())
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': image })])
+    })
+  })
 
-function showForm() {
-  result.classList.replace('flex', 'hidden')
-  createPanel.classList.remove('hidden')
-}
-
-if (result) {
-  document.getElementById('newLinkButton').addEventListener('click', () => {
-    showForm()
-    document.getElementById('originalUrl').focus()
+  // Dans le compte, les chiffres et les derniers ajouts ont changé
+  createdBox.addEventListener('close', () => {
+    if (createdBox.dataset.guest === 'false') {
+      window.location.href = '/home'
+    }
   })
 }
 
@@ -85,7 +120,6 @@ modeButtons.forEach((button) => {
     document.getElementById('shortUrlField').classList.toggle('hidden', mode === 'qr')
     document.getElementById('shortUrl').value = ''
     errorMessage.classList.add('hidden')
-    showForm()
   })
 })
 
@@ -154,12 +188,7 @@ if (form) {
         return
       }
 
-      // Connecté : le lien est dans l'historique. Sans compte : on l'affiche ici.
-      if (result.dataset.guest === 'true') {
-        showResult(await response.json())
-      } else {
-        window.location.href = isQr ? '/qr-codes' : '/links'
-      }
+      showCreated(await response.json())
     } catch (err) {
       errorMessage.textContent = 'Impossible de raccourcir ce lien. Vérifie l’URL et réessaie.'
       errorMessage.classList.remove('hidden')
@@ -180,17 +209,9 @@ if (sortSelect) {
 // Boutons qui copient un lien court
 
 document.querySelectorAll('.copy-btn').forEach((button) => {
-  button.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.url)
-      button.textContent = 'Copié !'
-    } catch (err) {
-      button.textContent = 'Échec de la copie'
-    }
-    setTimeout(() => {
-      button.textContent = 'Copier'
-    }, 2000)
-  })
+  button.addEventListener('click', () =>
+    copyWithFeedback(button, () => navigator.clipboard.writeText(button.dataset.url))
+  )
 })
 
 // Partager : menu du téléphone, ou copie du lien si le navigateur n'en a pas
@@ -205,16 +226,7 @@ if (shareButton) {
       await navigator.share({ url }).catch(() => {})
       return
     }
-    const label = document.getElementById('shareLabel')
-    try {
-      await navigator.clipboard.writeText(url)
-      label.textContent = 'Lien copié !'
-    } catch (err) {
-      label.textContent = 'Échec de la copie'
-    }
-    setTimeout(() => {
-      label.textContent = 'Partager'
-    }, 2000)
+    copyWithFeedback(shareButton, () => navigator.clipboard.writeText(url))
   })
 }
 

@@ -8,6 +8,7 @@ import Url from '#models/url'
 import { createLink, deleteLink, updateLink } from '#services/links'
 import { rememberGuestLink } from '#services/guest_links'
 import { recordClick } from '#services/click_stats'
+import { detailsPath } from '#services/link_view'
 import { isReadable } from '#services/qr_code'
 import { qrStyleValidator } from '#validators/qr_code'
 import { isHumanVisit } from '../utils/is_human_visit.js'
@@ -41,7 +42,12 @@ export default class UrlsController {
     const shortUrl = appUrl(shortCode)
     // Un lien n'a pas de QR code : il se crée à part
     const qrCode = url.isQr ? await QRCode.toDataURL(qrUrl(shortCode), QR_OPTIONS) : null
-    return response.json({ shortUrl, label: shortLabel(shortCode), qrCode })
+    return response.json({
+      shortUrl,
+      label: shortLabel(shortCode),
+      qrCode,
+      detailsPath: user ? detailsPath(url) : null,
+    })
   }
 
   // la fonction va rediriger vers le vrai url

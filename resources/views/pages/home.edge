@@ -20,7 +20,7 @@
       <ul class="mt-4 divide-y divide-sand-5 rounded-2xl border border-sand-5 bg-white">
         @each(url in latest)
           <li>
-            <a href="{{ url.isQr ? '/qr-codes' : '/links' }}?q={{ encodeURIComponent(url.shortUrl) }}" class="flex items-center gap-4 p-4 hover:bg-sand-2 transition">
+            <a href="{{ url.detailsPath }}" class="flex items-center gap-4 p-4 hover:bg-sand-2 transition">
               <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
                 @!icon({ name: url.isQr ? 'qr' : 'link', size: 'size-5' })
               </span>

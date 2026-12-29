@@ -19,8 +19,27 @@ test.group('Création de liens', (group) => {
       .json({ originalUrl: 'https://example.com/page', isQr: true })
       .withCsrfToken()
     assert.isTrue(qrCode.body().qrCode.startsWith('data:image/png'))
+    assert.isNull(qrCode.body().detailsPath)
     const url = await Url.firstOrFail()
     assert.isNull(url.userId)
+  })
+
+  test('un utilisateur connecté reçoit aussi la page de détails', async ({ client, assert }) => {
+    const alice = await createUser('alice')
+    for (const [isQr, list] of [
+      [false, 'links'],
+      [true, 'qr-codes'],
+    ]) {
+      const response = await client
+        .post('/urls')
+        .json({ originalUrl: 'https://example.com', isQr })
+        .loginAs(alice)
+        .withCsrfToken()
+      const url = await Url.query().orderBy('id', 'desc').firstOrFail()
+      assert.equal(response.body().detailsPath, `/${list}/${url.id}`)
+      const page = await client.get(response.body().detailsPath).loginAs(alice)
+      page.assertStatus(200)
+    }
   })
 
   test('accepte une adresse de 2048 caractères, et la garde entière', async ({

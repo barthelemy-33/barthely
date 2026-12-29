@@ -62,6 +62,15 @@
     animation-delay: calc(var(--i, 0) * 90ms);
   }
 
+  /* Fenêtre de félicitations */
+  .created[open] {
+    animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .confetti {
+    animation: fall 1.8s ease-in forwards;
+  }
+
   .grow-up {
     transform-origin: bottom;
     animation: grow-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
@@ -106,6 +115,25 @@
     .shorten-to {
       animation-name: pop;
     }
+  }
+}
+
+/* Invisibles tant qu'ils ne tombent pas, donc aussi sans animations */
+.confetti {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+@keyframes fall {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(32rem) rotate(var(--turn));
   }
 }
 

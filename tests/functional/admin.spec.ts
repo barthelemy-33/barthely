@@ -83,7 +83,7 @@ test.group('Blocage des liens', (group) => {
       userId: alice.id,
       blockedAt: DateTime.now(),
     })
-    const page = await client.get('/goToUrl').loginAs(alice)
+    const page = await client.get('/links').loginAs(alice)
     page.assertTextIncludes('Un administrateur a désactivé ce lien')
   })
 })

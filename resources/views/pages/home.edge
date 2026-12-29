@@ -1,231 +1,38 @@
-@page({
-  title: 'Raccourcisseur d\'URL et QR codes',
-  description: 'Raccourcis une URL et obtiens son QR code, sans créer de compte.',
-  scripts: ['resources/js/app.js'],
-})
-  @!siteHeader()
-  <main class="flex-1">
-    <section class="bg-night px-5 pt-10 pb-16 text-white sm:pt-16 sm:pb-20">
-      <div class="mx-auto max-w-4xl text-center">
-        <h1 class="text-4xl font-bold leading-[1.08] tracking-tight text-balance sm:text-6xl">
-          Des liens courts, faciles à partager et à scanner
-        </h1>
-        <p class="mx-auto mt-5 max-w-2xl text-lg text-white/75 text-balance sm:text-xl">
-          Colle une URL : tu obtiens un lien court et son QR code, sans créer de compte.
-        </p>
-      </div>
+@appLayout({ title: 'Accueil', scripts: ['resources/js/app.js'], active: 'home' })
+  <main class="mx-auto w-full max-w-5xl flex-1 px-5 py-8 md:py-12">
+    <h1 class="text-center text-3xl font-bold tracking-tight text-balance md:text-4xl">
+      Bonjour {{ firstName }}, que veux-tu créer ?
+    </h1>
+    <div class="mx-auto mt-8 max-w-3xl">
+      @!createForm()
+    </div>
 
-      <div class="mx-auto mt-10 max-w-4xl rounded-[2rem] bg-night-light p-2 sm:p-4">
-        <!-- Onglets : même formulaire, présenté pour un lien ou pour un QR code -->
-        <div class="flex justify-center gap-2 pt-1 pb-3">
-          <button
-            type="button"
-            data-mode="link"
-            aria-pressed="true"
-            class="mode-btn flex items-center gap-2 rounded-xl px-4 py-3 font-semibold text-white hover:bg-white/10 transition focus-visible:outline-white aria-pressed:bg-primary"
-          >
-            @!icon({ name: 'link', size: 'size-5' })
-            Lien court
-          </button>
-          <button
-            type="button"
-            data-mode="qr"
-            aria-pressed="false"
-            class="mode-btn flex items-center gap-2 rounded-xl px-4 py-3 font-semibold text-white hover:bg-white/10 transition focus-visible:outline-white aria-pressed:bg-primary"
-          >
-            @!icon({ name: 'qr', size: 'size-5' })
-            QR code
-          </button>
-        </div>
+    <h2 class="mt-12 text-xl font-bold tracking-tight">En bref</h2>
+    <dl class="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      @!statCard({ label: 'Liens', value: summary.links, note: 'au total' })
+      @!statCard({ label: 'QR codes', value: summary.qrCodes, note: 'au total' })
+      @!statCard({ label: 'Clics', value: summary.clicks, note: 'ces 30 derniers jours' })
+      @!statCard({ label: 'Scans', value: summary.scans, note: 'ces 30 derniers jours' })
+    </dl>
 
-        <div class="rounded-3xl bg-sand-1 p-5 text-sand-12 sm:p-8">
-          <div id="createPanel">
-            <h2 id="formTitle" class="text-2xl font-bold tracking-tight sm:text-3xl">Raccourcis un lien long</h2>
-            <form id="urlForm" class="mt-6 flex flex-col gap-5">
-              <div>
-                <label for="originalUrl" class="mb-1.5 block font-medium">Colle ton URL ici</label>
-                <input
-                  type="url"
-                  name="originalUrl"
-                  id="originalUrl"
-                  placeholder="https://exemple.com/une-tres-longue-url"
-                  required
-                  class="w-full rounded-lg border border-sand-9 bg-white px-4 py-3.5 text-lg placeholder:text-sand-10 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/25"
-                />
-              </div>
-              <div id="shortUrlField">
-                <label for="shortUrl" class="mb-1.5 block font-medium">
-                  Code au choix <span class="font-normal text-sand-11">(optionnel)</span>
-                </label>
-                <div class="flex rounded-lg border border-sand-9 bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
-                  <span class="max-w-[55%] shrink-0 truncate py-3 pl-4 text-sand-11">{{ site.host }}/</span>
-                  <input
-                    type="text"
-                    name="shortUrl"
-                    id="shortUrl"
-                    placeholder="mon-code"
-                    autocomplete="off"
-                    autocapitalize="none"
-                    spellcheck="false"
-                    class="min-w-0 flex-1 rounded-r-lg bg-transparent py-3 pr-4 placeholder:text-sand-10 focus:outline-hidden"
-                  />
-                </div>
-              </div>
-              <p id="errorMessage" role="alert" class="hidden text-sm text-red-700"></p>
-              <button
-                type="submit"
-                class="flex items-center justify-center gap-3 rounded-xl bg-primary px-6 py-4 text-lg font-semibold text-white hover:bg-primary-dark transition disabled:opacity-60 sm:self-start"
-              >
-                <span id="submitLabel">Raccourcir le lien</span>
-                @!icon({ name: 'arrow', size: 'size-5' })
-              </button>
-            </form>
-          </div>
-
-          <!-- Résultat affiché sur place aux visiteurs sans compte -->
-          <div
-            id="result"
-            tabindex="-1"
-            data-guest="{{ auth.user ? 'false' : 'true' }}"
-            class="hidden flex-col items-center gap-6 focus:outline-hidden sm:flex-row sm:gap-10"
-          >
-            <img
-              id="qrImage"
-              alt=""
-              width="512"
-              height="512"
-              class="h-auto w-52 shrink-0 rounded-2xl border border-sand-5 sm:w-60"
-            />
-            <div class="w-full min-w-0 text-center sm:text-left">
-              <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Ton lien est prêt</h2>
-              <a
-                id="shortUrlLink"
-                target="_blank"
-                rel="noopener"
-                class="mt-2 inline-block text-xl font-semibold text-primary break-all hover:underline"
-              ></a>
-              <div class="mt-5 flex flex-wrap justify-center gap-3 sm:justify-start">
-                <button
-                  id="copyButton"
-                  type="button"
-                  class="copy-btn rounded-lg bg-primary px-5 py-2.5 font-medium text-white hover:bg-primary-dark transition"
-                >Copier</button>
-                <a
-                  id="qrDownload"
-                  class="rounded-lg border border-sand-9 px-5 py-2.5 font-medium hover:bg-sand-3 transition"
-                >Télécharger le QR</a>
-              </div>
-              <p class="mt-5 text-sm text-sand-11">
-                <a href="/register" class="font-medium text-primary underline underline-offset-4">Crée un compte</a>
-                pour le garder dans ton historique, ou
-                <button id="newLinkButton" type="button" class="font-medium text-primary underline underline-offset-4">raccourcis un autre lien</button>.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      @if(!auth.user)
-        <div class="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-center gap-x-8 gap-y-3">
-          <p class="font-semibold">Sans compte, tu as déjà :</p>
-          <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-white/80">
-            @each(item in ['le lien court', 'le code de ton choix', 'le QR code à imprimer'])
-              <li class="flex items-center gap-2">
-                <span class="text-primary-lighter">
-                  @!icon({ name: 'check', size: 'size-5' })
-                </span>
-                {{ item }}
-              </li>
-            @end
-          </ul>
-        </div>
-      @end
-    </section>
-
-    <section class="mx-auto max-w-6xl px-5 py-16 lg:py-24">
-      <h2 class="mx-auto max-w-2xl text-center text-3xl font-bold tracking-tight text-balance sm:text-5xl">
-        Un seul lien, partout où tu en as besoin
-      </h2>
-
-      <div class="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <article class="flex min-w-0 flex-col rounded-3xl border border-sand-5 bg-white p-2 lg:col-span-2">
-          <div class="p-5 sm:p-6">
-            <h3 class="flex items-center gap-3 text-2xl font-bold tracking-tight">
-              <span class="text-primary">
-                @!icon({ name: 'link', size: 'size-7' })
+    @if(latest.length > 0)
+      <h2 class="mt-12 text-xl font-bold tracking-tight">Tes derniers ajouts</h2>
+      <ul class="mt-4 divide-y divide-sand-5 rounded-2xl border border-sand-5 bg-white">
+        @each(url in latest)
+          <li>
+            <a href="{{ url.isQr ? '/qr-codes' : '/links' }}?q={{ encodeURIComponent(url.shortUrl) }}" class="flex items-center gap-4 p-4 hover:bg-sand-2 transition">
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                @!icon({ name: url.isQr ? 'qr' : 'link', size: 'size-5' })
               </span>
-              Lien court
-            </h3>
-            <p class="mt-3 max-w-lg text-sand-11">
-              Laisse l'app choisir un code de 6 caractères, ou prends un mot que l'on retient.
-            </p>
-          </div>
-          <div class="flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl bg-primary-soft px-5 py-10">
-            <p class="max-w-full truncate text-sand-11 line-through">https://exemple.com/evenements/2026/concert?ref=affiche</p>
-            <p class="max-w-full rounded-xl bg-white px-5 py-3 text-xl font-semibold break-all text-primary sm:text-2xl">{{ site.host }}/concert</p>
-          </div>
-        </article>
-
-        <article class="flex min-w-0 flex-col rounded-3xl bg-primary p-2 text-white">
-          <div class="p-5 sm:p-6">
-            <h3 class="flex items-center gap-3 text-2xl font-bold tracking-tight">
-              @!icon({ name: 'qr', size: 'size-7' })
-              QR code
-            </h3>
-            <p class="mt-3 text-white/85">
-              Chaque lien a le sien, en image à télécharger. Essaie : celui-ci ouvre ce site.
-            </p>
-          </div>
-          <div class="flex flex-1 items-center justify-center px-5 pt-2 pb-8">
-            <img
-              src="{{ site.qrCode }}"
-              alt="QR code qui ouvre ce site"
-              width="512"
-              height="512"
-              class="h-auto w-48 rounded-2xl"
-            />
-          </div>
-        </article>
-
-        <article class="grid min-w-0 grid-cols-1 rounded-3xl border border-sand-5 bg-white p-2 lg:col-span-3 lg:grid-cols-2">
-          <div class="p-5 sm:p-6 lg:py-12">
-            <h3 class="flex items-center gap-3 text-2xl font-bold tracking-tight">
-              <span class="text-primary">
-                @!icon({ name: 'history', size: 'size-7' })
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-medium">/{{ url.shortUrl }}</span>
+                <span class="block truncate text-sm text-sand-11">{{ url.originalUrl }}</span>
               </span>
-              Historique
-            </h3>
-            <p class="mt-3 max-w-md text-sand-11">
-              Avec un compte, retrouve tous tes liens. L'adresse a changé ? Modifie la destination : le QR code déjà imprimé continue de marcher.
-            </p>
-          </div>
-          <div class="flex min-w-0 flex-col justify-center gap-2 rounded-2xl bg-sand-3 p-5 sm:p-8" aria-hidden="true">
-            <div class="rounded-xl bg-white p-4">
-              <p class="truncate font-semibold text-primary">{{ site.host }}/concert</p>
-              <p class="mt-1 truncate text-sm text-sand-11 line-through">exemple.com/evenements/2026/concert</p>
-              <p class="truncate text-sm font-medium">exemple.com/nouvelle-date</p>
-            </div>
-            <div class="rounded-xl bg-white p-4">
-              <p class="truncate font-semibold text-primary">{{ site.host }}/menu</p>
-              <p class="mt-1 truncate text-sm text-sand-11">exemple.com/restaurant/carte-du-jour</p>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="px-5 pb-16 lg:pb-24">
-      <div class="mx-auto flex max-w-[69.5rem] flex-col items-center gap-6 rounded-[2rem] bg-primary-soft px-6 py-14 text-center">
-        @if(auth.user)
-          <h2 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Tes liens t'attendent</h2>
-          <a href="/goToUrl" class="rounded-xl bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary-dark transition">Voir mes liens</a>
-        @else
-          <h2 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Garde tous tes liens sous la main</h2>
-          <a href="/register" class="rounded-xl bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary-dark transition">Créer un compte</a>
+              <span class="shrink-0 text-sm text-sand-11">{{ url.createdLabel }}</span>
+            </a>
+          </li>
         @end
-      </div>
-    </section>
+      </ul>
+    @end
   </main>
-  @!quickStart()
-  @!siteFooter()
 @end

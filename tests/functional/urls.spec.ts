@@ -5,7 +5,7 @@ import { createUser, isolateTests } from '#tests/helpers'
 test.group('Création de liens', (group) => {
   isolateTests(group)
 
-  test('un visiteur sans compte obtient un lien et un QR code', async ({ client, assert }) => {
+  test('un visiteur sans compte obtient un lien ou un QR code', async ({ client, assert }) => {
     const response = await client
       .post('/urls')
       .json({ originalUrl: 'https://example.com/page' })
@@ -13,7 +13,12 @@ test.group('Création de liens', (group) => {
 
     response.assertStatus(200)
     assert.match(response.body().label, /^bart\.ly\/[A-Za-z0-9]{6}$/)
-    assert.isTrue(response.body().qrCode.startsWith('data:image/png'))
+    assert.isNull(response.body().qrCode)
+    const qrCode = await client
+      .post('/urls')
+      .json({ originalUrl: 'https://example.com/page', isQr: true })
+      .withCsrfToken()
+    assert.isTrue(qrCode.body().qrCode.startsWith('data:image/png'))
     const url = await Url.firstOrFail()
     assert.isNull(url.userId)
   })

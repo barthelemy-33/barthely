@@ -26,6 +26,10 @@ const fields = [
   { name: 'originalUrl', text: "L'adresse à ouvrir, en http ou https, jusqu'à 2 048 caractères." },
   { name: 'shortCode', text: 'Le code au choix. Sans lui, Barthely en crée un.' },
   {
+    name: 'isQr',
+    text: '« true » pour un QR code, rangé à part des liens. À choisir à la création.',
+  },
+  {
     name: 'expiresOn',
     text: 'Le dernier jour où le lien marche, par exemple 2027-06-30. « null » retire la date.',
   },

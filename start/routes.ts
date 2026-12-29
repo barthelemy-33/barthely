@@ -16,6 +16,7 @@ const ApiKeysController = () => import('#controllers/api_keys_controller')
 const ApiDocsController = () => import('#controllers/api/docs_controller')
 const ApiLinksController = () => import('#controllers/api/links_controller')
 const WebhooksController = () => import('#controllers/webhooks_controller')
+const DashboardController = () => import('#controllers/dashboard_controller')
 const GoogleAuthController = () => import('#controllers/google_auth_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
@@ -24,8 +25,8 @@ import { accountThrottle, apiThrottle, createLinkThrottle } from '#start/limiter
 // Un identifiant trop grand ferait échouer la base
 const ID = /^\d{1,9}$/
 
-// silentAuth : la page reste publique, mais le menu change si on est connecté
-router.on('/').render('pages/home').use(middleware.silentAuth())
+// Accueil public. Une personne connectée va directement dans son compte
+router.on('/').render('pages/landing').use(middleware.guest())
 
 router.post('/register', [AuthController, 'register']).use(accountThrottle)
 router.post('/login', [AuthController, 'login']).use(accountThrottle)
@@ -95,7 +96,10 @@ router
     router.put('/urls/:id', [UrlsController, 'update'])
     router.put('/urls/:id/qr', [UrlsController, 'updateQr'])
     router.delete('/urls/:id', [UrlsController, 'destroy'])
-    router.get('/goToUrl', [UrlsController, 'goToUrl'])
+    router.get('/home', [DashboardController, 'home'])
+    router.get('/links', [DashboardController, 'links'])
+    router.get('/qr-codes', [DashboardController, 'qrCodes'])
+    router.on('/goToUrl').redirectToPath('/links') // ancienne adresse
   })
   .use(middleware.auth())
 

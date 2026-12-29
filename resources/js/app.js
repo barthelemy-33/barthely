@@ -28,14 +28,24 @@ function showResult({ shortUrl, label, qrCode }) {
   link.textContent = label
 
   const qrImage = document.getElementById('qrImage')
-  qrImage.src = qrCode
-  qrImage.alt = `QR code du lien ${label}`
+  const copyButton = document.getElementById('copyButton')
+  const isQr = Boolean(qrCode)
+  document.getElementById('resultTitle').textContent = isQr
+    ? 'Ton QR code est prêt'
+    : 'Ton lien est prêt'
+  qrImage.classList.toggle('hidden', !isQr)
+  copyButton.classList.toggle('hidden', isQr)
 
-  document.getElementById('copyButton').dataset.url = shortUrl
+  copyButton.dataset.url = shortUrl
 
   const download = document.getElementById('qrDownload')
-  download.href = qrCode
-  download.download = `qr-${shortUrl.split('/').pop()}.png`
+  download.classList.toggle('hidden', !isQr)
+  if (isQr) {
+    qrImage.src = qrCode
+    qrImage.alt = `QR code qui ouvre ${label}`
+    download.href = qrCode
+    download.download = `qr-${shortUrl.split('/').pop()}.png`
+  }
 
   form.reset()
   createPanel.classList.add('hidden')
@@ -78,6 +88,12 @@ modeButtons.forEach((button) => {
     showForm()
   })
 })
+
+// « /home?creer=qr » ouvre directement l'onglet QR code
+
+if (form && new URLSearchParams(window.location.search).get('creer') === 'qr') {
+  document.querySelector('.mode-btn[data-mode="qr"]').click()
+}
 
 // Bouton flottant : choisit l'onglet et ramène au formulaire
 
@@ -136,7 +152,7 @@ if (form) {
       if (result.dataset.guest === 'true') {
         showResult(await response.json())
       } else {
-        window.location.href = '/goToUrl'
+        window.location.href = isQr ? '/qr-codes' : '/links'
       }
     } catch (err) {
       errorMessage.textContent = 'Impossible de raccourcir ce lien. Vérifie l’URL et réessaie.'
@@ -175,7 +191,7 @@ document.querySelectorAll('.copy-btn').forEach((button) => {
 
 deleteButtons.forEach((button) => {
   button.addEventListener('click', async () => {
-    if (!window.confirm(`Supprimer le lien « ${button.dataset.shortUrl} » ?`)) {
+    if (!window.confirm(button.dataset.question)) {
       return
     }
     const id = button.dataset.id

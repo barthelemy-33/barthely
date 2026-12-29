@@ -1,0 +1,102 @@
+{{-- Un lien ou un QR code dans sa liste. Props : url (voir services/link_view) --}}
+@let(noun = url.isQr ? 'le QR code' : 'le lien')
+@let(button = 'flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition ')
+<li
+  data-code="{{ url.shortUrl }}"
+  class="flex flex-col gap-5 rounded-2xl border border-sand-5 bg-white p-5 sm:flex-row sm:p-6"
+>
+  @if(url.isQr)
+    <img
+      id="qr-{{ url.id }}"
+      src="{{ url.qrCode }}"
+      alt="QR code {{ url.shortUrl }}"
+      class="size-36 shrink-0 self-center rounded-lg border border-sand-4 sm:self-start"
+    />
+  @end
+  <div class="min-w-0 flex-1">
+    <h2 class="truncate text-lg font-bold tracking-tight">{{ url.host }}</h2>
+    <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <a
+        href="{{ url.fullShortUrl }}"
+        target="_blank"
+        rel="noopener"
+        class="font-medium break-all text-primary hover:underline"
+      >{{ url.label }}</a>
+      <button
+        type="button"
+        class="copy-btn rounded-md border border-sand-6 px-2 py-0.5 text-xs hover:bg-sand-3 transition"
+        data-url="{{ url.fullShortUrl }}"
+        aria-label="Copier {{ url.label }}"
+      >Copier</button>
+    </p>
+    <p class="mt-2 flex items-center gap-2 text-sm text-sand-11" title="{{ url.originalUrl }}">
+      @!icon({ name: 'corner', size: 'size-4' })
+      <span class="truncate">{{ url.originalUrl }}</span>
+    </p>
+
+    <p class="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium">
+      <span class="rounded-full bg-primary-soft px-2.5 py-1 text-primary-dark">
+        @if(url.isQr)
+          {{ url.scans }} {{ url.scans > 1 ? 'scans' : 'scan' }}
+        @else
+          {{ url.visits }} {{ url.visits > 1 ? 'clics' : 'clic' }}
+        @end
+      </span>
+      @if(url.isProtected)
+        <span class="rounded-full bg-sand-3 px-2.5 py-1">Protégé</span>
+      @end
+      @if(url.isExpired)
+        <span class="rounded-full bg-red-50 px-2.5 py-1 text-red-800">Expiré depuis le {{ url.expiresLabel }}</span>
+      @elseif(url.expiresLabel)
+        <span class="rounded-full bg-sand-3 px-2.5 py-1">Expire le {{ url.expiresLabel }}</span>
+      @end
+      <span class="font-normal text-sand-11">Créé le {{ url.createdLabel }}</span>
+    </p>
+
+    @if(url.blocked)
+      <p class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+        <strong>Bloqué.</strong> Un administrateur a désactivé ce lien : il n'ouvre plus son site.
+      </p>
+    @end
+
+    <div class="mt-4 flex flex-wrap gap-2">
+      <a href="/analytics?lien={{ url.id }}" class="{{ button }} border-sand-6 hover:bg-sand-3">
+        @!icon({ name: 'chart', size: 'size-4' })
+        Analyses
+      </a>
+      @if(url.isQr)
+        <a href="{{ url.qrCode }}" download="qr-{{ url.shortUrl }}.svg" class="qr-download {{ button }} border-sand-6 hover:bg-sand-3">
+          @!icon({ name: 'download', size: 'size-4' })
+          Télécharger
+        </a>
+        <button type="button" class="qr-btn {{ button }} border-sand-6 hover:bg-sand-3" data-id="{{ url.id }}">
+          @!icon({ name: 'palette', size: 'size-4' })
+          Personnaliser
+        </button>
+      @end
+      @if(!url.blocked)
+        <button
+          type="button"
+          class="edit-btn {{ button }} border-sand-6 hover:bg-sand-3"
+          data-id="{{ url.id }}"
+          data-original-url="{{ url.originalUrl }}"
+          data-short-url="{{ url.shortUrl }}"
+          data-expires-on="{{ url.expiresOn }}"
+          data-protected="{{ url.isProtected }}"
+        >
+          @!icon({ name: 'pencil', size: 'size-4' })
+          Modifier
+        </button>
+        <button
+          type="button"
+          class="delete-btn {{ button }} border-red-300 text-red-600 hover:bg-red-50"
+          data-id="{{ url.id }}"
+          data-question="Supprimer {{ noun }} « {{ url.shortUrl }} » ?"
+        >
+          @!icon({ name: 'trash', size: 'size-4' })
+          Supprimer
+        </button>
+      @end
+    </div>
+  </div>
+</li>

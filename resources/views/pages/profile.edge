@@ -1,5 +1,4 @@
-@page({ title: 'Mon profil', scripts: ['resources/js/app.js', 'resources/js/changePassword.js', 'resources/js/profile.js'] })
-  @!siteHeader()
+@appLayout({ title: 'Mon profil', scripts: ['resources/js/app.js', 'resources/js/changePassword.js', 'resources/js/profile.js'], active: 'profile' })
   <main class="flex-1">
     <div class="bg-night text-white">
       <div class="mx-auto flex max-w-4xl items-center gap-5 px-5 pt-6 pb-24">
@@ -71,5 +70,4 @@
       @!webhooks({ webhooks })
     </div>
   </main>
-  @!siteFooter()
 @end

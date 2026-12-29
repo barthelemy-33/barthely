@@ -28,7 +28,7 @@ if (loginForm) {
         loginError.classList.remove('hidden')
         return
       }
-      window.location.href = '/goToUrl'
+      window.location.href = '/home'
     } catch (err) {
       loginError.textContent = 'Une erreur est survenue, veuillez réessayer'
       loginError.classList.remove('hidden')

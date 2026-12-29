@@ -91,6 +91,7 @@ export const deleteLink = async (url: Url): Promise<LinkResult> => {
 // Un lien tel que l'API le montre : jamais le mot de passe, même haché
 export const serializeLink = (url: Url) => ({
   id: url.id,
+  isQr: url.isQr,
   shortCode: url.shortUrl,
   shortUrl: appUrl(url.shortUrl),
   originalUrl: url.originalUrl,

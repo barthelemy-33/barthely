@@ -7,16 +7,13 @@ import QRCode from 'qrcode'
 import Url from '#models/url'
 import { createLink, deleteLink, updateLink } from '#services/links'
 import { rememberGuestLink } from '#services/guest_links'
-import { getClickStats, recordClick } from '#services/click_stats'
-import { listUrls, readListOptions, SORTS } from '#services/url_list'
-import { isReadable, renderQrCode } from '#services/qr_code'
+import { recordClick } from '#services/click_stats'
+import { isReadable } from '#services/qr_code'
 import { qrStyleValidator } from '#validators/qr_code'
 import { isHumanVisit } from '../utils/is_human_visit.js'
 
 // 512 px : assez grand pour être téléchargé et imprimé
 const QR_OPTIONS = { width: 512, margin: 2 }
-
-const LINKS_PER_PAGE = 10
 
 export default class UrlsController {
   // Accessible sans compte : le lien n'a alors pas de propriétaire
@@ -42,7 +39,8 @@ export default class UrlsController {
     }
     const shortCode = url.shortUrl
     const shortUrl = appUrl(shortCode)
-    const qrCode = await QRCode.toDataURL(qrUrl(shortCode), QR_OPTIONS)
+    // Un lien n'a pas de QR code : il se crée à part
+    const qrCode = url.isQr ? await QRCode.toDataURL(qrUrl(shortCode), QR_OPTIONS) : null
     return response.json({ shortUrl, label: shortLabel(shortCode), qrCode })
   }
 
@@ -199,48 +197,6 @@ export default class UrlsController {
       return response.status(error.status).json({ message: error.message })
     }
     return response.json('Lien supprimé avec succès')
-  }
-
-  // Fonction qui va permettrer d'afficher le vue dans gotoList
-
-  async goToUrl({ request, view, auth }: HttpContext) {
-    const user = auth.user!
-    const options = readListOptions(request)
-    const { urls, pagination } = await listUrls(Url.query().where('userId', user.id), options, {
-      path: '/goToUrl',
-      perPage: LINKS_PER_PAGE,
-    })
-    const stats = await getClickStats(urls.map((url) => url.id))
-
-    const urlsWithQrCode = urls.map((url) => {
-      const shortUrl = appUrl(url.shortUrl)
-      return {
-        id: url.id,
-        originalUrl: url.originalUrl,
-        shortUrl: url.shortUrl,
-        fullShortUrl: shortUrl,
-        label: shortLabel(url.shortUrl),
-        blocked: url.blockedAt !== null,
-        isProtected: url.password !== null,
-        isExpired: url.isExpired,
-        expiresOn: url.expiresOn?.toISODate() ?? '',
-        expiresLabel: url.expiresOn?.setLocale('fr').toFormat('d LLL yyyy'),
-        qrCode: renderQrCode(qrUrl(url.shortUrl), {
-          color: url.qrColor,
-          background: url.qrBackground,
-          logo: url.qrLogo,
-        }),
-        stats: stats.get(url.id),
-      }
-    })
-
-    return view.render('pages/go_to_url', {
-      urls: urlsWithQrCode,
-      user,
-      pagination,
-      sorts: SORTS,
-      ...options,
-    })
   }
 
   // Controlleur pour la route d'admin

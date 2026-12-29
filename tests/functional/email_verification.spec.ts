@@ -53,7 +53,7 @@ test.group('Code de vérification de l’email', (group) => {
 
     const page = await client.get('/verify-email').withSession({ pendingUserId: user.id })
     page.assertTextIncludes(alice.email)
-    const links = await client.get('/goToUrl').withSession({ pendingUserId: user.id }).redirects(0)
+    const links = await client.get('/links').withSession({ pendingUserId: user.id }).redirects(0)
     links.assertHeader('location', '/login')
   })
 

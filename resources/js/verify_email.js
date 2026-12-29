@@ -20,7 +20,7 @@ form.addEventListener('submit', async (event) => {
       code: document.getElementById('code').value,
     })
     if (response.ok) {
-      window.location.href = '/goToUrl'
+      window.location.href = '/home'
       return
     }
     show(error, await getErrorMessage(response))

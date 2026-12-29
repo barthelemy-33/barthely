@@ -54,6 +54,6 @@ export default class GoogleAuthController {
     }
     await auth.use('web').login(result.user)
     await claimGuestLinks(session, result.user)
-    return response.redirect('/goToUrl')
+    return response.redirect('/home')
   }
 }

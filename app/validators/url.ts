@@ -4,6 +4,7 @@ import { DateTime } from 'luxon'
 // Codes interdits : ils masqueraient les pages de l'application
 const reservedCodes = [
   'admin',
+  'analytics',
   'api',
   'api-keys',
   'assets',
@@ -11,9 +12,12 @@ const reservedCodes = [
   'forgot-password',
   'goToUrl',
   'health',
+  'home',
+  'links',
   'login',
   'logout',
   'profile',
+  'qr-codes',
   'register',
   'reset-password',
   'urls',
@@ -70,6 +74,7 @@ export const apiCreateLinkValidator = vine.compile(
   vine.object({
     originalUrl: originalUrl(),
     shortCode: shortCode().optional(),
+    isQr: vine.boolean().optional(),
     password: password(),
     expiresOn: expiresOn(),
   })

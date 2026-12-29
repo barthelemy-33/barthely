@@ -89,17 +89,15 @@ test.group('Statistiques de clics', (group) => {
     assert.deepInclude(days[28], { clicks: 2, height: 50 })
   })
 
-  test('« Mes liens » montre les visites, et supprimer le lien les efface', async ({
-    client,
-    assert,
-  }) => {
+  test('la liste montre les clics, et supprimer le lien les efface', async ({ client, assert }) => {
     const alice = await createUser('alice')
     const url = await createUrl('menu', alice.id)
     await recordClick(url.id)
 
-    const page = await client.get('/goToUrl').loginAs(alice)
+    const page = await client.get('/links').loginAs(alice)
     page.assertStatus(200)
-    page.assertTextIncludes('Détail par jour')
+    page.assertTextIncludes('Créé le')
+    assert.match(page.text(), /\b1\s+clic\b/)
 
     await client.delete(`/urls/${url.id}`).loginAs(alice).withCsrfToken()
     assert.lengthOf(await db.from('url_clicks').where('url_id', url.id), 0)

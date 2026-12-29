@@ -1,5 +1,4 @@
-@page({ title: 'Administration', scripts: ['resources/js/app.js'] })
-  @!siteHeader()
+@appLayout({ title: 'Administration', scripts: ['resources/js/app.js'], active: 'admin' })
   <main class="mx-auto w-full max-w-6xl flex-1 px-5 py-10 md:py-14">
     <h1 class="text-3xl font-bold tracking-tight md:text-4xl">Administration</h1>
 
@@ -115,5 +114,4 @@
       @!pagination({ pagination })
     </section>
   </main>
-  @!siteFooter()
 @end

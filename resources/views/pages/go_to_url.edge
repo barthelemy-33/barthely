@@ -7,7 +7,11 @@
             Mes liens
           </h1>
           <p class="text-sm text-sand-11 mt-1">
-            {{ pagination.total }} {{ pagination.total > 1 ? 'liens raccourcis' : 'lien raccourci' }}
+            @if(search)
+              {{ pagination.total }} {{ pagination.total > 1 ? 'résultats' : 'résultat' }} pour « {{ search }} »
+            @else
+              {{ pagination.total }} {{ pagination.total > 1 ? 'liens raccourcis' : 'lien raccourci' }}
+            @end
           </p>
         </div>
         <a
@@ -16,7 +20,38 @@
         >Nouveau lien</a>
       </div>
 
-      @if(urls.length === 0)
+      @if(search || pagination.total > 0)
+        <form id="searchForm" action="/goToUrl" method="get" role="search" class="mb-6 flex flex-wrap gap-2">
+          <input
+            type="search"
+            name="q"
+            value="{{ search }}"
+            aria-label="Rechercher dans mes liens"
+            placeholder="Code court ou adresse"
+            class="min-w-0 flex-1 basis-60 rounded-lg border border-sand-9 bg-white px-4 py-2"
+          />
+          <select
+            id="sortSelect"
+            name="tri"
+            aria-label="Trier les liens"
+            class="flex-1 rounded-lg border border-sand-9 bg-white px-3 py-2 text-sm sm:flex-none"
+          >
+            @each((label, value) in sorts)
+              <option value="{{ value }}" {{ value === sort ? 'selected' : '' }}>{{ label }}</option>
+            @end
+          </select>
+          <button type="submit" class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark transition">Chercher</button>
+        </form>
+      @end
+
+      @if(urls.length === 0 && search)
+        <div class="rounded-xl border border-dashed border-sand-7 bg-sand-1 p-10 text-center">
+          <p class="font-medium">Aucun lien trouvé</p>
+          <p class="mt-1 text-sm">
+            <a href="/goToUrl" class="text-primary hover:underline">Voir tous mes liens</a>
+          </p>
+        </div>
+      @elseif(urls.length === 0)
         <div class="rounded-xl border border-dashed border-sand-7 bg-sand-1 p-10 text-center">
           <p class="font-medium">
             Aucun lien pour l'instant

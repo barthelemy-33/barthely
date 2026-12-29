@@ -73,4 +73,16 @@ test.group('Recherche dans « Mes liens »', (group) => {
     const page = await client.get('/goToUrl').qs({ q: 'a_b', tri: 'ancien' }).loginAs(alice)
     page.assertTextIncludes('q=a_b&amp;tri=ancien&amp;page=2')
   })
+
+  test('cache la recherche tant qu’il n’y a aucun lien', async ({ client, assert }) => {
+    const alice = await createUser('alice')
+    const empty = await client.get('/goToUrl').loginAs(alice)
+    assert.notInclude(empty.text(), 'searchForm')
+    empty.assertTextIncludes('Raccourcis ton premier lien')
+
+    const notFound = await client.get('/goToUrl').qs({ q: '<b>zzz' }).loginAs(alice)
+    notFound.assertTextIncludes('Aucun lien trouvé')
+    notFound.assertTextIncludes('&lt;b&gt;zzz')
+    assert.notInclude(notFound.text(), '<b>zzz')
+  })
 })

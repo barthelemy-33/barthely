@@ -143,6 +143,14 @@ if (form) {
   })
 }
 
+// Changer le tri de « Mes liens » recharge la liste tout de suite
+
+const sortSelect = document.getElementById('sortSelect')
+
+if (sortSelect) {
+  sortSelect.addEventListener('change', () => sortSelect.form.requestSubmit())
+}
+
 // Boutons qui copient un lien court
 
 document.querySelectorAll('.copy-btn').forEach((button) => {

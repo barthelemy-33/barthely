@@ -2,6 +2,7 @@ import { DateTime } from 'luxon'
 import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
 import { BaseModel, column } from '@adonisjs/lucid/orm'
+import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
@@ -10,6 +11,14 @@ const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
 })
 
 export default class User extends compose(BaseModel, AuthFinder) {
+  // Le préfixe aide à reconnaître une clé Barthely perdue dans un fichier
+  static apiKeys = DbAccessTokensProvider.forModel(User, {
+    table: 'api_keys',
+    type: 'api_key',
+    prefix: 'bly_',
+    tokenSecretLength: 40,
+  })
+
   @column({ isPrimary: true })
   declare id: number
 

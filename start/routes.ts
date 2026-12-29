@@ -11,10 +11,15 @@ const UrlsController = () => import('#controllers/urls_controller')
 const AdminController = () => import('#controllers/admin_controller')
 const AuthController = () => import('#controllers/auth_controller')
 const EmailVerificationController = () => import('#controllers/email_verification_controller')
+const ProfileController = () => import('#controllers/profile_controller')
+const ApiKeysController = () => import('#controllers/api_keys_controller')
 const GoogleAuthController = () => import('#controllers/google_auth_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
 import { accountThrottle, createLinkThrottle } from '#start/limiter'
+
+// Un identifiant trop grand ferait échouer la base
+const ID = /^\d{1,9}$/
 
 // silentAuth : la page reste publique, mais le menu change si on est connecté
 router.on('/').render('pages/home').use(middleware.silentAuth())
@@ -27,11 +32,15 @@ router.post('/change-password', [AuthController, 'changePassword']).use(middlewa
 
 router.on('/register').render('pages/register').use(middleware.guest())
 
+router.get('/profile', [ProfileController, 'show']).use(middleware.auth())
+
+// Clés d'API, gérées depuis le profil
 router
-  .get('/profile', async ({ view, auth }) => {
-    const user = auth.user!
-    return view.render('pages/profile', { user })
+  .group(() => {
+    router.post('/', [ApiKeysController, 'store'])
+    router.delete('/:id', [ApiKeysController, 'destroy']).where('id', ID)
   })
+  .prefix('/api-keys')
   .use(middleware.auth())
 
 router.get('/forgot-password', async ({ view }) => {

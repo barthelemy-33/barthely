@@ -4,6 +4,8 @@ import { DateTime } from 'luxon'
 // Codes interdits : ils masqueraient les pages de l'application
 const reservedCodes = [
   'admin',
+  'api',
+  'api-keys',
   'assets',
   'change-password',
   'forgot-password',

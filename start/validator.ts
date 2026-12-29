@@ -35,5 +35,6 @@ vine.messagesProvider = new SimpleMessagesProvider(
     originalUrl: 'URL',
     shortUrl: 'code court',
     token: 'jeton',
+    name: 'nom',
   }
 )

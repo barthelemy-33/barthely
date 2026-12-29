@@ -56,7 +56,7 @@ export const findOrCreateGoogleUser = async (
     return { error: "Ton adresse email Google n'est pas vérifiée" }
   }
 
-  // On ne relie pas tout seul : l'app ne vérifie pas les emails à l'inscription,
+  // On ne relie pas tout seul : les anciens comptes n'ont pas confirmé leur email,
   // donc quelqu'un d'autre a pu créer ce compte avec cette adresse.
   const sameEmail = await User.query()
     .whereRaw('lower(email) = ?', [profile.email.toLowerCase()])

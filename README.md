@@ -22,7 +22,7 @@ visite, la première page peut mettre une minute à s'ouvrir)
   créés avec un compte
 - **Statistiques de clics** : total, scans de QR codes et graphique des 30 derniers jours
   pour chaque lien
-- **Comptes** : inscription, connexion par mot de passe ou avec Google, profil, mot de passe
+- **Comptes** : inscription confirmée par un code envoyé par email, connexion par mot de passe ou avec Google, profil, mot de passe
   oublié par email
 - **Administration** (`/admin`) : clients, liens, QR codes, clics et scans avec leur date,
   disponibilité du site, recherche dans tous les liens et blocage de ceux qui sont dangereux
@@ -53,7 +53,11 @@ visite, la première page peut mettre une minute à s'ouvrir)
   après une heure et ne sert qu'une fois.
 - **« Mot de passe oublié »** répond toujours la même chose, pour ne pas révéler qui a un compte.
 - **Connexion avec Google** : un compte existant n'est jamais relié automatiquement par son email,
-  car l'adresse n'est pas vérifiée à l'inscription. Il faut se connecter, puis le relier.
+  car les plus anciens comptes n'ont pas confirmé la leur. Il faut se connecter, puis le relier.
+  Un nouveau compte n'est créé que depuis la page d'inscription, jamais depuis la connexion.
+- **Adresse email confirmée** : sans le code à 6 chiffres, le compte ne peut pas se connecter. Le
+  code est haché, expire après 15 minutes, et 5 erreurs obligent à en demander un autre (5 envois
+  par heure).
 - **Statistiques sans données personnelles** : un simple compteur par lien et par jour, sans adresse
   IP ni cookie. Les robots connus et les aperçus de messageries ne sont pas comptés.
 - **QR codes toujours lisibles** : le serveur refuse les couleurs trop proches, et le code corrige

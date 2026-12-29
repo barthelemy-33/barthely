@@ -17,7 +17,6 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 
 ## Technique
 
-- [ ] Vérifier l'adresse email à l'inscription
 - [ ] Accepter les URL de plus de 255 caractères
 - [ ] Installer la police dans le projet, au lieu de la charger depuis un autre site
 
@@ -31,6 +30,7 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 - [x] Recherche, tri et pagination dans « Mes liens »
 - [x] Liens qui expirent ou protégés par un mot de passe
 - [x] Comptes, mot de passe oublié et connexion avec Google
+- [x] Adresse email confirmée par un code à l'inscription
 - [x] Validation, protection CSRF et limites de requêtes
 - [x] Passage à AdonisJS 7 : `npm audit` ne signale plus aucune vulnérabilité
 - [x] Tests automatiques, lancés par GitHub à chaque envoi

@@ -89,10 +89,16 @@ modeButtons.forEach((button) => {
   })
 })
 
-// « /home?creer=qr » ouvre directement l'onglet QR code
+// « /home?creer=qr&url=… » ouvre l'onglet QR code et remplit l'adresse
 
-if (form && new URLSearchParams(window.location.search).get('creer') === 'qr') {
-  document.querySelector('.mode-btn[data-mode="qr"]').click()
+if (form) {
+  const query = new URLSearchParams(window.location.search)
+  if (query.get('creer') === 'qr') {
+    document.querySelector('.mode-btn[data-mode="qr"]').click()
+  }
+  if (query.has('url')) {
+    document.getElementById('originalUrl').value = query.get('url')
+  }
 }
 
 // Bouton flottant : choisit l'onglet et ramène au formulaire
@@ -187,6 +193,31 @@ document.querySelectorAll('.copy-btn').forEach((button) => {
   })
 })
 
+// Partager : menu du téléphone, ou copie du lien si le navigateur n'en a pas
+
+const shareButton = document.getElementById('shareButton')
+
+if (shareButton) {
+  shareButton.addEventListener('click', async () => {
+    const { url } = shareButton.dataset
+    if (navigator.share) {
+      // Fermer le menu sans partager n'est pas une erreur
+      await navigator.share({ url }).catch(() => {})
+      return
+    }
+    const label = document.getElementById('shareLabel')
+    try {
+      await navigator.clipboard.writeText(url)
+      label.textContent = 'Lien copié !'
+    } catch (err) {
+      label.textContent = 'Échec de la copie'
+    }
+    setTimeout(() => {
+      label.textContent = 'Partager'
+    }, 2000)
+  })
+}
+
 // Fonction qui va supprimer un shortUrl
 
 deleteButtons.forEach((button) => {
@@ -197,7 +228,12 @@ deleteButtons.forEach((button) => {
     const id = button.dataset.id
     const response = await sendRequest(`/urls/${id}`, 'DELETE')
     if (response.ok) {
-      window.location.reload()
+      // La page de détails n'existe plus : on revient à la liste
+      if (button.dataset.next) {
+        window.location.href = button.dataset.next
+      } else {
+        window.location.reload()
+      }
     }
   })
 })

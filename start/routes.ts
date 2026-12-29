@@ -98,7 +98,9 @@ router
     router.delete('/urls/:id', [UrlsController, 'destroy'])
     router.get('/home', [DashboardController, 'home'])
     router.get('/links', [DashboardController, 'links'])
+    router.get('/links/:id', [DashboardController, 'linkDetails']).where('id', ID)
     router.get('/qr-codes', [DashboardController, 'qrCodes'])
+    router.get('/qr-codes/:id', [DashboardController, 'qrCodeDetails']).where('id', ID)
     router.get('/analytics', [DashboardController, 'analytics'])
     router.on('/goToUrl').redirectToPath('/links') // ancienne adresse
   })

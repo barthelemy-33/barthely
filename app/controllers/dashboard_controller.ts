@@ -8,6 +8,18 @@ import { getUserSummary } from '#services/user_summary'
 const LINKS_PER_PAGE = 10
 const KINDS = { tout: 'Tout', liens: 'Liens', qr: 'QR codes' }
 
+const readDays = (value: unknown): number =>
+  PERIODS.find((period) => String(period) === value) ?? 30
+
+const periodChoice = (days: number, href: (period: number) => string) => ({
+  label: 'Période',
+  items: PERIODS.map((period) => ({
+    label: `${period} jours`,
+    href: href(period),
+    active: period === days,
+  })),
+})
+
 // Pages du compte
 export default class DashboardController {
   async home({ view, auth }: HttpContext) {
@@ -28,49 +40,57 @@ export default class DashboardController {
     return this.list(ctx, true)
   }
 
-  // « jours », « type » et « lien » viennent de l'adresse. Une valeur invalide est ignorée.
+  linkDetails(ctx: HttpContext) {
+    return this.details(ctx, false)
+  }
+
+  qrCodeDetails(ctx: HttpContext) {
+    return this.details(ctx, true)
+  }
+
+  // Vue d'ensemble. « jours » et « type » viennent de l'adresse : une valeur invalide est ignorée.
   async analytics({ request, view, auth }: HttpContext) {
-    const userId = auth.user!.id
-    const { jours, type, lien } = request.qs()
-    const days = PERIODS.find((period) => String(period) === jours) ?? 30
+    const { jours, type } = request.qs()
+    const days = readDays(jours)
     const kind = type === 'liens' || type === 'qr' ? type : 'tout'
 
-    const link =
-      typeof lien === 'string' && /^\d{1,9}$/.test(lien)
-        ? await Url.query().where('id', lien).where('userId', userId).first()
-        : null
-    const [presented] = link ? await presentLinks([link]) : [null]
-
     const stats = await getAnalytics({
-      userId,
+      userId: auth.user!.id,
       days,
-      isQr: link || kind === 'tout' ? undefined : kind === 'qr',
-      urlId: link?.id,
+      isQr: kind === 'tout' ? undefined : kind === 'qr',
     })
-    // Changer la période garde le type ou le lien choisi, et inversement
-    const periodSuffix = link ? `&lien=${link.id}` : `&type=${kind}`
+    // Changer la période garde le type choisi, et inversement
     const choices = [
+      periodChoice(days, (period) => `/analytics?jours=${period}&type=${kind}`),
       {
-        label: 'Période',
-        items: PERIODS.map((period) => ({
-          label: `${period} jours`,
-          href: `/analytics?jours=${period}${periodSuffix}`,
-          active: period === days,
-        })),
-      },
-    ]
-    if (!link) {
-      choices.push({
         label: 'Type',
         items: Object.entries(KINDS).map(([id, label]) => ({
           label,
           href: `/analytics?jours=${days}&type=${id}`,
           active: id === kind,
         })),
-      })
-    }
+      },
+    ]
+    return view.render('pages/analytics', { days, choices, stats })
+  }
 
-    return view.render('pages/analytics', { link: presented, days, choices, stats })
+  // Tout sur un seul lien ou QR code. Celui d'un autre répond « 404 ».
+  private async details({ params, request, view, auth }: HttpContext, isQr: boolean) {
+    const userId = auth.user!.id
+    const link = await Url.query()
+      .where('id', params.id)
+      .where('userId', userId)
+      .where('isQr', isQr)
+      .firstOrFail()
+    const [url] = await presentLinks([link])
+    const days = readDays(request.qs().jours)
+
+    return view.render('pages/link_details', {
+      url,
+      days,
+      stats: await getAnalytics({ userId, days, urlId: link.id }),
+      choices: [periodChoice(days, (period) => `${url.detailsPath}?jours=${period}#analyses`)],
+    })
   }
 
   // Liens et QR codes ont la même page, mais ne sont jamais mélangés

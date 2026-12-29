@@ -58,20 +58,57 @@ test.group('Analyses', (group) => {
     assert.equal(oneLink.total.value, 4)
   })
 
-  test('la page ne montre jamais le lien d’un autre', async ({ client, assert }) => {
+  test('l’onglet Analyses montre tout, et mène à la page de chaque lien', async ({
+    client,
+    assert,
+  }) => {
     const [alice, bob] = [await createUser('alice'), await createUser('bob')]
-    const own = await createUrl('le-mien', alice.id)
-    const other = await createUrl('secret-de-bob', bob.id)
-    await visit(own, 0, 1)
-    await visit(other, 0, 1)
+    const link = await createUrl('le-mien', alice.id)
+    const code = await createUrl('mon-qr', alice.id, true)
+    await visit(link, 0, 1)
+    await visit(code, 0, 1, 1)
+    await visit(await createUrl('secret-de-bob', bob.id), 0, 1)
 
-    const page = await client.get(`/analytics?lien=${own.id}`).loginAs(alice)
-    page.assertTextIncludes('le-mien')
-    for (const query of [`lien=${other.id}`, 'lien=abc&jours=5000&type=x', 'lien[]=1&jours[]=7']) {
-      const response = await client.get(`/analytics?${query}`).loginAs(alice)
-      response.assertStatus(200)
-      assert.notInclude(response.text(), 'secret-de-bob')
+    for (const query of ['', 'jours=5000&type=x', 'jours[]=7&type[]=qr']) {
+      const page = await client.get(`/analytics?${query}`).loginAs(alice)
+      page.assertStatus(200)
+      page.assertTextIncludes(`/links/${link.id}?jours=30`)
+      page.assertTextIncludes(`/qr-codes/${code.id}?jours=30`)
+      assert.notInclude(page.text(), 'secret-de-bob')
     }
+  })
+
+  test('chaque lien et chaque QR code a sa page', async ({ client, assert }) => {
+    const alice = await createUser('alice')
+    const link = await createUrl('le-mien', alice.id)
+    const code = await createUrl('mon-qr', alice.id, true)
+    await visit(link, 0, 1)
+
+    const linkPage = await client.get(`/links/${link.id}?jours=7`).loginAs(alice)
+    linkPage.assertStatus(200)
+    linkPage.assertTextIncludes('Analyses du lien')
+    linkPage.assertTextIncludes('le-mien')
+    linkPage.assertTextIncludes(`/links/${link.id}?jours=90#analyses`)
+    assert.notInclude(linkPage.text(), 'mon-qr')
+
+    const qrPage = await client.get(`/qr-codes/${code.id}`).loginAs(alice)
+    qrPage.assertStatus(200)
+    qrPage.assertTextIncludes('Analyses du QR code')
+    qrPage.assertTextIncludes('Personnaliser')
+    qrPage.assertTextIncludes('Aucune visite pendant cette période')
+  })
+
+  test('la page d’un autre, ou du mauvais type, est introuvable', async ({ client }) => {
+    const [alice, bob] = [await createUser('alice'), await createUser('bob')]
+    const other = await createUrl('secret-de-bob', bob.id)
+    const code = await createUrl('mon-qr', alice.id, true)
+
+    for (const path of [`/links/${other.id}`, `/links/${code.id}`, '/links/abc', '/qr-codes/999']) {
+      const page = await client.get(path).loginAs(alice)
+      page.assertStatus(404)
+    }
+    const visitor = await client.get(`/links/${other.id}`).redirects(0)
+    visitor.assertStatus(302)
   })
 
   test('marche sans aucune visite', async ({ client }) => {

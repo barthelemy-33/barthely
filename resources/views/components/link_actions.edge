@@ -1,0 +1,27 @@
+{{-- Modifier et supprimer. Props : url, next (page à ouvrir après la suppression) --}}
+@let(noun = url.isQr ? 'le QR code' : 'le lien')
+@let(button = 'flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition ')
+@if(!url.blocked)
+  <button
+    type="button"
+    class="edit-btn {{ button }} border-sand-6 hover:bg-sand-3"
+    data-id="{{ url.id }}"
+    data-original-url="{{ url.originalUrl }}"
+    data-short-url="{{ url.shortUrl }}"
+    data-expires-on="{{ url.expiresOn }}"
+    data-protected="{{ url.isProtected }}"
+  >
+    @!icon({ name: 'pencil', size: 'size-4' })
+    Modifier
+  </button>
+  <button
+    type="button"
+    class="delete-btn {{ button }} border-red-300 text-red-600 hover:bg-red-50"
+    data-id="{{ url.id }}"
+    data-next="{{ next }}"
+    data-question="Supprimer {{ noun }} « {{ url.shortUrl }} » ?"
+  >
+    @!icon({ name: 'trash', size: 'size-4' })
+    Supprimer
+  </button>
+@end

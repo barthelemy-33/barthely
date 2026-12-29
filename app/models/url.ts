@@ -3,8 +3,8 @@ import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import User from '#models/user'
 
-// Une date de fin suit l'heure de Kinshasa
-const TIME_ZONE = 'Africa/Kinshasa'
+// Les dates suivent l'heure de Kinshasa
+export const TIME_ZONE = 'Africa/Kinshasa'
 
 export default class Url extends BaseModel {
   @column({ isPrimary: true })

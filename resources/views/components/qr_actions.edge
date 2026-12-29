@@ -1,0 +1,10 @@
+{{-- Télécharger et personnaliser un QR code. Props : url --}}
+@let(button = 'flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition ')
+<a href="{{ url.qrCode }}" download="qr-{{ url.shortUrl }}.svg" class="qr-download {{ button }} border-sand-6 hover:bg-sand-3">
+  @!icon({ name: 'download', size: 'size-4' })
+  Télécharger
+</a>
+<button type="button" class="qr-btn {{ button }} border-sand-6 hover:bg-sand-3" data-id="{{ url.id }}">
+  @!icon({ name: 'palette', size: 'size-4' })
+  Personnaliser
+</button>

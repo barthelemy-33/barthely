@@ -1,5 +1,4 @@
 {{-- Un lien ou un QR code dans sa liste. Props : url (voir services/link_view), index --}}
-@let(noun = url.isQr ? 'le QR code' : 'le lien')
 @let(button = 'flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition ')
 <li
   data-code="{{ url.shortUrl }}"
@@ -15,7 +14,9 @@
     />
   @end
   <div class="min-w-0 flex-1">
-    <h2 class="truncate text-lg font-bold tracking-tight">{{ url.host }}</h2>
+    <h2 class="truncate text-lg font-bold tracking-tight">
+      <a href="{{ url.detailsPath }}" class="hover:underline">{{ url.host }}</a>
+    </h2>
     <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
       <a
         href="{{ url.fullShortUrl }}"
@@ -61,43 +62,14 @@
     @end
 
     <div class="mt-4 flex flex-wrap gap-2">
-      <a href="/analytics?lien={{ url.id }}" class="{{ button }} border-sand-6 hover:bg-sand-3">
+      <a href="{{ url.detailsPath }}" class="{{ button }} border-sand-6 hover:bg-sand-3">
         @!icon({ name: 'chart', size: 'size-4' })
         Analyses
       </a>
       @if(url.isQr)
-        <a href="{{ url.qrCode }}" download="qr-{{ url.shortUrl }}.svg" class="qr-download {{ button }} border-sand-6 hover:bg-sand-3">
-          @!icon({ name: 'download', size: 'size-4' })
-          Télécharger
-        </a>
-        <button type="button" class="qr-btn {{ button }} border-sand-6 hover:bg-sand-3" data-id="{{ url.id }}">
-          @!icon({ name: 'palette', size: 'size-4' })
-          Personnaliser
-        </button>
+        @!qrActions({ url })
       @end
-      @if(!url.blocked)
-        <button
-          type="button"
-          class="edit-btn {{ button }} border-sand-6 hover:bg-sand-3"
-          data-id="{{ url.id }}"
-          data-original-url="{{ url.originalUrl }}"
-          data-short-url="{{ url.shortUrl }}"
-          data-expires-on="{{ url.expiresOn }}"
-          data-protected="{{ url.isProtected }}"
-        >
-          @!icon({ name: 'pencil', size: 'size-4' })
-          Modifier
-        </button>
-        <button
-          type="button"
-          class="delete-btn {{ button }} border-red-300 text-red-600 hover:bg-red-50"
-          data-id="{{ url.id }}"
-          data-question="Supprimer {{ noun }} « {{ url.shortUrl }} » ?"
-        >
-          @!icon({ name: 'trash', size: 'size-4' })
-          Supprimer
-        </button>
-      @end
+      @!linkActions({ url, next: '' })
     </div>
   </div>
 </li>

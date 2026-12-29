@@ -23,7 +23,8 @@ visite, la première page peut mettre une minute à s'ouvrir)
 - **Liens temporaires ou protégés** : une date de fin et un mot de passe, au choix, pour les liens
   créés avec un compte
 - **Analyses** : clics et scans sur 7, 30 ou 90 jours, comparés à la période d'avant, avec les
-  liens les plus visités et le détail de chacun
+  liens les plus visités
+- **Page de détails** pour chaque lien et chaque QR code : réglages, partage et ses propres analyses
 - **Comptes** : inscription confirmée par un code envoyé par email, connexion par mot de passe ou avec Google, profil, mot de passe
   oublié par email
 - **API et webhooks** : gérer ses liens depuis un autre programme, et être prévenu quand ils

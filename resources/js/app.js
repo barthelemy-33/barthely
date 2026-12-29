@@ -433,6 +433,32 @@ document.querySelectorAll('.close-reports-btn').forEach((button) => {
 })
 
 // bouton se deconnecter
+// Menu burger des petits écrans
+
+const menuButton = document.getElementById('menuButton')
+
+if (menuButton) {
+  const menu = document.getElementById('menu')
+  const showMenu = (open) => {
+    menuButton.setAttribute('aria-expanded', String(open))
+    menu.classList.toggle('hidden', !open)
+  }
+  const isOpen = () => menuButton.getAttribute('aria-expanded') === 'true'
+
+  menuButton.addEventListener('click', () => showMenu(!isOpen()))
+  document.addEventListener('click', (event) => {
+    if (isOpen() && !menu.contains(event.target) && !menuButton.contains(event.target)) {
+      showMenu(false)
+    }
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen()) {
+      showMenu(false)
+      menuButton.focus()
+    }
+  })
+}
+
 const logoutBtnTop = document.getElementById('logoutBtnTop')
 
 if (logoutBtnTop) {

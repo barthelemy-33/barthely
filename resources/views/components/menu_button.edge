@@ -1,0 +1,16 @@
+{{-- Bouton burger des petits écrans. Il ouvre #menu (voir app.js). Props : hideAt (classe Tailwind) --}}
+<button
+  type="button"
+  id="menuButton"
+  aria-label="Menu"
+  aria-controls="menu"
+  aria-expanded="false"
+  class="group -my-1 -mr-2 rounded-xl p-2 hover:bg-white/10 transition focus-visible:outline-white noscript:hidden {{ hideAt }}"
+>
+  <span class="block group-aria-expanded:hidden">
+    @!icon({ name: 'menu', size: 'size-7' })
+  </span>
+  <span class="hidden group-aria-expanded:block">
+    @!icon({ name: 'close', size: 'size-7' })
+  </span>
+</button>

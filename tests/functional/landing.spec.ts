@@ -30,6 +30,26 @@ test.group('Accueil', (group) => {
     assert.match(landing.text(), /<noscript>[^]*Active JavaScript[^]*<\/noscript>/)
   })
 
+  test('le menu burger contient tous les liens, dans et hors du compte', async ({
+    client,
+    assert,
+  }) => {
+    const landing = await client.get('/')
+    const home = await client.get('/home').loginAs(await createUser('bob'))
+    const expected = [
+      { html: landing.text(), links: ['/login', '/register'] },
+      { html: home.text(), links: ['/home', '/links', '/qr-codes', '/analytics', '/profile'] },
+    ]
+    for (const { html, links } of expected) {
+      assert.include(html, 'aria-controls="menu"')
+      const menu = html.slice(html.indexOf('id="menu"'), html.indexOf('</header>'))
+      assert.notInclude(menu, '@!icon')
+      for (const link of links) {
+        assert.include(menu, `href="${link}"`)
+      }
+    }
+  })
+
   test('les icônes sont gardées un jour par le navigateur', async ({ client }) => {
     const icon = await client.get('/favicon.svg')
     icon.assertHeader('cache-control', 'public, max-age=86400')

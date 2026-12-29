@@ -1,64 +1,67 @@
-{{-- Pages du compte : menu à gauche (en haut sur mobile). Props : title, scripts, active --}}
+{{-- Pages du compte : menu à gauche (dans un bouton burger sur mobile). Props : title, scripts, active --}}
 @page({ title, scripts })
   <div class="flex min-h-screen flex-col lg:flex-row">
-    <header class="flex flex-wrap items-center gap-x-4 gap-y-3 bg-night px-5 pt-4 pb-3 text-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-6 lg:overflow-y-auto lg:px-4 lg:py-6">
+    <header class="sticky top-0 z-30 flex items-center justify-between bg-night px-5 py-4 text-white lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:items-stretch lg:justify-start lg:gap-6 lg:overflow-y-auto lg:px-4 lg:py-6">
       <a href="/home" class="text-xl font-bold tracking-tight focus-visible:outline-white lg:px-3">Barthely</a>
 
-      <nav aria-label="Menu principal" class="order-3 w-full lg:order-none">
-        <ul class="grid grid-cols-4 gap-1 lg:flex lg:flex-col">
-          @each(item in [
-            { id: 'home', href: '/home', icon: 'home', label: 'Accueil' },
-            { id: 'links', href: '/links', icon: 'link', label: 'Liens' },
-            { id: 'qr', href: '/qr-codes', icon: 'qr', label: 'QR codes' },
-            { id: 'analytics', href: '/analytics', icon: 'chart', label: 'Analyses' },
-          ])
-            <li>
-              <a
-                href="{{ item.href }}"
-                {{ item.id === active ? 'aria-current=page' : '' }}
-                class="flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition focus-visible:outline-white aria-[current]:bg-primary aria-[current]:text-white lg:flex-row lg:gap-3 lg:px-3 lg:py-3 lg:text-base"
-              >
-                @!icon({ name: item.icon, size: 'size-5' })
-                {{ item.label }}
-              </a>
-            </li>
-          @end
-        </ul>
-      </nav>
+      @!menuButton({ hideAt: 'lg:hidden' })
 
-      <nav aria-label="Mon compte" class="ml-auto lg:mt-auto lg:ml-0 lg:border-t lg:border-white/15 lg:pt-4">
-        <ul class="flex gap-1 lg:flex-col">
-          @each(item in [
-            auth.user.role === 'administrateur' && { id: 'admin', href: '/admin', icon: 'shield', label: 'Administration' },
-            { id: 'profile', href: '/profile', icon: 'user', label: 'Profil' },
-          ].filter(Boolean))
+      <div
+        id="menu"
+        class="absolute inset-x-0 top-full hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-white/15 bg-night px-5 py-3 shadow-xl noscript:block lg:static lg:flex lg:max-h-none lg:flex-1 lg:flex-col lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none"
+      >
+        <nav aria-label="Menu principal">
+          <ul class="flex flex-col gap-1">
+            @each(item in [
+              { id: 'home', href: '/home', icon: 'home', label: 'Accueil' },
+              { id: 'links', href: '/links', icon: 'link', label: 'Liens' },
+              { id: 'qr', href: '/qr-codes', icon: 'qr', label: 'QR codes' },
+              { id: 'analytics', href: '/analytics', icon: 'chart', label: 'Analyses' },
+            ])
+              <li>
+                <a
+                  href="{{ item.href }}"
+                  {{ item.id === active ? 'aria-current=page' : '' }}
+                  class="flex items-center gap-3 rounded-xl px-3 py-3 font-medium text-white/80 hover:bg-white/10 hover:text-white transition focus-visible:outline-white aria-[current]:bg-primary aria-[current]:text-white"
+                >
+                  @!icon({ name: item.icon, size: 'size-5' })
+                  {{ item.label }}
+                </a>
+              </li>
+            @end
+          </ul>
+        </nav>
+
+        <nav aria-label="Mon compte" class="mt-3 border-t border-white/15 pt-3 lg:mt-auto lg:pt-4">
+          <ul class="flex flex-col gap-1">
+            @each(item in [
+              auth.user.role === 'administrateur' && { id: 'admin', href: '/admin', icon: 'shield', label: 'Administration' },
+              { id: 'profile', href: '/profile', icon: 'user', label: 'Profil' },
+            ].filter(Boolean))
+              <li>
+                <a
+                  href="{{ item.href }}"
+                  {{ item.id === active ? 'aria-current=page' : '' }}
+                  class="flex items-center gap-3 rounded-xl px-3 py-3 font-medium text-white/80 hover:bg-white/10 hover:text-white transition focus-visible:outline-white aria-[current]:bg-primary aria-[current]:text-white"
+                >
+                  @!icon({ name: item.icon, size: 'size-5' })
+                  {{ item.label }}
+                </a>
+              </li>
+            @end
             <li>
-              <a
-                href="{{ item.href }}"
-                aria-label="{{ item.label }}"
-                title="{{ item.label }}"
-                {{ item.id === active ? 'aria-current=page' : '' }}
-                class="flex items-center gap-3 rounded-xl p-2.5 font-medium text-white/80 hover:bg-white/10 hover:text-white transition focus-visible:outline-white aria-[current]:bg-primary aria-[current]:text-white lg:px-3"
+              <button
+                type="button"
+                id="logoutBtnTop"
+                class="flex w-full items-center gap-3 rounded-xl px-3 py-3 font-medium text-white/80 hover:bg-white/10 hover:text-white transition focus-visible:outline-white"
               >
-                @!icon({ name: item.icon, size: 'size-5' })
-                <span class="hidden lg:inline">{{ item.label }}</span>
-              </a>
+                @!icon({ name: 'logout', size: 'size-5' })
+                Déconnexion
+              </button>
             </li>
-          @end
-          <li>
-            <button
-              type="button"
-              id="logoutBtnTop"
-              aria-label="Déconnexion"
-              title="Déconnexion"
-              class="flex w-full items-center gap-3 rounded-xl p-2.5 font-medium text-white/80 hover:bg-white/10 hover:text-white transition focus-visible:outline-white lg:px-3"
-            >
-              @!icon({ name: 'logout', size: 'size-5' })
-              <span class="hidden lg:inline">Déconnexion</span>
-            </button>
-          </li>
-        </ul>
-      </nav>
+          </ul>
+        </nav>
+      </div>
     </header>
     <div class="flex min-w-0 flex-1 flex-col">
       {{{ await $slots.main() }}}

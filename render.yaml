@@ -9,7 +9,9 @@ services:
     branch: main
     buildCommand: npm ci --include=dev && npm run build && cd build && npm ci --omit=dev
     startCommand: cd build && node ace migration:run --force && node bin/server.js
-    healthCheckPath: /login
+    healthCheckPath: /health
+    # Avec ton propre domaine, ajoute APP_URL (voir docs/lancement.md). Sans elle,
+    # l'adresse onrender.com est utilisée.
     envVars:
       - key: NODE_ENV
         value: production
@@ -25,12 +27,12 @@ services:
         value: cookie
       # Valeur vérifiée en ligne : chaque visiteur a bien son propre compteur
       - key: TRUST_PROXY_HOPS
-        value: "3"
+        value: '3'
       # Base de données Neon (adresse directe, sans "-pooler" : les migrations en ont besoin)
       - key: DB_HOST
         sync: false
       - key: DB_PORT
-        value: "5432"
+        value: '5432'
       - key: DB_USER
         sync: false
       - key: DB_PASSWORD
@@ -38,7 +40,7 @@ services:
       - key: DB_DATABASE
         sync: false
       - key: DB_SSL
-        value: "true"
+        value: 'true'
       # Emails par l'API de Brevo : l'offre gratuite de Render bloque les ports SMTP
       - key: MAIL_MAILER
         value: brevo

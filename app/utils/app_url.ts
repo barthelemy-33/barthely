@@ -8,19 +8,28 @@ export const appUrl = (path: string): string => {
 // Adresse contenue dans un QR code : « ?qr » permet de compter les scans à part
 export const qrUrl = (code: string): string => `${appUrl(code)}?qr`
 
-// Nom affiché dans les liens courts (SHORT_DOMAIN), ou celui du site par défaut
-export const shortDomain = env.get('SHORT_DOMAIN') || new URL(env.get('APP_URL')).host
+// Nom affiché dans les liens courts
+export const siteHost = new URL(env.get('APP_URL')).host
 
-// Vrai si l'adresse ouvre Barthely, avec ou sans « www. »
-export const isOwnSite = (address: string): boolean => {
+const hostnameOf = (address: string): string => {
   if (!URL.canParse(address)) {
-    return false
+    return ''
   }
-  const host = new URL(address).hostname.replace(/\.$/, '').replace(/^www\./, '')
-  const ownHosts = [env.get('APP_URL'), `https://${shortDomain}`].map((own) => {
-    return new URL(own).hostname.replace(/^www\./, '')
-  })
-  return ownHosts.includes(host)
+  return new URL(address).hostname.replace(/\.$/, '').replace(/^www\./, '')
 }
 
-export const shortLabel = (code: string): string => `${shortDomain}/${code}`
+const siteHostname = hostnameOf(env.get('APP_URL'))
+// Adresse donnée par Render : elle marche encore quand APP_URL devient un autre domaine
+const renderHostname = hostnameOf(env.get('RENDER_EXTERNAL_URL', ''))
+
+// Vrai si l'adresse ouvre Barthely, avec ou sans « www. », ou par son ancienne adresse
+export const isOwnSite = (address: string): boolean => {
+  const hostname = hostnameOf(address)
+  return hostname !== '' && [siteHostname, renderHostname].includes(hostname)
+}
+
+export const isOldHostname = (hostname: string | null): boolean => {
+  return renderHostname !== siteHostname && hostname === renderHostname
+}
+
+export const shortLabel = (code: string): string => `${siteHost}/${code}`

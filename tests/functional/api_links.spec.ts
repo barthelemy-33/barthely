@@ -37,7 +37,7 @@ test.group('API des liens', (group) => {
   test('la documentation est publique', async ({ client }) => {
     const response = await client.get('/api')
     response.assertStatus(200)
-    response.assertTextIncludes('http://localhost:3333/api/v1/links')
+    response.assertTextIncludes('https://bart.ly/api/v1/links')
   })
 
   test('une clé supprimée ne marche plus', async ({ client }) => {

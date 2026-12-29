@@ -86,7 +86,7 @@ test.group('Connexion avec Google', (group) => {
     redirect.assertStatus(302)
     const url = new URL(redirect.header('location')!)
     assert.equal(url.host, 'accounts.google.com')
-    assert.equal(url.searchParams.get('redirect_uri'), 'http://localhost:3333/auth/google/callback')
+    assert.equal(url.searchParams.get('redirect_uri'), 'https://bart.ly/auth/google/callback')
 
     const callback = await client.get('/auth/google/callback?code=x&state=faux').redirects(0)
     callback.assertStatus(302)

@@ -34,6 +34,7 @@ server.use([
  */
 router.use([
   () => import('#middleware/referrer_policy_middleware'),
+  () => import('#middleware/old_address_middleware'),
   () => import('@adonisjs/core/bodyparser_middleware'),
   () => import('#middleware/clean_input_middleware'),
   () => import('@adonisjs/session/session_middleware'),

@@ -23,7 +23,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   HOST: Env.schema.string({ format: 'host' }),
   LOG_LEVEL: Env.schema.string(),
   APP_URL: Env.schema.string({ format: 'url', tld: false, protocol: true }),
-  SHORT_DOMAIN: Env.schema.string.optional(),
+  RENDER_EXTERNAL_URL: Env.schema.string.optional({ format: 'url', protocol: true }),
   TRUST_PROXY_HOPS: Env.schema.number.optional(),
 
   /*

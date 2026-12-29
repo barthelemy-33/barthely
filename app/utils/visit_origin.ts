@@ -1,5 +1,5 @@
 import type { HttpRequest } from '@adonisjs/core/http'
-import env from '#start/env'
+import { isOwnSite } from './app_url.js'
 
 export const DEVICES = {
   mobile: 'Mobile',
@@ -79,9 +79,9 @@ export const sourceOf = (request: HttpRequest): Source => {
   if (isSource(source)) {
     return source
   }
-  const host = hostOf(request.header('referer') ?? '')
-  const isOwnSite = host === hostOf(env.get('APP_URL'))
+  const referrer = request.header('referer') ?? ''
+  const host = hostOf(referrer)
   const known =
     matching(HOSTS, host) ?? matching(APPS, request.header('user-agent') ?? '') ?? 'direct'
-  return known === 'direct' && host && !isOwnSite ? 'other' : known
+  return known === 'direct' && host && !isOwnSite(referrer) ? 'other' : known
 }

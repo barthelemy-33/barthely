@@ -96,6 +96,10 @@ router
 router.post('/urls', [UrlsController, 'store']).use([middleware.silentAuth(), createLinkThrottle])
 
 router
+  .post('/urls/whatsapp', [UrlsController, 'storeWhatsapp'])
+  .use([middleware.silentAuth(), createLinkThrottle])
+
+router
   .group(() => {
     router.post('/logout', [AuthController, 'logout'])
     router.get('/urls', [UrlsController, 'index'])

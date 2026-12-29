@@ -2,6 +2,7 @@ import vine from '@vinejs/vine'
 import { DateTime } from 'luxon'
 import { isOwnSite } from '../utils/app_url.js'
 import { isReservedCode } from '../utils/reserved_codes.js'
+import { MESSAGE_MAX } from '../utils/whatsapp.js'
 import { MAX_TAGS, TAG_LENGTH } from '#services/tags'
 
 // En modification, la valeur actuelle est toujours acceptée : un ancien lien
@@ -34,12 +35,15 @@ const notOwnSite = vine.createRule((value, _options, field) => {
   }
 })
 
+const URL_MAX = 2048
+export const isTooLong = (address: string): boolean => address.length > URL_MAX
+
 const originalUrl = () =>
   vine
     .string()
     .trim()
     .url({ protocols: ['http', 'https'], require_protocol: true })
-    .maxLength(2048)
+    .maxLength(URL_MAX)
     .use(notOwnSite())
 
 // Lettres, chiffres et . _ @ - (le premier caractère est une lettre ou un chiffre)
@@ -73,6 +77,15 @@ export const createUrlValidator = vine.compile(
     originalUrl: originalUrl(),
     shortUrl: shortCode().optional(),
     isQr: vine.boolean().optional(),
+    title: title(),
+  })
+)
+
+export const createWhatsappValidator = vine.compile(
+  vine.object({
+    phone: vine.string().trim().maxLength(30),
+    message: vine.string().maxLength(MESSAGE_MAX).nullable().optional(),
+    shortUrl: shortCode().optional(),
     title: title(),
   })
 )

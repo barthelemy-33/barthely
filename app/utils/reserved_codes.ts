@@ -36,6 +36,7 @@ const RESERVED_CODES = new Set([
   'contact',
   'signaler',
   'support',
+  'whatsapp',
   // Exemples montrés sur l'accueil
   'concert',
   'cours',

@@ -49,6 +49,8 @@ vine.messagesProvider = new SimpleMessagesProvider(
     token: 'jeton',
     name: 'nom',
     title: 'titre',
+    phone: 'numéro WhatsApp',
+    message: 'message',
     link: 'lien court',
     reason: 'raison',
     details: '« ce que tu as vu »',

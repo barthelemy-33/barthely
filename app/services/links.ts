@@ -81,9 +81,9 @@ const applyOptions = async (
   }
 }
 
-export const createLink = async (
-  data: LinkChanges & { originalUrl: string; userId: number | null; isQr?: boolean }
-): Promise<LinkResult> => {
+export type NewLink = LinkChanges & { originalUrl: string; userId: number | null; isQr?: boolean }
+
+export const createLink = async (data: NewLink): Promise<LinkResult> => {
   if (data.shortCode) {
     const error = await codeError(data.shortCode)
     if (error) {

@@ -11,7 +11,7 @@
         type="button"
         data-mode="{{ tab.mode }}"
         aria-pressed="{{ tab.mode === 'link' }}"
-        class="mode-btn flex items-center gap-1.5 rounded-xl px-2.5 py-3 text-sm font-semibold whitespace-nowrap text-white transition hover:bg-white/10 focus-visible:outline-white aria-pressed:bg-primary sm:gap-2 sm:px-4 sm:text-base"
+        class="mode-btn flex items-center gap-1 rounded-xl px-2 py-3 text-sm font-semibold whitespace-nowrap text-white transition hover:bg-white/10 focus-visible:outline-white aria-pressed:bg-primary sm:gap-2 sm:px-4 sm:text-base"
       >
         @!icon({ name: tab.icon, size: 'size-4 sm:size-5' })
         {{ tab.label }}
@@ -22,6 +22,9 @@
   <div class="rounded-3xl bg-sand-1 p-5 text-sand-12 sm:p-8">
     <div id="createPanel">
       <h2 id="formTitle" class="text-2xl font-bold tracking-tight sm:text-3xl">Raccourcis un lien long</h2>
+      <noscript>
+        <p class="mt-4 rounded-lg bg-primary-soft px-4 py-3 text-primary-dark">Active JavaScript dans ton navigateur pour créer un lien. Tu peux lire le reste de la page sans lui.</p>
+      </noscript>
       <form id="urlForm" class="mt-6 flex flex-col gap-5">
         <div id="originalUrlField">
           <label for="originalUrl" class="mb-1.5 block font-medium">Colle ton URL ici</label>

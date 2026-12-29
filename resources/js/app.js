@@ -77,6 +77,8 @@ function showCreated({ shortUrl, label, qrCode, detailsPath, isWhatsapp }) {
     download.href = qrCode
     download.download = `qr-${shortUrl.split('/').pop()}.png`
   }
+  // L'avertissement du QR code propose déjà de créer un compte
+  document.getElementById('createdRegister')?.classList.toggle('hidden', hasQr)
   if (hasLink) {
     const link = document.getElementById('createdUrl')
     link.href = shortUrl

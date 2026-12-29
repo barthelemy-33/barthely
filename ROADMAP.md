@@ -18,6 +18,8 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 
 ## Déjà fait
 
+- [x] Accueil lisible sans JavaScript et fichiers gardés en mémoire pour les réseaux lents
+- [x] Avertissement avant de télécharger un QR code sans compte
 - [x] Liens WhatsApp avec un message déjà écrit
 - [x] Pages Confidentialité, Conditions et Contact, et signalement des liens dangereux
 - [x] Mots de passe de 8 caractères minimum, sans bloquer les anciens comptes

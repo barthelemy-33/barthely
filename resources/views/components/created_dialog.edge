@@ -43,6 +43,14 @@
   <div id="createdQr">
     <p class="mt-2 text-sand-11">Scanne l'image avec ton téléphone pour l'essayer</p>
     <img id="createdImage" alt="" width="512" height="512" class="mx-auto mt-5 h-auto w-56 rounded-2xl border border-sand-5" />
+    {{-- Avant le téléchargement : une fois imprimé, il serait trop tard --}}
+    @if(!auth.user)
+      <p id="qrWarning" class="mx-auto mt-5 max-w-sm rounded-lg bg-amber-50 px-4 py-3 text-left text-sm text-amber-900">
+        <strong>Avant de le télécharger :</strong> sans compte, tu ne pourras pas changer sa destination plus tard.
+        <a href="/register" class="font-semibold underline underline-offset-4">Crée un compte maintenant</a>
+        pour le garder et pouvoir le modifier.
+      </p>
+    @end
     <div class="mx-auto mt-6 flex max-w-sm flex-col gap-3">
       <a id="createdDownload" class="{{ main }}">
         @!icon({ name: 'download', size: 'size-5' })
@@ -64,7 +72,7 @@
   </div>
 
   @if(!auth.user)
-    <p class="mt-6 text-sm text-sand-11">
+    <p id="createdRegister" class="mt-6 text-sm text-sand-11">
       <a href="/register" class="font-medium text-primary underline underline-offset-4">Crée un compte</a>
       pour le garder et suivre ses visites.
     </p>

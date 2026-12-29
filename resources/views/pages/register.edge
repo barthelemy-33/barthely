@@ -2,19 +2,25 @@
   title: 'Crée ton compte',
   intro: 'Les liens que tu viens de raccourcir seront ajoutés à ton historique.',
   script: 'register.js',
-  asideTitle: 'Change la destination d\'un lien sans réimprimer son QR code.',
+  asideTitle: 'Gratuit, et prêt en une minute',
+  points: [
+    'Retrouve tous tes liens et tes QR codes',
+    'Change une adresse sans réimprimer le QR code',
+    'Suis les clics et les scans',
+    'Personnalise tes QR codes',
+  ],
 })
   @!googleButton({ label: 'S\'inscrire avec Google', signup: true })
   @if(googleEnabled)
     <p class="my-5 flex items-center gap-4 text-sm text-sand-11 before:h-px before:flex-1 before:bg-sand-6 after:h-px after:flex-1 after:bg-sand-6">ou</p>
   @end
-  <form id="registerForm" class="flex flex-col gap-4">
-    @!field({ id: 'name', label: 'Nom complet', type: 'text', autocomplete: 'name', minlength: 3 })
-    @!field({ id: 'email', label: 'Email', type: 'email', autocomplete: 'email' })
-    @!field({ id: 'password', label: 'Mot de passe', type: 'password', autocomplete: 'new-password', minlength: 6, hint: '6 caractères minimum' })
-    @!field({ id: 'confirmPassword', label: 'Confirme le mot de passe', type: 'password', autocomplete: 'new-password' })
-    <p id="registerError" role="alert" class="hidden text-sm text-red-700"></p>
-    <button type="submit" class="mt-2 w-full rounded-lg bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary-dark transition">Créer mon compte</button>
+  <form id="registerForm" class="group flex flex-col gap-4">
+    @!field({ id: 'name', label: 'Nom complet', type: 'text', autocomplete: 'name', icon: 'user', minlength: 3 })
+    @!field({ id: 'email', label: 'Email', type: 'email', autocomplete: 'email', icon: 'mail' })
+    @!field({ id: 'password', label: 'Mot de passe', type: 'password', icon: 'lock', autocomplete: 'new-password', minlength: 6, hint: '6 caractères minimum', meter: true })
+    @!field({ id: 'confirmPassword', label: 'Confirme le mot de passe', type: 'password', icon: 'lock', autocomplete: 'new-password' })
+    @!formMessage()
+    @!submitButton({ label: 'Créer mon compte' })
   </form>
   <p class="mt-8 text-sm text-sand-11">
     Déjà un compte ?

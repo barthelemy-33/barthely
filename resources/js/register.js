@@ -1,38 +1,29 @@
-import { getErrorMessage, sendRequest } from './api.js'
+import { sendRequest } from './api.js'
+import { setupForm } from './form.js'
+import './password_meter.js'
 import './password_toggle.js'
 
-const registerForm = document.getElementById('registerForm')
-const registerError = document.getElementById('registerError')
+const password = document.getElementById('password')
+const confirmPassword = document.getElementById('confirmPassword')
 
-if (registerForm) {
-  registerForm.addEventListener('submit', async (event) => {
-    event.preventDefault()
-    const name = document.getElementById('name').value
-    const email = document.getElementById('email').value
-    const password = document.getElementById('password').value
-    const confirmPassword = document.getElementById('confirmPassword').value
-
-    if (password !== confirmPassword) {
-      registerError.textContent = 'Les deux mots de passe sont différents'
-      registerError.classList.remove('hidden')
-      return
-    }
-    try {
-      const response = await sendRequest('/register', 'POST', {
-        fullName: name,
-        email,
-        password,
-      })
-
-      if (!response.ok) {
-        registerError.textContent = await getErrorMessage(response)
-        registerError.classList.remove('hidden')
-        return
-      }
-      window.location.href = '/verify-email'
-    } catch (error) {
-      registerError.textContent = 'Une erreur est survenue, veuillez réessayer'
-      registerError.classList.remove('hidden')
-    }
-  })
+// Le navigateur montre ce message près du champ et bloque l'envoi
+function checkPasswords() {
+  const isDifferent = confirmPassword.value !== '' && confirmPassword.value !== password.value
+  confirmPassword.setCustomValidity(isDifferent ? 'Les deux mots de passe sont différents' : '')
 }
+
+password.addEventListener('input', checkPasswords)
+confirmPassword.addEventListener('input', checkPasswords)
+
+setupForm(
+  document.getElementById('registerForm'),
+  () =>
+    sendRequest('/register', 'POST', {
+      fullName: document.getElementById('name').value,
+      email: document.getElementById('email').value,
+      password: password.value,
+    }),
+  () => {
+    window.location.href = '/verify-email'
+  }
+)

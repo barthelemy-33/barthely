@@ -4,24 +4,24 @@
   script: 'verify_email.js',
   asideTitle: 'Plus qu\'une étape, et tes liens t\'attendent.',
 })
-  <form id="verifyEmailForm" class="flex flex-col gap-4">
+  <form id="verifyEmailForm" class="group flex flex-col gap-4">
     <div>
       <label for="code" class="mb-1.5 block text-sm font-medium">Code à 6 chiffres</label>
       <input
         type="text"
         id="code"
         inputmode="numeric"
+        placeholder="000000"
         autocomplete="one-time-code"
         pattern="\s*(\d\s*){6}"
         title="6 chiffres"
         required
         autofocus
-        class="w-full rounded-lg border border-sand-9 bg-white px-4 py-3 text-center text-2xl font-semibold tracking-[0.4em] focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/25"
+        class="w-full rounded-lg border border-sand-9 bg-white px-4 py-3 text-center text-3xl font-bold tracking-[0.4em] placeholder:text-sand-7 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/25"
       />
     </div>
-    <p id="verifyEmailError" role="alert" class="hidden text-sm text-red-700"></p>
-    <p id="verifyEmailMessage" role="status" class="hidden text-sm"></p>
-    <button type="submit" class="mt-2 w-full rounded-lg bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary-dark transition">Confirmer</button>
+    @!formMessage()
+    @!submitButton({ label: 'Confirmer' })
   </form>
   <p class="mt-8 text-sm text-sand-11">
     Rien reçu ?

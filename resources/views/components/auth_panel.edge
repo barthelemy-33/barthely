@@ -1,0 +1,7 @@
+{{-- Remplace un formulaire de compte, après l'envoi par exemple. Props : id, icon --}}
+<div id="{{ id }}" tabindex="-1" class="hidden focus:outline-hidden">
+  <span class="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+    @!icon({ name: icon, size: 'size-7' })
+  </span>
+  {{{ await $slots.main() }}}
+</div>

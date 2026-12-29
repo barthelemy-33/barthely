@@ -97,11 +97,17 @@ export default class UrlsController {
 
     const url = await Url.findBy('shortUrl', params.code)
     if (!url) {
-      response.notFound({ message: '404' })
+      const page = await view.render('pages/link_unavailable', {
+        icon: 'search',
+        heading: "Ce lien n'existe pas",
+        message: "Vérifie l'adresse : elle est peut-être mal écrite, ou le lien a été supprimé.",
+      })
+      response.status(404).send(page)
       return null
     }
     if (url.blockedAt) {
       const page = await view.render('pages/link_unavailable', {
+        icon: 'lock',
         heading: 'Ce lien a été désactivé',
         message: "Il a été bloqué par l'équipe de Barthely, car il pouvait être dangereux.",
       })
@@ -110,6 +116,7 @@ export default class UrlsController {
     }
     if (url.isExpired) {
       const page = await view.render('pages/link_unavailable', {
+        icon: 'calendar',
         heading: 'Ce lien a expiré',
         message: "La personne qui l'a créé avait choisi une date de fin, et elle est passée.",
       })

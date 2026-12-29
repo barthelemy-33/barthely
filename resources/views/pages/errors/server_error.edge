@@ -1,8 +1,6 @@
-<h1>
-  {{ error.code }} - Server error
-</h1>
-<p>
-  This template is rendered by the
-  <a href="http://docs.adonisjs.com/guides/exception-handling#status-pages">status pages feature</a>
-  of the global exception handler.
-</p>
+{{-- Panne du serveur --}}
+@!notice({
+  icon: 'alert',
+  heading: 'Quelque chose s\'est mal passé',
+  message: 'Le problème vient de nous, pas de toi. Réessaie dans quelques minutes.',
+})

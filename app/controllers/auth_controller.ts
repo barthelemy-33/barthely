@@ -34,7 +34,7 @@ export default class AuthController {
     try {
       user = await User.verifyCredentials(email, password)
     } catch {
-      return response.unauthorized({ message: 'Identifiants invalides' })
+      return response.unauthorized({ message: 'Email ou mot de passe incorrect' })
     }
 
     if (!user.emailVerifiedAt) {
@@ -87,11 +87,11 @@ export default class AuthController {
     const user = await User.findBy('resetToken', hashResetToken(token))
 
     if (!user) {
-      return response.badRequest({ message: 'Jeton invalide' })
+      return response.badRequest({ message: "Ce lien n'est plus valable, demande-en un nouveau" })
     }
 
     if (!user.resetTokenExpiresAt || user.resetTokenExpiresAt < DateTime.now()) {
-      return response.badRequest({ message: 'Jeton expiré' })
+      return response.badRequest({ message: 'Ce lien a expiré, demande-en un nouveau' })
     }
 
     user.password = password

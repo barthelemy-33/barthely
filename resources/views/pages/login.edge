@@ -8,12 +8,12 @@
   @if(googleEnabled)
     <p class="my-5 flex items-center gap-4 text-sm text-sand-11 before:h-px before:flex-1 before:bg-sand-6 after:h-px after:flex-1 after:bg-sand-6">ou</p>
   @end
-  <form id="loginForm" class="flex flex-col gap-4">
-    @!field({ id: 'email', label: 'Email', type: 'email', autocomplete: 'email' })
-    @!field({ id: 'password', label: 'Mot de passe', type: 'password', autocomplete: 'current-password' })
+  <form id="loginForm" class="group flex flex-col gap-4">
+    @!field({ id: 'email', label: 'Email', type: 'email', autocomplete: 'email', icon: 'mail' })
+    @!field({ id: 'password', label: 'Mot de passe', type: 'password', icon: 'lock', autocomplete: 'current-password' })
     <a href="/forgot-password" class="self-start text-sm font-medium text-primary underline underline-offset-4 hover:text-primary-dark">Mot de passe oublié ?</a>
-    <p id="loginError" role="alert" class="hidden text-sm text-red-700"></p>
-    <button type="submit" class="mt-2 w-full rounded-lg bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary-dark transition">Se connecter</button>
+    @!formMessage()
+    @!submitButton({ label: 'Se connecter' })
   </form>
   <p class="mt-8 text-sm text-sand-11">
     Pas encore de compte ?

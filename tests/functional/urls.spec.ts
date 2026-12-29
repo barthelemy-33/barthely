@@ -146,6 +146,7 @@ test.group('Redirection', (group) => {
   test('un code inconnu répond 404', async ({ client }) => {
     const response = await client.get('/inconnu')
     response.assertStatus(404)
+    response.assertTextIncludes('Ce lien n')
   })
 })
 

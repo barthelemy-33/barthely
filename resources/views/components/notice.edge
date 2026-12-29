@@ -1,0 +1,16 @@
+{{-- Page courte avec un message. Props : heading, message, icon --}}
+@page({ title: heading, scripts: [] })
+  <header class="bg-night px-5 py-4 text-white">
+    <div class="mx-auto max-w-6xl">
+      <a href="/" class="text-xl font-bold tracking-tight focus-visible:outline-white">Barthely</a>
+    </div>
+  </header>
+  <main class="rise mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-5 py-16 text-center">
+    <span class="flex size-20 items-center justify-center rounded-3xl bg-primary-soft text-primary">
+      @!icon({ name: icon, size: 'size-10' })
+    </span>
+    <h1 class="mt-8 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{{ heading }}</h1>
+    <p class="mt-4 text-balance text-sand-11">{{ message }}</p>
+    <a href="/" class="mt-8 rounded-lg bg-primary px-6 py-3 font-semibold text-white transition hover:bg-primary-dark">Aller à l'accueil</a>
+  </main>
+@end

@@ -26,6 +26,8 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 - [x] Page « Analyses » : clics et scans par période, comparaison et liens les plus visités
 - [x] Page de détails pour chaque lien et chaque QR code
 - [x] Fenêtre de félicitations après la création d'un lien ou d'un QR code
+- [x] Emails aux couleurs de Barthely, avec une version en texte simple
+- [x] Nouvelles pages d'inscription, de connexion, de profil et d'erreur
 - [x] Nouvelle page d'accueil publique, avec des animations
 - [x] Page d'administration : chiffres du site, recherche et blocage des liens
 - [x] Recherche, tri et pagination dans les listes

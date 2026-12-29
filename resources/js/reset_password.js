@@ -1,36 +1,28 @@
-import { getErrorMessage, sendRequest } from './api.js'
+import { sendRequest } from './api.js'
+import { setupForm } from './form.js'
+import './password_meter.js'
 import './password_toggle.js'
 
-const resetPasswordForm = document.getElementById('resetPasswordForm')
-const resetPasswordMessage = document.getElementById('resetPasswordMessage')
+const token = new URLSearchParams(window.location.search).get('token')
 
-if (resetPasswordForm) {
-  resetPasswordForm.addEventListener('submit', async (event) => {
-    event.preventDefault()
-    const params = new URLSearchParams(window.location.search)
-    const token = params.get('token')
-    const newResetPassword = document.getElementById('newPasswordReset').value
-
-    try {
-      const response = await sendRequest('/reset-password', 'POST', {
-        token,
-        password: newResetPassword,
-      })
-      if (response.ok) {
-        resetPasswordMessage.textContent =
-          'Mot de passe modifié avec succès, redirection vers la connexion…'
-        resetPasswordMessage.classList.remove('hidden')
-
-        setTimeout(() => {
-          window.location.href = '/login'
-        }, 2000)
-      } else {
-        resetPasswordMessage.textContent = await getErrorMessage(response)
-        resetPasswordMessage.classList.remove('hidden')
-      }
-    } catch (error) {
-      resetPasswordMessage.textContent = 'Une erreur est survenue, veuillez réessayer'
-      resetPasswordMessage.classList.remove('hidden')
-    }
-  })
+function showPanel(id) {
+  document.getElementById('resetPanel').classList.add('hidden')
+  const panel = document.getElementById(id)
+  panel.classList.remove('hidden')
+  panel.focus()
 }
+
+// Adresse ouverte sans passer par l'email
+if (!token) {
+  showPanel('noTokenPanel')
+}
+
+setupForm(
+  document.getElementById('resetPasswordForm'),
+  () =>
+    sendRequest('/reset-password', 'POST', {
+      token,
+      password: document.getElementById('newPasswordReset').value,
+    }),
+  () => showPanel('donePanel')
+)

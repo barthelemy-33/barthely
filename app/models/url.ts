@@ -3,6 +3,9 @@ import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import User from '#models/user'
 
+// Une date de fin suit l'heure de Kinshasa
+const TIME_ZONE = 'Africa/Kinshasa'
+
 export default class Url extends BaseModel {
   @column({ isPrimary: true })
   declare id: number
@@ -30,6 +33,9 @@ export default class Url extends BaseModel {
   @column({ serializeAs: null })
   declare qrLogo: string | null
 
+  @column.date()
+  declare expiresOn: DateTime | null // dernier jour où le lien marche
+
   @column.dateTime()
   declare blockedAt: DateTime | null // rempli : lien bloqué par un administrateur
 
@@ -38,4 +44,10 @@ export default class Url extends BaseModel {
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
+
+  // Le lien marche encore pendant tout le dernier jour
+  get isExpired(): boolean {
+    const today = DateTime.now().setZone(TIME_ZONE).toISODate()!
+    return Boolean(this.expiresOn) && this.expiresOn!.toISODate()! < today
+  }
 }

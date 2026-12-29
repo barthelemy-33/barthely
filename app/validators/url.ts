@@ -1,4 +1,5 @@
 import vine from '@vinejs/vine'
+import { DateTime } from 'luxon'
 
 // Codes interdits : ils masqueraient les pages de l'application
 const reservedCodes = [
@@ -44,5 +45,11 @@ export const updateUrlValidator = vine.compile(
   vine.object({
     originalUrl: originalUrl().optional(),
     shortUrl: shortCode().optional(),
+    // Absente : on garde la date. Vide : le lien n'expire plus
+    expiresOn: vine
+      .date({ formats: ['YYYY-MM-DD'] })
+      .nullable()
+      .transform((value) => (value ? DateTime.fromJSDate(value) : null))
+      .optional(),
   })
 )

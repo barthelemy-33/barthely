@@ -1,10 +1,9 @@
-@page({ title: 'Lien désactivé', scripts: ['resources/js/app.js'] })
+{{-- Lien bloqué ou expiré. Props : heading, message --}}
+@page({ title: heading, scripts: ['resources/js/app.js'] })
   @!siteHeader()
   <main class="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-5 py-16 text-center">
-    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Ce lien a été désactivé</h1>
-    <p class="mt-4 text-sand-11">
-      Il a été bloqué par l'équipe de Barthely, car il pouvait être dangereux.
-    </p>
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{{ heading }}</h1>
+    <p class="mt-4 text-sand-11">{{ message }}</p>
     <a
       href="/"
       class="mt-8 rounded-lg bg-primary px-6 py-3 font-semibold text-white hover:bg-primary-dark transition"

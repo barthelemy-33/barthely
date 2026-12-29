@@ -64,7 +64,18 @@ export default class UrlsController {
     const originalCode = params.code
     const realUrl = await Url.findBy('shortUrl', originalCode)
     if (realUrl?.blockedAt) {
-      return response.status(410).send(await view.render('pages/link_blocked'))
+      const page = await view.render('pages/link_unavailable', {
+        heading: 'Ce lien a été désactivé',
+        message: "Il a été bloqué par l'équipe de Barthely, car il pouvait être dangereux.",
+      })
+      return response.status(410).send(page)
+    }
+    if (realUrl?.isExpired) {
+      const page = await view.render('pages/link_unavailable', {
+        heading: 'Ce lien a expiré',
+        message: "La personne qui l'a créé avait choisi une date de fin, et elle est passée.",
+      })
+      return response.status(410).send(page)
     }
     if (realUrl) {
       if (isHumanVisit(request)) {
@@ -103,11 +114,18 @@ export default class UrlsController {
     if (url.blockedAt) {
       return response.forbidden({ message: BLOCKED_MESSAGE })
     }
-    const { originalUrl: newOriginalUlr, shortUrl: newShortCode } =
-      await request.validateUsing(updateUrlValidator)
+    const {
+      originalUrl: newOriginalUlr,
+      shortUrl: newShortCode,
+      expiresOn,
+    } = await request.validateUsing(updateUrlValidator)
 
     if (newOriginalUlr) {
       url.originalUrl = newOriginalUlr
+    }
+
+    if (expiresOn !== undefined) {
+      url.expiresOn = expiresOn
     }
 
     if (newShortCode && newShortCode !== url.shortUrl) {

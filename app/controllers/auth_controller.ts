@@ -14,6 +14,7 @@ import { claimGuestLinks } from '#services/guest_links'
 import { createLogin, endLogins, logIn, LOGIN_KEY, logOut } from '#services/logins'
 import { availableUsername } from '#services/username'
 import { createResetToken, hashResetToken } from '#services/reset_token'
+import { forgotPasswordLimiter } from '#start/limiter'
 import { appUrl } from '../utils/app_url.js'
 
 export default class AuthController {
@@ -62,6 +63,13 @@ export default class AuthController {
 
   async forgotPassword({ request, response }: HttpContext) {
     const { email } = await request.validateUsing(forgotPasswordValidator)
+    // Compté même sans compte : la réponse ne révèle donc rien
+    const asked = await forgotPasswordLimiter.increment(`forgot_${email.toLowerCase()}`)
+    if (asked.consumed > asked.limit) {
+      return response.tooManyRequests({
+        message: 'Trop de demandes pour cette adresse, réessaie dans une heure',
+      })
+    }
     const user = await User.findBy('email', email)
 
     if (user) {

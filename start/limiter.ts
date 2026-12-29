@@ -37,6 +37,9 @@ export const linkPasswordLimiter = limiter.use({ requests: 10, duration: '15 min
 export const emailCodeLimiter = limiter.use({ requests: 5, duration: '15 minutes' })
 export const sendCodeLimiter = limiter.use({ requests: 5, duration: '1 hour' })
 
+// Mot de passe oublié : par adresse email, qu'elle ait un compte ou non
+export const forgotPasswordLimiter = limiter.use({ requests: 3, duration: '1 hour' })
+
 // Connexion, inscription et mot de passe oublié : par adresse IP
 export const accountThrottle = limiter.define('account', ({ request }) => {
   return limiter

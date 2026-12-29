@@ -93,10 +93,10 @@ test.group('Création de liens', (group) => {
     })
 
   test('refuse un code déjà pris', async ({ client }) => {
-    await Url.create({ shortUrl: 'concert', originalUrl: 'https://example.com', userId: null })
+    await Url.create({ shortUrl: 'spectacle', originalUrl: 'https://example.com', userId: null })
     const response = await client
       .post('/urls')
-      .json({ originalUrl: 'https://example.org', shortUrl: 'concert' })
+      .json({ originalUrl: 'https://example.org', shortUrl: 'spectacle' })
       .withCsrfToken()
 
     response.assertStatus(409)

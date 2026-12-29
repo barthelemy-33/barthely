@@ -53,14 +53,14 @@ test.group('API des liens', (group) => {
     const { user, key } = await createKey('alice')
     const created = await client.post(API).bearerToken(key).json({
       originalUrl: 'https://example.com/a',
-      shortCode: 'promo',
+      shortCode: 'soldes',
       expiresOn: '2099-12-31',
       password: 'sesame',
     })
     created.assertStatus(201)
     const { id } = created.body().data
     created.assertBodyContains({
-      data: { shortCode: 'promo', expiresOn: '2099-12-31', isProtected: true, isExpired: false },
+      data: { shortCode: 'soldes', expiresOn: '2099-12-31', isProtected: true, isExpired: false },
     })
     assert.notProperty(created.body().data, 'password')
     const url = await Url.findOrFail(id)
@@ -77,7 +77,7 @@ test.group('API des liens', (group) => {
     shown.assertBodyContains({
       data: {
         originalUrl: 'https://example.com/b',
-        shortCode: 'promo',
+        shortCode: 'soldes',
         expiresOn: '2099-12-31',
         isProtected: false,
       },

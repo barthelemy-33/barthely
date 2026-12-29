@@ -48,9 +48,9 @@ test.group('Webhooks', (group) => {
         .loginAs(user)
         .withCsrfToken()
     await create(bob, 'bob1')
-    await create(alice, 'promo')
+    await create(alice, 'soldes')
     await Promise.all(pendingDeliveries)
-    const { id } = await db.from('urls').where('short_url', 'promo').firstOrFail()
+    const { id } = await db.from('urls').where('short_url', 'soldes').firstOrFail()
     await client.put(`/urls/${id}`).json({ password: 'sesame' }).loginAs(alice).withCsrfToken()
     await Promise.all(pendingDeliveries)
     await client.delete(`/urls/${id}`).loginAs(alice).withCsrfToken()
@@ -61,7 +61,7 @@ test.group('Webhooks', (group) => {
       messages.map(({ event }) => event),
       ['link.created', 'link.updated', 'link.deleted']
     )
-    assert.containsSubset(messages[1].data, { id, shortCode: 'promo', isProtected: true })
+    assert.containsSubset(messages[1].data, { id, shortCode: 'soldes', isProtected: true })
     assert.notInclude(receiver.received[1].body, 'scrypt')
 
     const { headers, body } = receiver.received[0]

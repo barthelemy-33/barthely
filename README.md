@@ -31,20 +31,18 @@ visite, la première page peut mettre une minute à s'ouvrir)
   disponibilité du site, recherche dans tous les liens et blocage de ceux qui sont dangereux
 - Interface adaptée au mobile
 
-| Mes liens | Inscription |
-| --- | --- |
+| Mes liens                                   | Inscription                                 |
+| ------------------------------------------- | ------------------------------------------- |
 | ![Historique des liens](docs/mes-liens.png) | ![Page d'inscription](docs/inscription.png) |
-
-![Page d'administration](docs/administration.png)
 
 ## Technologies
 
-| Rôle | Outil |
-| --- | --- |
-| Serveur | [AdonisJS 7](https://adonisjs.com) et TypeScript |
-| Base de données | PostgreSQL avec Lucid |
-| Pages | Edge, Tailwind CSS 4 et JavaScript, compilés par Vite |
-| Tests | Japa |
+| Rôle            | Outil                                                 |
+| --------------- | ----------------------------------------------------- |
+| Serveur         | [AdonisJS 7](https://adonisjs.com) et TypeScript      |
+| Base de données | PostgreSQL avec Lucid                                 |
+| Pages           | Edge, Tailwind CSS 4 et JavaScript, compilés par Vite |
+| Tests           | Japa                                                  |
 
 ## Choix techniques
 
@@ -104,15 +102,15 @@ L'application est sur <http://localhost:3333>.
 
 ### Variables à connaître
 
-| Variable | Rôle |
-| --- | --- |
-| `APP_URL` | Adresse réelle du site, utilisée dans les QR codes et les emails |
-| `SHORT_DOMAIN` | Domaine affiché dans les liens courts (celui de `APP_URL` par défaut) |
-| `TRUST_PROXY_HOPS` | Nombre de proxys devant l'app en production (`3` sur Render) |
-| `MAIL_MAILER` | `smtp`, ou `brevo` pour envoyer par l'API de Brevo avec `BREVO_API_KEY` |
-| `SMTP_*` | Accès au serveur d'email quand `MAIL_MAILER=smtp` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Connexion avec Google ; sans elles, le bouton est masqué |
-| `UPTIMEROBOT_API_KEY`, `UPTIMEROBOT_MONITOR_ID` | Disponibilité affichée dans l'administration (facultatif) |
+| Variable                                        | Rôle                                                                    |
+| ----------------------------------------------- | ----------------------------------------------------------------------- |
+| `APP_URL`                                       | Adresse réelle du site, utilisée dans les QR codes et les emails        |
+| `SHORT_DOMAIN`                                  | Domaine affiché dans les liens courts (celui de `APP_URL` par défaut)   |
+| `TRUST_PROXY_HOPS`                              | Nombre de proxys devant l'app en production (`3` sur Render)            |
+| `MAIL_MAILER`                                   | `smtp`, ou `brevo` pour envoyer par l'API de Brevo avec `BREVO_API_KEY` |
+| `SMTP_*`                                        | Accès au serveur d'email quand `MAIL_MAILER=smtp`                       |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`      | Connexion avec Google ; sans elles, le bouton est masqué                |
+| `UPTIMEROBOT_API_KEY`, `UPTIMEROBOT_MONITOR_ID` | Disponibilité affichée dans l'administration (facultatif)               |
 
 ### Devenir administrateur
 

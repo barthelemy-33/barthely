@@ -165,7 +165,9 @@ export default class UrlsController {
     if (url.userId !== user.id) {
       return response.forbidden({ message: 'Ce lien ne vous appartient pas' })
     }
-    const { shortUrl: shortCode, ...changes } = await request.validateUsing(updateUrlValidator)
+    const { shortUrl: shortCode, ...changes } = await request.validateUsing(updateUrlValidator, {
+      meta: { currentCode: url.shortUrl, currentUrl: url.originalUrl },
+    })
     const { error } = await updateLink(url, { ...changes, shortCode })
     if (error) {
       return response.status(error.status).json({ message: error.message })

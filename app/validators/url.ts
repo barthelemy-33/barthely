@@ -1,30 +1,38 @@
 import vine from '@vinejs/vine'
 import { DateTime } from 'luxon'
+import { isOwnSite } from '../utils/app_url.js'
+import { isReservedCode } from '../utils/reserved_codes.js'
 import { MAX_TAGS, TAG_LENGTH } from '#services/tags'
 
-// Codes interdits : ils masqueraient les pages de l'application
-const reservedCodes = [
-  'admin',
-  'analytics',
-  'api',
-  'api-keys',
-  'assets',
-  'change-password',
-  'forgot-password',
-  'goToUrl',
-  'health',
-  'home',
-  'links',
-  'login',
-  'logout',
-  'profile',
-  'qr-codes',
-  'register',
-  'reset-password',
-  'urls',
-  'verify-email',
-  'webhooks',
-]
+// En modification, la valeur actuelle est toujours acceptée : un ancien lien
+// dont le code est devenu réservé doit rester modifiable
+export interface CurrentLink {
+  currentCode?: string
+  currentUrl?: string
+}
+
+const notReserved = vine.createRule((value, _options, field) => {
+  if (typeof value !== 'string' || value === field.meta.currentCode) {
+    return
+  }
+  if (isReservedCode(value)) {
+    field.report("Ce code est réservé par l'application", 'notIn', field)
+  }
+})
+
+// Un lien vers Barthely pourrait tourner en rond, ou cacher un lien bloqué
+const notOwnSite = vine.createRule((value, _options, field) => {
+  if (typeof value !== 'string' || !field.isValid || value === field.meta.currentUrl) {
+    return
+  }
+  if (isOwnSite(value)) {
+    field.report(
+      'Ce lien pointe déjà vers Barthely : colle l’adresse du site final',
+      'ownSite',
+      field
+    )
+  }
+})
 
 const originalUrl = () =>
   vine
@@ -32,6 +40,7 @@ const originalUrl = () =>
     .trim()
     .url({ protocols: ['http', 'https'], require_protocol: true })
     .maxLength(2048)
+    .use(notOwnSite())
 
 // Lettres, chiffres et . _ @ - (le premier caractère est une lettre ou un chiffre)
 const shortCode = () =>
@@ -40,7 +49,7 @@ const shortCode = () =>
     .trim()
     .regex(/^[A-Za-z0-9][A-Za-z0-9._@-]*$/)
     .maxLength(50)
-    .notIn(reservedCodes)
+    .use(notReserved())
 
 // Absent : on garde le titre. Vide : on affiche le nom du site
 const title = () => vine.string().trim().maxLength(100).nullable().optional()
@@ -79,7 +88,7 @@ const expiresOn = () =>
     .transform((value) => (value ? DateTime.fromJSDate(value) : null))
     .optional()
 
-export const updateUrlValidator = vine.compile(
+export const updateUrlValidator = vine.withMetaData<CurrentLink>().compile(
   vine.object({
     originalUrl: originalUrl().optional(),
     title: title(),
@@ -103,7 +112,7 @@ export const apiCreateLinkValidator = vine.compile(
   })
 )
 
-export const apiUpdateLinkValidator = vine.compile(
+export const apiUpdateLinkValidator = vine.withMetaData<CurrentLink>().compile(
   vine.object({
     originalUrl: originalUrl().optional(),
     title: title(),

@@ -42,7 +42,9 @@ export default class ApiLinksController {
     if (!url) {
       return
     }
-    const changes = await ctx.request.validateUsing(apiUpdateLinkValidator)
+    const changes = await ctx.request.validateUsing(apiUpdateLinkValidator, {
+      meta: { currentCode: url.shortUrl, currentUrl: url.originalUrl },
+    })
     const { error } = await updateLink(url, changes)
     if (error) {
       return ctx.response.status(error.status).json({ message: error.message })

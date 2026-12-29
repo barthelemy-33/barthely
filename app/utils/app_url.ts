@@ -11,4 +11,16 @@ export const qrUrl = (code: string): string => `${appUrl(code)}?qr`
 // Nom affiché dans les liens courts (SHORT_DOMAIN), ou celui du site par défaut
 export const shortDomain = env.get('SHORT_DOMAIN') || new URL(env.get('APP_URL')).host
 
+// Vrai si l'adresse ouvre Barthely, avec ou sans « www. »
+export const isOwnSite = (address: string): boolean => {
+  if (!URL.canParse(address)) {
+    return false
+  }
+  const host = new URL(address).hostname.replace(/\.$/, '').replace(/^www\./, '')
+  const ownHosts = [env.get('APP_URL'), `https://${shortDomain}`].map((own) => {
+    return new URL(own).hostname.replace(/^www\./, '')
+  })
+  return ownHosts.includes(host)
+}
+
 export const shortLabel = (code: string): string => `${shortDomain}/${code}`

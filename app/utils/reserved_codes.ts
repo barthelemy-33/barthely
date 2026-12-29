@@ -1,0 +1,46 @@
+// Codes interdits, à écrire en minuscules : « Login » est refusé comme « login »
+const RESERVED_CODES = new Set([
+  // Pages et fichiers du site
+  'admin',
+  'analytics',
+  'api',
+  'api-keys',
+  'apple-touch-icon.png',
+  'assets',
+  'auth',
+  'change-password',
+  'favicon.ico',
+  'favicon.svg',
+  'forgot-password',
+  'gotourl',
+  'health',
+  'home',
+  'images',
+  'links',
+  'login',
+  'logout',
+  'profile',
+  'qr-codes',
+  'register',
+  'reset-password',
+  'robots.txt',
+  'sitemap.xml',
+  'urls',
+  'verify-email',
+  'webhooks',
+  // Pages à venir, et noms qui feraient croire à une page officielle
+  'aide',
+  'barthely',
+  'conditions',
+  'confidentialite',
+  'contact',
+  'signaler',
+  'support',
+  // Exemples montrés sur l'accueil
+  'concert',
+  'cours',
+  'menu',
+  'promo',
+])
+
+export const isReservedCode = (code: string): boolean => RESERVED_CODES.has(code.toLowerCase())

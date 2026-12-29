@@ -31,7 +31,7 @@ if (registerForm) {
         registerError.classList.remove('hidden')
         return
       }
-      window.location.href = '/goToUrl'
+      window.location.href = '/verify-email'
     } catch (error) {
       registerError.textContent = 'Une erreur est survenue, veuillez réessayer'
       registerError.classList.remove('hidden')

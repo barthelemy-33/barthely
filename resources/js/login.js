@@ -12,6 +12,14 @@ if (loginForm) {
 
     try {
       const response = await sendRequest('/login', 'POST', { email, password })
+      // Bon mot de passe, mais adresse pas encore confirmée
+      if (response.status === 403) {
+        const data = await response.clone().json()
+        if (data.verifyEmail) {
+          window.location.href = '/verify-email'
+          return
+        }
+      }
       if (!response.ok) {
         loginError.textContent =
           response.status === 401

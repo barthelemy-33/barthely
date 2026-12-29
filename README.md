@@ -26,6 +26,7 @@ visite, la première page peut mettre une minute à s'ouvrir)
   créés avec un compte
 - **Analyses** : clics et scans sur 7, 30 ou 90 jours, comparés à la période d'avant, avec les
   liens les plus visités
+- **Liens WhatsApp** : un numéro et un message déjà écrit, avec un lien court et un QR code
 - **Signalement** d'un lien dangereux par tout le monde, traité dans l'administration
 - **Appareils et sources** : mobile, tablette ou ordinateur, et Facebook, Google, QR code…
 - **Page de détails** pour chaque lien et chaque QR code : réglages, partage et ses propres analyses

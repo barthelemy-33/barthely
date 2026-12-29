@@ -92,6 +92,17 @@
             @!qrActions({ url })
           </div>
           <a href="/home?url={{ encodeURIComponent(url.originalUrl) }}&titre={{ encodeURIComponent(url.title ?? '') }}" class="text-center text-sm font-medium text-primary hover:underline">Créer aussi un lien court</a>
+        @elseif(url.isWhatsapp)
+          <img
+            src="{{ url.qrCode }}"
+            alt="QR code {{ url.shortUrl }}"
+            class="h-auto w-full max-w-56 self-center rounded-lg border border-sand-4 bg-white"
+          />
+          <p class="text-center text-sm text-sand-11">Il ouvre la même discussion WhatsApp. Ses scans sont comptés ici.</p>
+          <a href="{{ url.qrCode }}" download="qr-{{ url.shortUrl }}.svg" class="qr-download flex items-center justify-center gap-2 rounded-lg border border-sand-6 px-3 py-2 text-sm font-medium transition hover:bg-sand-3">
+            @!icon({ name: 'download', size: 'size-4' })
+            Télécharger
+          </a>
         @else
           <div class="flex flex-1 flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-sand-7 p-6 text-center text-sm text-sand-11">
             @!icon({ name: 'qr', size: 'size-12' })

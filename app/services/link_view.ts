@@ -2,10 +2,21 @@ import type Url from '#models/url'
 import { TIME_ZONE } from '#models/url'
 import { getClickStats } from '#services/click_stats'
 import { renderQrCode, styleOf } from '#services/qr_code'
+import { isWhatsappUrl } from '../utils/whatsapp.js'
 import { appUrl, qrUrl, shortLabel } from '../utils/app_url.js'
 
 // Page de détails d'un lien ou d'un QR code
 export const detailsPath = (url: Url): string => `/${url.isQr ? 'qr-codes' : 'links'}/${url.id}`
+
+// Lien WhatsApp : il a aussi un QR code, qui ouvre la même discussion
+const isWhatsapp = (url: Url): boolean => !url.isQr && isWhatsappUrl(url.originalUrl)
+
+const qrCodeOf = (url: Url) => {
+  if (url.isQr || isWhatsapp(url)) {
+    return renderQrCode(qrUrl(url.shortUrl), styleOf(url))
+  }
+  return null
+}
 
 // Prépare des liens et des QR codes pour les pages du compte
 export const presentLinks = async (urls: Url[]) => {
@@ -31,7 +42,8 @@ export const presentLinks = async (urls: Url[]) => {
       .setLocale('fr')
       .toFormat("d LLL yyyy 'à' HH:mm"),
     createdLabel: url.createdAt.setZone(TIME_ZONE).setLocale('fr').toFormat('d LLL yyyy'),
-    qrCode: url.isQr ? renderQrCode(qrUrl(url.shortUrl), styleOf(url)) : null,
+    isWhatsapp: isWhatsapp(url),
+    qrCode: qrCodeOf(url),
     visits: stats.get(url.id)!.total,
     scans: stats.get(url.id)!.scans,
   }))

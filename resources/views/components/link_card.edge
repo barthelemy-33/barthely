@@ -39,6 +39,8 @@
       <span class="rounded-full bg-primary-soft px-2.5 py-1 text-primary-dark">
         @if(url.isQr)
           {{ url.scans }} {{ url.scans > 1 ? 'scans' : 'scan' }}
+        @elseif(url.isWhatsapp && url.scans > 0)
+          {{ url.visits }} visites, dont {{ url.scans }} par QR code
         @else
           {{ url.visits }} {{ url.visits > 1 ? 'clics' : 'clic' }}
         @end

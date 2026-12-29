@@ -55,22 +55,29 @@ function throwConfetti() {
   document.getElementById('confetti').replaceChildren(...pieces)
 }
 
-function showCreated({ shortUrl, label, qrCode, detailsPath }) {
-  const isQr = Boolean(qrCode)
-  document.getElementById('createdTitle').textContent = isQr
-    ? 'Ton QR code est prêt !'
-    : 'Ton lien est prêt !'
-  document.getElementById('createdLink').classList.toggle('hidden', isQr)
-  document.getElementById('createdQr').classList.toggle('hidden', !isQr)
+function showCreated({ shortUrl, label, qrCode, detailsPath, isWhatsapp }) {
+  const hasQr = Boolean(qrCode)
+  // Un lien WhatsApp montre les deux : le lien et son QR code
+  const hasLink = !hasQr || isWhatsapp
+  let title = 'Ton lien est prêt !'
+  if (isWhatsapp) {
+    title = 'Ton lien WhatsApp est prêt !'
+  } else if (hasQr) {
+    title = 'Ton QR code est prêt !'
+  }
+  document.getElementById('createdTitle').textContent = title
+  document.getElementById('createdLink').classList.toggle('hidden', !hasLink)
+  document.getElementById('createdQr').classList.toggle('hidden', !hasQr)
 
-  if (isQr) {
+  if (hasQr) {
     const image = document.getElementById('createdImage')
     image.src = qrCode
     image.alt = `QR code qui ouvre ${label}`
     const download = document.getElementById('createdDownload')
     download.href = qrCode
     download.download = `qr-${shortUrl.split('/').pop()}.png`
-  } else {
+  }
+  if (hasLink) {
     const link = document.getElementById('createdUrl')
     link.href = shortUrl
     link.textContent = label
@@ -80,7 +87,9 @@ function showCreated({ shortUrl, label, qrCode, detailsPath }) {
   // Un visiteur sans compte n'a pas de page de détails
   if (detailsPath) {
     document.getElementById('createdDetails').href = detailsPath
-    document.getElementById('createdCustomize').href = `${detailsPath}/personnaliser`
+    const customize = document.getElementById('createdCustomize')
+    customize.href = `${detailsPath}/personnaliser`
+    customize.classList.toggle('hidden', isWhatsapp)
   }
 
   form.reset()
@@ -104,11 +113,12 @@ if (createdBox) {
   })
 }
 
-// Onglets "Lien court" et "QR code"
+// Onglets « Lien court », « QR code » et « WhatsApp »
 
 const modes = {
   link: { title: 'Raccourcis un lien long', submit: 'Raccourcir le lien' },
   qr: { title: 'Crée un QR code', submit: 'Créer le QR code' },
+  whatsapp: { title: 'Reçois des messages WhatsApp', submit: 'Créer le lien WhatsApp' },
 }
 
 modeButtons.forEach((button) => {
@@ -118,19 +128,27 @@ modeButtons.forEach((button) => {
     document.getElementById('formTitle').textContent = modes[mode].title
     document.getElementById('submitLabel').textContent = modes[mode].submit
 
-    // Le code au choix ne concerne que les liens courts
+    // Un champ caché mais obligatoire bloquerait l'envoi : on le désactive
+    const isWhatsapp = mode === 'whatsapp'
+    document.getElementById('originalUrlField').classList.toggle('hidden', isWhatsapp)
+    document.getElementById('originalUrl').disabled = isWhatsapp
+    document.getElementById('whatsappFields').classList.toggle('hidden', !isWhatsapp)
+    document.getElementById('phone').disabled = !isWhatsapp
+
+    // Un QR code n'a pas de code au choix
     document.getElementById('shortUrlField').classList.toggle('hidden', mode === 'qr')
     document.getElementById('shortUrl').value = ''
     errorMessage.classList.add('hidden')
   })
 })
 
-// « /home?creer=qr&url=…&titre=… » ouvre l'onglet QR code et remplit le formulaire
+// « /home?creer=qr&url=…&titre=… » ouvre le bon onglet et remplit le formulaire
 
 if (form) {
   const query = new URLSearchParams(window.location.search)
-  if (query.get('creer') === 'qr') {
-    document.querySelector('.mode-btn[data-mode="qr"]').click()
+  const mode = query.get('creer')
+  if (Object.hasOwn(modes, mode)) {
+    document.querySelector(`.mode-btn[data-mode="${mode}"]`).click()
   }
   if (query.has('url')) {
     document.getElementById('originalUrl').value = query.get('url')
@@ -184,17 +202,22 @@ if (form) {
     const shortUrl = document.getElementById('shortUrl').value
     // Champ absent sans compte
     const title = document.getElementById('title')?.value
-    const isQr =
-      document.querySelector('.mode-btn[data-mode="qr"]').getAttribute('aria-pressed') === 'true'
+    const { mode } = document.querySelector('.mode-btn[aria-pressed="true"]').dataset
+    let path = '/urls'
+    let data = { originalUrl, shortUrl, isQr: mode === 'qr', title }
+    if (mode === 'whatsapp') {
+      path = '/urls/whatsapp'
+      data = {
+        phone: document.getElementById('phone').value,
+        message: document.getElementById('message').value,
+        shortUrl,
+        title,
+      }
+    }
     const submitButton = form.querySelector('button[type="submit"]')
     submitButton.disabled = true
     try {
-      const response = await sendRequest('/urls', 'POST', {
-        originalUrl,
-        shortUrl,
-        isQr,
-        title,
-      })
+      const response = await sendRequest(path, 'POST', data)
       if (!response.ok) {
         errorMessage.textContent = await getErrorMessage(response)
         errorMessage.classList.remove('hidden')
@@ -203,7 +226,7 @@ if (form) {
 
       showCreated(await response.json())
     } catch (err) {
-      errorMessage.textContent = 'Impossible de raccourcir ce lien. Vérifie l’URL et réessaie.'
+      errorMessage.textContent = 'Une erreur est survenue. Vérifie ta connexion et réessaie.'
       errorMessage.classList.remove('hidden')
     } finally {
       submitButton.disabled = false

@@ -18,6 +18,7 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 
 ## Déjà fait
 
+- [x] Liens WhatsApp avec un message déjà écrit
 - [x] Pages Confidentialité, Conditions et Contact, et signalement des liens dangereux
 - [x] Mots de passe de 8 caractères minimum, sans bloquer les anciens comptes
 - [x] Codes courts jamais réattribués, codes réservés et liens vers Barthely refusés

@@ -1,11 +1,11 @@
 // Informations publiques des pages Contact, Confidentialité et Conditions.
 // Remplace chaque [À COMPLÉTER], puis fais relire ces pages avant le lancement.
 export const siteOwner = {
-  name: '[À COMPLÉTER : nom du responsable]',
-  email: '[À COMPLÉTER : email de contact]',
-  place: '[À COMPLÉTER : ville et pays]',
-  law: '[À COMPLÉTER : droit applicable]',
-  minimumAge: '[À COMPLÉTER : âge minimum]',
+  name: 'Barthelemy Nsiala',
+  email: 'nsialabarthelemy@gmail.com',
+  place: 'Kinshasa, République démocratique du Congo',
+  law: 'droit de la République démocratique du Congo',
+  minimumAge: '12 ans',
   updatedAt: '29 décembre 2026',
 }
 

@@ -14,6 +14,7 @@ visite, la première page peut mettre une minute à s'ouvrir)
 ## Fonctionnalités
 
 - **Liens courts** avec un code automatique de 6 caractères ou un code au choix
+- **Adresses longues** acceptées, jusqu'à 2 048 caractères
 - **QR code** pour chaque lien, à télécharger en PNG
 - **QR codes personnalisés** : couleurs au choix et logo au centre, avec aperçu immédiat
 - **Utilisable sans compte** : les liens créés avant l'inscription rejoignent ensuite l'historique
@@ -68,6 +69,7 @@ visite, la première page peut mettre une minute à s'ouvrir)
   Kinshasa, puis garde ses statistiques. Repousser la date le rouvre.
 - **Lien protégé** : son mot de passe est haché, la page qui le demande ne montre pas la destination,
   et la visite ne compte qu'après le bon mot de passe.
+- **Aucun appel à un autre site** pour afficher les pages : la police est servie par Barthely.
 - **Protection CSRF** sur tous les formulaires.
 - **Limites de requêtes** : 20 liens par heure et par adresse IP sans compte, 100 par utilisateur
   connecté, 20 actions de compte par quart d'heure et par adresse IP, et 10 mots de passe faux par

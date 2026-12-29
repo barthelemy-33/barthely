@@ -15,11 +15,6 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 
 - [ ] **API et webhooks** : connecter Barthely à d'autres applications
 
-## Technique
-
-- [ ] Accepter les URL de plus de 255 caractères
-- [ ] Installer la police dans le projet, au lieu de la charger depuis un autre site
-
 ## Déjà fait
 
 - [x] Liens courts et QR codes, avec ou sans compte
@@ -31,6 +26,8 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 - [x] Liens qui expirent ou protégés par un mot de passe
 - [x] Comptes, mot de passe oublié et connexion avec Google
 - [x] Adresse email confirmée par un code à l'inscription
+- [x] URL longues, jusqu'à 2 048 caractères
+- [x] Police installée dans le projet, au lieu d'être chargée depuis un autre site
 - [x] Validation, protection CSRF et limites de requêtes
 - [x] Passage à AdonisJS 7 : `npm audit` ne signale plus aucune vulnérabilité
 - [x] Tests automatiques, lancés par GitHub à chaque envoi

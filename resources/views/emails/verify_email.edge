@@ -1,0 +1,11 @@
+{{-- Code de confirmation. Données : code, minutes --}}
+@emailLayout({ title: 'Confirme ton adresse email', preheader: 'Ton code marche pendant ' + minutes + ' minutes.' })
+  <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.5">Tape ce code sur Barthely pour ouvrir ton compte :</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td align="center" bgcolor="#eceaff" style="background-color: #eceaff; border-radius: 14px; padding: 22px 12px 22px 20px; font-size: 38px; font-weight: bold; letter-spacing: 8px; color: #4531d9">{{ code }}</td>
+    </tr>
+  </table>
+  <p style="margin: 24px 0 0; font-size: 16px; line-height: 1.5">Il expire dans <strong>{{ minutes }} minutes</strong>. Ne le donne à personne.</p>
+  <p style="margin: 24px 0 0; border-top: 1px solid #e2e1de; padding-top: 20px; font-size: 14px; line-height: 1.5; color: #63635e">Tu n'as pas créé de compte ? Ignore cet email : sans le code, rien ne se passe.</p>
+@end

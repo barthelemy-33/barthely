@@ -8,13 +8,15 @@ export default class ResetPasswordNotification extends BaseMail {
     super()
   }
 
-  subject = 'Réinitialisation de votre mot de passe'
+  subject = 'Choisis un nouveau mot de passe'
 
   prepare() {
-    this.message.to(this.email).html(`
-        <p>Vous avez demandé à réinitialiser votre mot de passe.</p>
-        <p><a href="${this.resetLink}">Cliquez ici pour choisir un nouveau mot de passe</a></p>
-        <p>Ce lien expire dans 1 heure. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.</p>
-      `)
+    this.message
+      .to(this.email)
+      .htmlView('emails/reset_password', { link: this.resetLink })
+      // Version simple, pour les boîtes mail qui n'affichent pas le HTML
+      .text(
+        `Choisis un nouveau mot de passe pour ton compte Barthely :\n${this.resetLink}\n\nCe lien marche une seule fois et expire dans 1 heure.\nTu n'as rien demandé ? Ignore cet email.`
+      )
   }
 }

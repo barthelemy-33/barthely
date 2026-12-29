@@ -127,6 +127,10 @@ test.group('Mot de passe', (group) => {
     assert.equal(unknown.status(), 200)
     assert.deepEqual(known.body(), unknown.body())
     mails.assertQueuedCount(ResetPasswordNotification, 1)
+    const [{ message }] = mails.queued((item) => item instanceof ResetPasswordNotification)
+    const { html, text } = message.toJSON().message
+    assert.match(String(html), /href="[^"]+reset-password\?token=[\w-]+"/)
+    assert.match(String(text), /reset-password\?token=[\w-]+/)
   })
 
   test('le jeton marche une seule fois et n’est pas stocké en clair', async ({

@@ -1,0 +1,24 @@
+{{-- Répartition des visites, en barres. Props : title, items, unknown --}}
+<section class="rounded-2xl border border-sand-5 bg-white p-5 sm:p-6">
+  <h2 class="text-lg font-semibold">{{ title }}</h2>
+  @if(items.length > 0)
+    <ul class="mt-4 flex flex-col gap-4">
+      @each(item in items)
+        <li class="text-sm">
+          <span class="flex items-baseline justify-between gap-3">
+            <span class="font-medium">{{ item.label }}</span>
+            <span><strong>{{ item.percent > 0 ? item.percent : '< 1' }} %</strong> <span class="text-sand-11">· {{ item.visits }} {{ item.visits > 1 ? 'visites' : 'visite' }}</span></span>
+          </span>
+          <span class="mt-2 block h-2 rounded-full bg-sand-3">
+            <span class="block h-full rounded-full bg-primary" style="width: {{ item.percent }}%"></span>
+          </span>
+        </li>
+      @end
+    </ul>
+  @end
+  @if(unknown > 0)
+    <p class="mt-4 text-sm text-sand-11">
+      {{ unknown }} {{ unknown > 1 ? 'visites plus anciennes n\'ont' : 'visite plus ancienne n\'a' }} pas ce détail.
+    </p>
+  @end
+</section>

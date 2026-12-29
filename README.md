@@ -26,6 +26,7 @@ visite, la première page peut mettre une minute à s'ouvrir)
   créés avec un compte
 - **Analyses** : clics et scans sur 7, 30 ou 90 jours, comparés à la période d'avant, avec les
   liens les plus visités
+- **Appareils et sources** : mobile, tablette ou ordinateur, et Facebook, Google, QR code…
 - **Page de détails** pour chaque lien et chaque QR code : réglages, partage et ses propres analyses
 - **Comptes** : inscription confirmée par un code envoyé par email, connexion par mot de passe ou avec Google, profil, mot de passe
   oublié par email
@@ -69,8 +70,9 @@ Les chiffres de ces captures sont des exemples.
 - **Adresse email confirmée** : sans le code à 6 chiffres, le compte ne peut pas se connecter. Le
   code est haché, expire après 15 minutes, et 5 erreurs obligent à en demander un autre (5 envois
   par heure).
-- **Statistiques sans données personnelles** : un simple compteur par lien et par jour, sans adresse
-  IP ni cookie. Les robots connus et les aperçus de messageries ne sont pas comptés.
+- **Statistiques sans données personnelles** : de simples compteurs par lien et par jour, sans
+  adresse IP ni cookie. La source est choisie dans une liste fermée (Facebook, Google, autre site…) :
+  l'adresse de la page d'origine n'est jamais gardée. Les robots connus et les aperçus de messageries ne sont pas comptés.
 - **QR codes toujours lisibles** : le serveur refuse les couleurs trop proches, et le code corrige
   jusqu'à 30 % d'erreurs pour compenser la partie cachée par le logo. Le même fichier dessine
   l'aperçu et le résultat, qui sont donc toujours identiques.

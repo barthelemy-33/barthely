@@ -1,5 +1,6 @@
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
+import { DEVICES, SOURCES } from '../utils/visit_origin.js'
 
 export const PERIODS = [7, 30, 90]
 
@@ -24,16 +25,27 @@ type TopLink = {
 const change = (current: number, previous: number): number | null =>
   previous > 0 ? Math.round(((current - previous) / previous) * 100) : null
 
+// Part de chaque appareil ou de chaque source, de la plus grande à la plus petite
+const breakdown = (rows: { name: string; visits: number }[], labels: Record<string, string>) => {
+  const known = rows.filter(({ name }) => Object.hasOwn(labels, name))
+  const total = known.reduce((sum, { visits }) => sum + visits, 0)
+  return known.map(({ name, visits }) => ({
+    label: labels[name],
+    visits,
+    percent: Math.round((visits / total) * 100),
+  }))
+}
+
 // Visites d'une période, comparées à la période d'avant. Un scan n'est pas compté comme clic.
 export const getAnalytics = async ({ userId, days, isQr, urlId }: AnalyticsFilter) => {
   const today = DateTime.utc().startOf('day')
   const start = today.minus({ days: days - 1 })
   const previousStart = start.minus({ days })
 
-  const visits = (since: DateTime) => {
+  const visits = (since: DateTime, table = 'url_clicks') => {
     const query = db
-      .from('url_clicks')
-      .join('urls', 'urls.id', 'url_clicks.url_id')
+      .from(table)
+      .join('urls', 'urls.id', `${table}.url_id`)
       .where('urls.user_id', userId)
       .where('day', '>=', since.toISODate()!)
     if (isQr !== undefined) {
@@ -56,6 +68,11 @@ export const getAnalytics = async ({ userId, days, isQr, urlId }: AnalyticsFilte
     .groupBy('urls.id')
     .orderByRaw('total desc, urls.id desc')
     .limit(5)
+  const origins = await visits(start, 'url_origins')
+    .select('kind', 'name')
+    .select(db.raw('sum(visits)::int as visits'))
+    .groupBy('kind', 'name')
+    .orderByRaw('visits desc, name')
 
   const firstDay = start.toISODate()!
   const sum = (key: 'clicks' | 'scans', isCurrent: boolean): number =>
@@ -68,6 +85,10 @@ export const getAnalytics = async ({ userId, days, isQr, urlId }: AnalyticsFilte
   })
   const [clicks, scans] = [sum('clicks', true), sum('scans', true)]
   const [oldClicks, oldScans] = [sum('clicks', false), sum('scans', false)]
+
+  const originsOf = (kind: string) => origins.filter((row) => row.kind === kind)
+  const devices = breakdown(originsOf('device'), DEVICES)
+  const measured = devices.reduce((total, { visits: count }) => total + count, 0)
 
   const byDate = new Map(rows.map((row) => [row.date, row]))
   // 90 colonnes seraient trop fines sur un téléphone : on regroupe par semaine
@@ -90,6 +111,10 @@ export const getAnalytics = async ({ userId, days, isQr, urlId }: AnalyticsFilte
     clicks: compare(clicks, oldClicks),
     scans: compare(scans, oldScans),
     series,
+    devices,
+    sources: breakdown(originsOf('source'), SOURCES),
+    // Visites comptées avant l'arrivée des appareils et des sources
+    unknown: Math.max(0, clicks + scans - measured),
     byWeek: step > 1,
     max: Math.max(...series.map((day) => day.clicks + day.scans)),
     top: top.map((row): TopLink => ({

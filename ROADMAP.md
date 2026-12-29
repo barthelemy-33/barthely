@@ -18,6 +18,7 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 
 ## Déjà fait
 
+- [x] Test de vulnérabilité : sessions, fichiers, essais de mot de passe et en-têtes de sécurité
 - [x] Liens courts et QR codes, avec ou sans compte
 - [x] Historique : copier, modifier et supprimer ses liens
 - [x] Statistiques de clics : visites par lien et par jour, avec un graphique

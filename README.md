@@ -63,6 +63,11 @@ Les chiffres de ces captures sont des exemples.
 - **Chaque lien appartient à son auteur** : personne d'autre ne peut le modifier ni le supprimer.
 - **Mots de passe** hachés avec scrypt. Le jeton de réinitialisation est haché en base, expire
   après une heure et ne sert qu'une fois.
+- **Déconnexion réelle** : la base retient les connexions en cours, donc une session copiée ne marche
+  plus après la déconnexion. Changer de mot de passe déconnecte les autres appareils.
+- **Navigateur** : une politique de sécurité (CSP) refuse tout script étranger, et les pages privées
+  ne restent pas en mémoire après la déconnexion.
+- **Aucun fichier accepté** par le serveur, pour que personne ne puisse remplir son disque.
 - **« Mot de passe oublié »** répond toujours la même chose, pour ne pas révéler qui a un compte.
 - **Connexion avec Google** : un compte existant n'est jamais relié automatiquement par son email,
   car les plus anciens comptes n'ont pas confirmé la leur. Il faut se connecter, puis le relier.

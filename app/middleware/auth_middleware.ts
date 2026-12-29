@@ -20,6 +20,8 @@ export default class AuthMiddleware {
     } = {}
   ) {
     await ctx.auth.authenticateUsing(options.guards, { loginRoute: this.redirectTo })
+    // Le bouton « retour » ne montre plus une page privée après la déconnexion
+    ctx.response.header('Cache-Control', 'no-store')
     return next()
   }
 }

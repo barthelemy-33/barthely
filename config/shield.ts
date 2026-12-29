@@ -1,13 +1,22 @@
+import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/shield'
 
 const shieldConfig = defineConfig({
   /**
-   * Configure CSP policies for your app. Refer documentation
-   * to learn more
+   * Le navigateur n'exécute que nos propres fichiers JavaScript.
+   * Coupé en développement : Vite ajoute ses scripts dans les pages.
    */
   csp: {
-    enabled: false,
-    directives: {},
+    enabled: !app.inDev,
+    // Pas de « formAction » : le formulaire d'un lien protégé finit sur un autre site
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"], // hauteurs des graphiques
+      imgSrc: ["'self'", 'data:', 'blob:'],
+      objectSrc: ["'none'"],
+      baseUri: ["'none'"],
+      frameAncestors: ["'none'"],
+    },
     reportOnly: false,
   },
 

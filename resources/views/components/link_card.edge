@@ -1,9 +1,10 @@
-{{-- Un lien ou un QR code dans sa liste. Props : url (voir services/link_view) --}}
+{{-- Un lien ou un QR code dans sa liste. Props : url (voir services/link_view), index --}}
 @let(noun = url.isQr ? 'le QR code' : 'le lien')
 @let(button = 'flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition ')
 <li
   data-code="{{ url.shortUrl }}"
-  class="flex flex-col gap-5 rounded-2xl border border-sand-5 bg-white p-5 sm:flex-row sm:p-6"
+  style="--i: {{ index }}"
+  class="rise flex flex-col gap-5 rounded-2xl border border-sand-5 bg-white p-5 sm:flex-row sm:p-6"
 >
   @if(url.isQr)
     <img

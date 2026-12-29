@@ -55,8 +55,8 @@
       </div>
     @else
       <ul class="flex flex-col gap-4">
-        @each(url in urls)
-          @!linkCard({ url })
+        @each((url, index) in urls)
+          @!linkCard({ url, index })
         @end
       </ul>
       @!pagination({ pagination })

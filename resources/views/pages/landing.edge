@@ -1,122 +1,197 @@
 @page({
   title: 'Raccourcisseur d\'URL et QR codes',
-  description: 'Raccourcis une URL et obtiens son QR code, sans créer de compte.',
+  description: 'Crée des liens courts et des QR codes, puis suis leurs clics et leurs scans. Gratuit, sans compte pour commencer.',
   scripts: ['resources/js/app.js'],
 })
   @!siteHeader()
   <main class="flex-1">
-    <section class="bg-night px-5 pt-10 pb-16 text-white sm:pt-16 sm:pb-20">
+    <section id="creer" class="overflow-hidden bg-night px-5 pt-12 pb-16 text-white sm:pt-20 sm:pb-24">
       <div class="mx-auto max-w-4xl text-center">
-        <h1 class="text-4xl font-bold leading-[1.08] tracking-tight text-balance sm:text-6xl">
-          Des liens courts, faciles à partager et à scanner
+        <h1 class="rise text-4xl font-bold leading-[1.08] tracking-tight text-balance sm:text-6xl">
+          Raccourcis, partage et vois ce qui marche
         </h1>
-        <p class="mx-auto mt-5 max-w-2xl text-lg text-white/75 text-balance sm:text-xl">
-          Colle une URL : tu obtiens un lien court et son QR code, sans créer de compte.
+        <p class="rise mx-auto mt-5 max-w-2xl text-lg text-white/75 text-balance sm:text-xl" style="--i: 1">
+          Barthely crée tes liens courts et tes QR codes, puis compte chaque clic et chaque scan.
         </p>
       </div>
 
-      <div class="mx-auto mt-10 max-w-4xl">
+      <div class="rise mx-auto mt-10 max-w-4xl" style="--i: 2">
         @!createForm()
       </div>
 
-      @if(!auth.user)
-        <div class="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-center gap-x-8 gap-y-3">
-          <p class="font-semibold">Sans compte, tu as déjà :</p>
-          <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-white/80">
-            @each(item in ['le lien court', 'le code de ton choix', 'le QR code à imprimer'])
-              <li class="flex items-center gap-2">
-                <span class="text-primary-lighter">
-                  @!icon({ name: 'check', size: 'size-5' })
-                </span>
-                {{ item }}
-              </li>
-            @end
-          </ul>
-        </div>
-      @end
+      <div class="rise mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-center gap-x-8 gap-y-3" style="--i: 3">
+        <p class="font-semibold">Gratuit, sans compte :</p>
+        <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-white/80">
+          @each(item in ['liens courts', 'code de ton choix', 'QR code à imprimer'])
+            <li class="flex items-center gap-2">
+              <span class="text-primary-lighter">
+                @!icon({ name: 'check', size: 'size-5' })
+              </span>
+              {{ item }}
+            </li>
+          @end
+        </ul>
+      </div>
     </section>
 
-    <section class="mx-auto max-w-6xl px-5 py-16 lg:py-24">
-      <h2 class="mx-auto max-w-2xl text-center text-3xl font-bold tracking-tight text-balance sm:text-5xl">
-        Un seul lien, partout où tu en as besoin
-      </h2>
+    <section id="fonctions" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 lg:py-24">
+      <div class="reveal mx-auto max-w-3xl text-center">
+        <h2 class="text-3xl font-bold tracking-tight text-balance sm:text-5xl">Tout pour tes liens, au même endroit</h2>
+        <p class="mt-4 text-lg text-sand-11 text-balance">Crée un lien pour le partager en ligne, un QR code pour l'imprimer, et suis les deux.</p>
+        <a href="/register" class="lift mt-7 inline-flex items-center gap-3 rounded-xl bg-night px-6 py-3.5 font-semibold text-white hover:bg-night-light">
+          Créer un compte gratuit
+          @!icon({ name: 'arrow', size: 'size-5' })
+        </a>
+      </div>
 
       <div class="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <article class="flex min-w-0 flex-col rounded-3xl border border-sand-5 bg-white p-2 lg:col-span-2">
+        <article class="reveal lift flex min-w-0 flex-col rounded-3xl border border-sand-5 bg-white p-2 lg:col-span-2">
           <div class="p-5 sm:p-6">
             <h3 class="flex items-center gap-3 text-2xl font-bold tracking-tight">
               <span class="text-primary">
                 @!icon({ name: 'link', size: 'size-7' })
               </span>
-              Lien court
+              Liens courts
             </h3>
             <p class="mt-3 max-w-lg text-sand-11">
-              Laisse l'app choisir un code de 6 caractères, ou prends un mot que l'on retient.
+              Choisis un mot facile à retenir. Tu peux aussi donner une date de fin ou un mot de passe à ton lien.
             </p>
           </div>
-          <div class="flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl bg-primary-soft px-5 py-10">
-            <p class="max-w-full truncate text-sand-11 line-through">https://exemple.com/evenements/2026/concert?ref=affiche</p>
-            <p class="max-w-full rounded-xl bg-white px-5 py-3 text-xl font-semibold break-all text-primary sm:text-2xl">{{ site.host }}/concert</p>
+          <div class="flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl bg-primary-soft px-5 py-12">
+            <p class="shorten-from max-w-full truncate text-sand-11">https://exemple.com/evenements/2026/concert?ref=affiche</p>
+            <p class="shorten-to max-w-full rounded-xl bg-white px-5 py-3 text-xl font-semibold break-all text-primary shadow-sm sm:text-2xl">{{ site.host }}/concert</p>
           </div>
         </article>
 
-        <article class="flex min-w-0 flex-col rounded-3xl bg-primary p-2 text-white">
+        <article class="reveal lift flex min-w-0 flex-col rounded-3xl bg-primary p-2 text-white">
           <div class="p-5 sm:p-6">
             <h3 class="flex items-center gap-3 text-2xl font-bold tracking-tight">
               @!icon({ name: 'qr', size: 'size-7' })
-              QR code
+              QR codes
             </h3>
             <p class="mt-3 text-white/85">
-              Chaque lien a le sien, en image à télécharger. Essaie : celui-ci ouvre ce site.
+              Tes couleurs, ton logo. L'adresse change ? Pas besoin de réimprimer.
             </p>
           </div>
           <div class="flex flex-1 items-center justify-center px-5 pt-2 pb-8">
-            <img
-              src="{{ site.qrCode }}"
-              alt="QR code qui ouvre ce site"
-              width="512"
-              height="512"
-              class="h-auto w-48 rounded-2xl"
-            />
+            <span class="relative block overflow-hidden rounded-2xl">
+              <img src="{{ site.qrCode }}" alt="QR code qui ouvre ce site" width="512" height="512" class="h-auto w-48" />
+              <span class="scan-line absolute inset-x-0 top-0 h-1 bg-scan" aria-hidden="true"></span>
+            </span>
           </div>
         </article>
 
-        <article class="grid min-w-0 grid-cols-1 rounded-3xl border border-sand-5 bg-white p-2 lg:col-span-3 lg:grid-cols-2">
-          <div class="p-5 sm:p-6 lg:py-12">
+        <article class="reveal lift grid min-w-0 grid-cols-1 rounded-3xl border border-sand-5 bg-white p-2 lg:col-span-3 lg:grid-cols-2">
+          <div class="p-5 sm:p-6 lg:py-14">
             <h3 class="flex items-center gap-3 text-2xl font-bold tracking-tight">
               <span class="text-primary">
-                @!icon({ name: 'history', size: 'size-7' })
+                @!icon({ name: 'chart', size: 'size-7' })
               </span>
-              Historique
+              Analyses
             </h3>
             <p class="mt-3 max-w-md text-sand-11">
-              Avec un compte, retrouve tous tes liens. L'adresse a changé ? Modifie la destination : le QR code déjà imprimé continue de marcher.
+              Les clics et les scans de chaque jour, tes liens les plus visités, et la comparaison avec la période d'avant.
             </p>
           </div>
-          <div class="flex min-w-0 flex-col justify-center gap-2 rounded-2xl bg-sand-3 p-5 sm:p-8" aria-hidden="true">
-            <div class="rounded-xl bg-white p-4">
-              <p class="truncate font-semibold text-primary">{{ site.host }}/concert</p>
-              <p class="mt-1 truncate text-sm text-sand-11 line-through">exemple.com/evenements/2026/concert</p>
-              <p class="truncate text-sm font-medium">exemple.com/nouvelle-date</p>
-            </div>
-            <div class="rounded-xl bg-white p-4">
-              <p class="truncate font-semibold text-primary">{{ site.host }}/menu</p>
-              <p class="mt-1 truncate text-sm text-sand-11">exemple.com/restaurant/carte-du-jour</p>
+          <div class="flex min-w-0 flex-col justify-end rounded-2xl bg-sand-3 p-5 sm:p-8" aria-hidden="true">
+            <p class="text-sm text-sand-11">Exemple sur 14 jours</p>
+            <div class="mt-4 flex h-36 items-end gap-1.5 sm:gap-2">
+              @each((day, index) in [[30, 8], [42, 12], [35, 20], [50, 10], [46, 24], [28, 14], [38, 9], [55, 18], [48, 26], [60, 15], [52, 30], [44, 22], [66, 20], [70, 30]])
+                <div class="grow-up flex h-full flex-1 flex-col justify-end gap-0.5" style="--i: {{ index * 3 }}">
+                  <div class="rounded-t-sm bg-scan" style="height: {{ day[1] }}%"></div>
+                  <div class="bg-primary" style="height: {{ day[0] }}%"></div>
+                </div>
+              @end
             </div>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="px-5 pb-16 lg:pb-24">
-      <div class="mx-auto flex max-w-[69.5rem] flex-col items-center gap-6 rounded-[2rem] bg-primary-soft px-6 py-14 text-center">
-        @if(auth.user)
-          <h2 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Tes liens t'attendent</h2>
-          <a href="/goToUrl" class="rounded-xl bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary-dark transition">Voir mes liens</a>
-        @else
-          <h2 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Garde tous tes liens sous la main</h2>
-          <a href="/register" class="rounded-xl bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary-dark transition">Créer un compte</a>
+    <section class="bg-primary-soft px-5 py-16 lg:py-24">
+      <div class="mx-auto max-w-6xl">
+        <h2 class="reveal text-center text-3xl font-bold tracking-tight text-balance sm:text-5xl">Prêt en trois étapes</h2>
+        <ol class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
+          @each((step, index) in [
+            { title: 'Colle ton adresse', text: 'Même très longue, jusqu\'à 2 048 caractères.' },
+            { title: 'Partage ou imprime', text: 'Envoie le lien court, ou mets le QR code sur ton affiche.' },
+            { title: 'Regarde les résultats', text: 'Avec un compte, chaque clic et chaque scan est compté.' },
+          ])
+            <li class="reveal flex flex-col items-center text-center">
+              <span class="flex size-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white">{{ index + 1 }}</span>
+              <h3 class="mt-5 text-xl font-bold tracking-tight">{{ step.title }}</h3>
+              <p class="mt-2 max-w-xs text-sand-11">{{ step.text }}</p>
+            </li>
+          @end
+        </ol>
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-5 py-16 lg:py-24">
+      <div class="reveal mx-auto max-w-3xl text-center">
+        <h2 class="text-3xl font-bold tracking-tight text-balance sm:text-5xl">Un espace clair pour tout suivre</h2>
+        <p class="mt-4 text-lg text-sand-11 text-balance">Tes liens d'un côté, tes QR codes de l'autre, et tes résultats sur une seule page.</p>
+      </div>
+      <figure class="reveal mt-12">
+        <div class="overflow-hidden rounded-3xl bg-primary p-2 sm:p-4">
+          <img
+            src="/images/apercu-analyses.webp"
+            alt="La page Analyses, avec les visites, les clics et les scans par jour"
+            width="1280"
+            height="820"
+            loading="lazy"
+            class="h-auto w-full rounded-2xl"
+          />
+        </div>
+        <figcaption class="mt-3 text-center text-sm text-sand-11">La page Analyses, avec des chiffres d'exemple.</figcaption>
+      </figure>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-5 pb-16 lg:pb-24">
+      <h2 class="reveal text-center text-3xl font-bold tracking-tight text-balance sm:text-5xl">À quoi ça sert ?</h2>
+      <ul class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        @each(item in [
+          { code: 'menu', tag: 'Restaurant', text: 'Un QR code sur la table. La carte change, le code reste.' },
+          { code: 'promo', tag: 'Commerce', text: 'Une promotion qui s\'arrête toute seule à la date choisie.' },
+          { code: 'concert', tag: 'Événement', text: 'Une affiche à scanner, et le nombre de scans pour savoir où elle marche.' },
+          { code: 'cours', tag: 'École', text: 'Des documents partagés avec un lien protégé par un mot de passe.' },
+        ])
+          <li class="reveal lift flex flex-col rounded-3xl border border-sand-5 bg-white p-6">
+            <span class="self-start rounded-full bg-primary-soft px-3 py-1 text-sm font-medium text-primary-dark">{{ item.tag }}</span>
+            <p class="mt-4 flex-1 text-lg font-medium text-balance">{{ item.text }}</p>
+            <p class="mt-6 font-semibold text-primary">/{{ item.code }}</p>
+          </li>
         @end
+      </ul>
+    </section>
+
+    <section class="mx-auto max-w-3xl px-5 pb-16 lg:pb-24">
+      <h2 class="reveal text-center text-3xl font-bold tracking-tight text-balance sm:text-5xl">Questions fréquentes</h2>
+      <div class="mt-10 divide-y divide-sand-5 rounded-3xl border border-sand-5 bg-white px-6">
+        @each(item in [
+          { q: 'Est-ce vraiment gratuit ?', a: 'Oui. Il n\'y a ni abonnement ni carte bancaire.' },
+          { q: 'Faut-il un compte ?', a: 'Non pour créer un lien ou un QR code. Oui pour les retrouver, les modifier et voir leurs résultats.' },
+          { q: 'Puis-je changer l\'adresse d\'un QR code déjà imprimé ?', a: 'Oui, avec un compte. Change sa destination sans toucher à son code court : le QR code imprimé ouvre la nouvelle adresse.' },
+          { q: 'Que sait Barthely sur mes visiteurs ?', a: 'Seulement leur nombre par jour. Les statistiques ne gardent ni adresse IP ni cookie.' },
+        ])
+          <details class="group py-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+              {{ item.q }}
+              <span aria-hidden="true" class="text-2xl leading-none text-primary transition-transform group-open:rotate-45">+</span>
+            </summary>
+            <p class="mt-3 text-sand-11">{{ item.a }}</p>
+          </details>
+        @end
+      </div>
+    </section>
+
+    <section class="px-5 pb-16 lg:pb-24">
+      <div class="reveal mx-auto flex max-w-[69.5rem] flex-col items-center gap-6 rounded-[2rem] bg-primary px-6 py-16 text-center text-white">
+        <h2 class="text-3xl font-bold tracking-tight text-balance sm:text-5xl">Ton prochain lien commence ici</h2>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href="/register" class="lift rounded-xl bg-white px-6 py-3.5 font-semibold text-night focus-visible:outline-white">Créer un compte</a>
+          <a href="/api" class="lift rounded-xl border border-white/60 px-6 py-3.5 font-semibold hover:bg-white/10 focus-visible:outline-white">Découvrir l'API</a>
+        </div>
       </div>
     </section>
   </main>

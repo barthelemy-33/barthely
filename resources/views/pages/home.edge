@@ -1,9 +1,9 @@
 @appLayout({ title: 'Accueil', scripts: ['resources/js/app.js'], active: 'home' })
   <main class="mx-auto w-full max-w-5xl flex-1 px-5 py-8 md:py-12">
-    <h1 class="text-center text-3xl font-bold tracking-tight text-balance md:text-4xl">
+    <h1 class="rise text-center text-3xl font-bold tracking-tight text-balance md:text-4xl">
       Bonjour {{ firstName }}, que veux-tu créer ?
     </h1>
-    <div class="mx-auto mt-8 max-w-3xl">
+    <div class="rise mx-auto mt-8 max-w-3xl" style="--i: 1">
       @!createForm()
     </div>
 

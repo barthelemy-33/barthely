@@ -24,6 +24,10 @@ vine.messagesProvider = new SimpleMessagesProvider(
     'shortCode.regex': 'Le code court ne peut contenir que des lettres, des chiffres et . _ @ -',
     'shortCode.notIn': "Ce code est réservé par l'application",
     'expiresOn.date': "La date de fin n'est pas valide",
+    'tags.array.maxLength': '{{ max }} étiquettes maximum par lien',
+    'tags.*.maxLength': 'Une étiquette ne doit pas dépasser {{ max }} caractères',
+    'tags.*.minLength': 'Une étiquette ne peut pas être vide',
+    'tags.*.required': 'Une étiquette ne peut pas être vide',
     'code.regex': 'Le code contient 6 chiffres',
     'color.regex': "La couleur du code n'est pas valide",
     'background.regex': "La couleur du fond n'est pas valide",
@@ -44,6 +48,7 @@ vine.messagesProvider = new SimpleMessagesProvider(
     token: 'jeton',
     name: 'nom',
     title: 'titre',
+    tags: 'étiquettes',
     frameText: 'texte du cadre',
   }
 )

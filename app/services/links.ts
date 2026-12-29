@@ -1,6 +1,7 @@
 import hash from '@adonisjs/core/services/hash'
 import type { DateTime } from 'luxon'
 import Url from '#models/url'
+import { matchTags } from '#services/tags'
 import { notifyWebhooks } from '#services/webhooks'
 import { appUrl } from '../utils/app_url.js'
 import { generateShortCode } from '../utils/short_code.js'
@@ -10,6 +11,7 @@ export interface LinkChanges {
   originalUrl?: string
   shortCode?: string
   title?: string | null
+  tags?: string[]
   expiresOn?: DateTime | null
   password?: string | null
 }
@@ -34,10 +36,14 @@ const freeCode = async (): Promise<string> => {
 
 const applyOptions = async (
   url: Url,
-  { title, expiresOn, password }: LinkChanges
+  { title, tags, expiresOn, password }: LinkChanges
 ): Promise<void> => {
   if (title !== undefined) {
     url.title = title
+  }
+  // Les étiquettes appartiennent à un compte
+  if (tags !== undefined && url.userId) {
+    url.tags = await matchTags(url.userId, tags)
   }
   if (expiresOn !== undefined) {
     url.expiresOn = expiresOn
@@ -103,6 +109,7 @@ export const serializeLink = (url: Url) => ({
   shortUrl: appUrl(url.shortUrl),
   originalUrl: url.originalUrl,
   title: url.title ?? null,
+  tags: url.tags ?? [],
   expiresOn: url.expiresOn?.toISODate() ?? null,
   isExpired: url.isExpired,
   isProtected: Boolean(url.password),

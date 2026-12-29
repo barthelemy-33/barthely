@@ -1,5 +1,6 @@
 import vine from '@vinejs/vine'
 import { DateTime } from 'luxon'
+import { MAX_TAGS, TAG_LENGTH } from '#services/tags'
 
 // Codes interdits : ils masqueraient les pages de l'application
 const reservedCodes = [
@@ -44,6 +45,20 @@ const shortCode = () =>
 // Absent : on garde le titre. Vide : on affiche le nom du site
 const title = () => vine.string().trim().maxLength(100).nullable().optional()
 
+// Absentes : on garde les étiquettes. Liste vide : on les retire toutes
+const tags = () =>
+  vine
+    .array(
+      vine
+        .string()
+        .trim()
+        .minLength(1)
+        .maxLength(TAG_LENGTH)
+        .transform((value) => value.replace(/\s+/g, ' '))
+    )
+    .maxLength(MAX_TAGS)
+    .optional()
+
 export const createUrlValidator = vine.compile(
   vine.object({
     originalUrl: originalUrl(),
@@ -68,6 +83,7 @@ export const updateUrlValidator = vine.compile(
   vine.object({
     originalUrl: originalUrl().optional(),
     title: title(),
+    tags: tags(),
     shortUrl: shortCode().optional(),
     password: password(),
     expiresOn: expiresOn(),
@@ -81,6 +97,7 @@ export const apiCreateLinkValidator = vine.compile(
     shortCode: shortCode().optional(),
     isQr: vine.boolean().optional(),
     title: title(),
+    tags: tags(),
     password: password(),
     expiresOn: expiresOn(),
   })
@@ -90,6 +107,7 @@ export const apiUpdateLinkValidator = vine.compile(
   vine.object({
     originalUrl: originalUrl().optional(),
     title: title(),
+    tags: tags(),
     shortCode: shortCode().optional(),
     password: password(),
     expiresOn: expiresOn(),

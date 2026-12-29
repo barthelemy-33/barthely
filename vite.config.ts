@@ -18,6 +18,7 @@ export default defineConfig({
         'resources/js/login.js',
         'resources/js/password_toggle.js',
         'resources/js/profile.js',
+        'resources/js/qr_design.js',
         'resources/js/register.js',
         'resources/js/reset_password.js',
         'resources/js/verify_email.js',

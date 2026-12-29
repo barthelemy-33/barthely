@@ -1,13 +1,24 @@
 import { test } from '@japa/runner'
 import Url from '#models/url'
+import { DEFAULT_STYLE } from '../../app/utils/qr_svg.js'
 import { createUser, isolateTests } from '#tests/helpers'
 
 // Image PNG transparente de 1 pixel
 const LOGO =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 
+const STYLE = {
+  ...DEFAULT_STYLE,
+  color: '#5a45ff',
+  pattern: 'dots',
+  corner: 'leaf',
+  cornerColor: '#15803d',
+  frame: 'label',
+  frameText: 'Voir <le> menu',
+}
+
 const createUrl = (userId: number) =>
-  Url.create({ shortUrl: 'menu', originalUrl: 'https://example.com', userId })
+  Url.create({ shortUrl: 'menu', originalUrl: 'https://example.com', userId, isQr: true })
 
 test.group('QR codes personnalisés', (group) => {
   isolateTests(group)
@@ -21,7 +32,7 @@ test.group('QR codes personnalisés', (group) => {
     const save = (logo: string | null) =>
       client
         .put(`/urls/${url.id}/qr`)
-        .json({ color: '#5a45ff', background: '#ffffff', logo })
+        .json({ ...STYLE, logo })
         .loginAs(alice)
         .withCsrfToken()
 
@@ -30,6 +41,8 @@ test.group('QR codes personnalisés', (group) => {
     await url.refresh()
     assert.equal(url.qrColor, '#5a45ff')
     assert.equal(url.qrLogo, LOGO)
+    assert.equal(url.qrPattern, 'dots')
+    assert.equal(url.qrFrameText, 'Voir <le> menu')
 
     // Le logo est lourd : la liste JSON ne le contient pas
     const list = await client.get('/urls').loginAs(alice)
@@ -44,6 +57,10 @@ test.group('QR codes personnalisés', (group) => {
     .with([
       { name: 'un QR code illisible', data: { color: '#ffff00' } },
       { name: 'une couleur invalide', data: { color: '"/><script>' } },
+      { name: 'des coins illisibles', data: { cornerColor: '#ffff00' } },
+      { name: 'un cadre illisible', data: { frame: 'label', frameColor: '#eeeeee' } },
+      { name: 'un motif inconnu', data: { pattern: 'x' } },
+      { name: 'un texte trop long', data: { frameText: 'a'.repeat(21) } },
       { name: 'un logo SVG', data: { logo: 'data:image/svg+xml;base64,PHN2Zz4=' } },
       { name: 'un faux PNG', data: { logo: 'data:image/png;base64,PHN2Zz4=' } },
       { name: 'un logo trop lourd', data: { logo: LOGO.replace('==', 'A'.repeat(200_000)) } },
@@ -53,7 +70,7 @@ test.group('QR codes personnalisés', (group) => {
       const url = await createUrl(alice.id)
       const response = await client
         .put(`/urls/${url.id}/qr`)
-        .json({ color: '#000000', background: '#ffffff', logo: null, ...data })
+        .json({ ...DEFAULT_STYLE, ...data })
         .accept('json')
         .loginAs(alice)
         .withCsrfToken()
@@ -64,14 +81,21 @@ test.group('QR codes personnalisés', (group) => {
       assert.isNull(url.qrLogo)
     })
 
+  test('la page de personnalisation est réservée au propriétaire', async ({ client }) => {
+    const [alice, bob] = [await createUser('alice'), await createUser('bob')]
+    const url = await createUrl(alice.id)
+    const path = `/qr-codes/${url.id}/personnaliser`
+    const page = await client.get(path).loginAs(alice)
+    page.assertStatus(200)
+    page.assertTextIncludes('Texte du cadre')
+    const refused = await client.get(path).loginAs(bob)
+    refused.assertStatus(404)
+  })
+
   test('on ne personnalise pas le QR code d’un autre', async ({ client, assert }) => {
     const [alice, bob] = [await createUser('alice'), await createUser('bob')]
     const url = await createUrl(alice.id)
-    const response = await client
-      .put(`/urls/${url.id}/qr`)
-      .json({ color: '#5a45ff', background: '#ffffff', logo: null })
-      .loginAs(bob)
-      .withCsrfToken()
+    const response = await client.put(`/urls/${url.id}/qr`).json(STYLE).loginAs(bob).withCsrfToken()
 
     response.assertStatus(403)
     await url.refresh()

@@ -1,4 +1,5 @@
 import vine from '@vinejs/vine'
+import { CORNERS, FRAME_TEXT_MAX, FRAMES, PATTERNS } from '../utils/qr_svg.js'
 
 const PNG_PREFIX = 'data:image/png;base64,'
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
@@ -26,4 +27,10 @@ export const qrStyleValidator = vine.create({
     .regex(/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/)
     .use(isPng())
     .nullable(),
+  pattern: vine.enum(PATTERNS),
+  corner: vine.enum(CORNERS),
+  cornerColor: color().nullable(),
+  frame: vine.enum(FRAMES),
+  frameText: vine.string().trim().maxLength(FRAME_TEXT_MAX).nullable(),
+  frameColor: color(),
 })

@@ -1,7 +1,17 @@
 import { test } from '@japa/runner'
-import { isReadable, renderQrCode } from '#services/qr_code'
+import { renderQrCode } from '#services/qr_code'
+import {
+  DEFAULT_STYLE,
+  isReadable,
+  isStyleReadable,
+  PATTERNS,
+  type QrStyle,
+} from '../../app/utils/qr_svg.js'
 
-const decode = (dataUrl: string) => Buffer.from(dataUrl.split(',')[1], 'base64').toString()
+const render = (style: Partial<QrStyle>) => {
+  const dataUrl = renderQrCode('https://example.com', { ...DEFAULT_STYLE, ...style })
+  return Buffer.from(dataUrl.split(',')[1], 'base64').toString()
+}
 
 test.group('QR code', () => {
   test('{color} sur {background} : lisible = {expected}')
@@ -16,22 +26,37 @@ test.group('QR code', () => {
       assert.equal(isReadable(color, background), expected)
     })
 
-  test('applique les couleurs et cache le logo absent', ({ assert }) => {
-    const svg = decode(
-      renderQrCode('https://example.com', { color: '#5a45ff', background: '#eceaff', logo: null })
-    )
+  test('la couleur du cadre ne compte que s’il y a un cadre', ({ assert }) => {
+    const style = { ...DEFAULT_STYLE, frameColor: '#ffff00' }
+    assert.isTrue(isStyleReadable(style))
+    assert.isFalse(isStyleReadable({ ...style, frame: 'border' }))
+  })
+
+  test('applique les couleurs, sans logo', ({ assert }) => {
+    const svg = render({ color: '#5a45ff', background: '#eceaff', cornerColor: '#15803d' })
     assert.include(svg, 'fill="#5a45ff"')
     assert.include(svg, 'fill="#eceaff"')
-    assert.include(svg, '<g id="logo" display="none">')
-    assert.notInclude(svg, 'href')
+    assert.lengthOf(svg.match(/fill="#15803d"/g)!, 3)
+    assert.notInclude(svg, '<image')
   })
 
   test('place le logo au centre', ({ assert }) => {
     const logo = 'data:image/png;base64,AAAA'
-    const svg = decode(
-      renderQrCode('https://example.com', { color: '#000000', background: '#ffffff', logo })
-    )
-    assert.include(svg, `href="${logo}"`)
-    assert.notInclude(svg, 'display="none"')
+    assert.include(render({ logo }), `href="${logo}"`)
+  })
+
+  test('chaque motif a son dessin', ({ assert }) => {
+    const drawings = PATTERNS.map((pattern) => render({ pattern }))
+    assert.equal(new Set(drawings).size, PATTERNS.length)
+    for (const svg of drawings) {
+      assert.notMatch(svg, /NaN|undefined/)
+    }
+  })
+
+  test('le texte du cadre ne peut pas casser le SVG', ({ assert }) => {
+    const svg = render({ frame: 'label', frameText: '</text><a>&"\u0000' })
+    assert.include(svg, '&lt;/text&gt;&lt;a&gt;&amp;&quot;</text>')
+    assert.include(render({ frame: 'below' }), 'SCANNE-MOI')
+    assert.notInclude(render({ frame: 'border' }), '<text')
   })
 })

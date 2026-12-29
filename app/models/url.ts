@@ -2,6 +2,7 @@ import { DateTime } from 'luxon'
 import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import User from '#models/user'
+import type { QrStyle } from '../utils/qr_svg.js'
 
 // Les dates suivent l'heure de Kinshasa
 export const TIME_ZONE = 'Africa/Kinshasa'
@@ -32,6 +33,24 @@ export default class Url extends BaseModel {
 
   @column({ serializeAs: null })
   declare qrLogo: string | null
+
+  @column()
+  declare qrPattern: QrStyle['pattern']
+
+  @column()
+  declare qrCorner: QrStyle['corner']
+
+  @column()
+  declare qrCornerColor: string | null // null : comme le code
+
+  @column()
+  declare qrFrame: QrStyle['frame']
+
+  @column()
+  declare qrFrameText: string | null // null : texte par défaut
+
+  @column()
+  declare qrFrameColor: string
 
   @column({ serializeAs: null })
   declare password: string | null // haché ; null : lien ouvert à tous

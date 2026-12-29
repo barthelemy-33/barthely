@@ -17,6 +17,7 @@ const ApiDocsController = () => import('#controllers/api/docs_controller')
 const ApiLinksController = () => import('#controllers/api/links_controller')
 const WebhooksController = () => import('#controllers/webhooks_controller')
 const DashboardController = () => import('#controllers/dashboard_controller')
+const QrDesignsController = () => import('#controllers/qr_designs_controller')
 const GoogleAuthController = () => import('#controllers/google_auth_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
@@ -94,13 +95,14 @@ router
     router.post('/logout', [AuthController, 'logout'])
     router.get('/urls', [UrlsController, 'index'])
     router.put('/urls/:id', [UrlsController, 'update'])
-    router.put('/urls/:id/qr', [UrlsController, 'updateQr'])
+    router.put('/urls/:id/qr', [QrDesignsController, 'update']).where('id', ID)
     router.delete('/urls/:id', [UrlsController, 'destroy'])
     router.get('/home', [DashboardController, 'home'])
     router.get('/links', [DashboardController, 'links'])
     router.get('/links/:id', [DashboardController, 'linkDetails']).where('id', ID)
     router.get('/qr-codes', [DashboardController, 'qrCodes'])
     router.get('/qr-codes/:id', [DashboardController, 'qrCodeDetails']).where('id', ID)
+    router.get('/qr-codes/:id/personnaliser', [QrDesignsController, 'edit']).where('id', ID)
     router.get('/analytics', [DashboardController, 'analytics'])
     router.on('/goToUrl').redirectToPath('/links') // ancienne adresse
   })

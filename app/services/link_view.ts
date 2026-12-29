@@ -1,7 +1,7 @@
 import type Url from '#models/url'
 import { TIME_ZONE } from '#models/url'
 import { getClickStats } from '#services/click_stats'
-import { renderQrCode } from '#services/qr_code'
+import { renderQrCode, styleOf } from '#services/qr_code'
 import { appUrl, qrUrl, shortLabel } from '../utils/app_url.js'
 
 // Page de détails d'un lien ou d'un QR code
@@ -29,13 +29,7 @@ export const presentLinks = async (urls: Url[]) => {
       .setLocale('fr')
       .toFormat("d LLL yyyy 'à' HH:mm"),
     createdLabel: url.createdAt.setZone(TIME_ZONE).setLocale('fr').toFormat('d LLL yyyy'),
-    qrCode: url.isQr
-      ? renderQrCode(qrUrl(url.shortUrl), {
-          color: url.qrColor,
-          background: url.qrBackground,
-          logo: url.qrLogo,
-        })
-      : null,
+    qrCode: url.isQr ? renderQrCode(qrUrl(url.shortUrl), styleOf(url)) : null,
     visits: stats.get(url.id)!.total,
     scans: stats.get(url.id)!.scans,
   }))

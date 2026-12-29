@@ -78,7 +78,7 @@ function showCreated({ shortUrl, label, qrCode, detailsPath }) {
   // Un visiteur sans compte n'a pas de page de détails
   if (detailsPath) {
     document.getElementById('createdDetails').href = detailsPath
-    document.getElementById('createdCustomize').href = `${detailsPath}?personnaliser=1`
+    document.getElementById('createdCustomize').href = `${detailsPath}/personnaliser`
   }
 
   form.reset()

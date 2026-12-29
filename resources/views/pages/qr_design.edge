@@ -1,0 +1,156 @@
+@appLayout({ title: 'Personnaliser le QR code', scripts: ['resources/js/app.js', 'resources/js/qr_design.js'], active: 'qr' })
+  @let(tile = 'flex size-16 cursor-pointer items-center justify-center rounded-xl border border-sand-6 bg-white p-3 transition hover:border-sand-9 has-checked:border-primary has-checked:ring-2 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-primary')
+  @let(field = 'w-full rounded-lg border border-sand-9 bg-white px-4 py-2.5')
+  @let(colorField = 'block h-11 w-full cursor-pointer rounded-lg border border-sand-6 bg-white p-1')
+  @let(card = 'rounded-2xl border border-sand-5 bg-white p-5 sm:p-6')
+  <main class="mx-auto w-full max-w-5xl flex-1 px-5 py-8 md:py-12">
+    <a href="{{ backPath }}" class="text-sm font-medium text-primary hover:underline">← {{ label }}</a>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight md:text-4xl">Personnaliser le QR code</h1>
+
+    <form id="designForm" data-id="{{ id }}" data-modules="{{ modules }}" data-back="{{ backPath }}" class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      {{-- Aperçu : reste visible pendant les réglages, en haut sur mobile --}}
+      <aside class="sticky top-0 z-10 -mx-5 border-b border-sand-5 bg-sand-2 px-5 py-3 lg:top-8 lg:order-last lg:mx-0 lg:self-start lg:rounded-2xl lg:border lg:bg-white lg:p-6">
+        <h2 class="hidden text-center font-semibold lg:block">Aperçu</h2>
+        <img id="designPreview" alt="Aperçu du QR code" class="mx-auto h-36 w-auto max-w-full object-contain lg:mt-4 lg:h-auto lg:w-full" />
+        <p id="designWarning" role="status" class="mt-3 hidden text-center text-sm text-red-700">Difficile à lire : choisis des couleurs plus foncées sur un fond clair.</p>
+        <button type="button" id="designReset" class="mx-auto mt-3 block text-sm font-medium text-primary hover:underline">Tout remettre par défaut</button>
+      </aside>
+
+      <div class="flex min-w-0 flex-col gap-4">
+        <section class="{{ card }}">
+          <h2 class="text-lg font-semibold">Style</h2>
+          @each(group in [
+            { name: 'pattern', legend: 'Motif', items: choices.patterns },
+            { name: 'corner', legend: 'Coins', items: choices.corners },
+          ])
+            <fieldset class="mt-4">
+              <legend class="text-sm text-sand-11">{{ group.legend }}</legend>
+              <div class="mt-2 flex flex-wrap gap-3">
+                @each(item in group.items)
+                  <label class="{{ tile }}" title="{{ item.label }}">
+                    <input type="radio" name="{{ group.name }}" value="{{ item.id }}" aria-label="{{ item.label }}" class="sr-only" {{ style[group.name] === item.id ? 'checked' : '' }} />
+                    {{{ item.svg }}}
+                  </label>
+                @end
+              </div>
+            </fieldset>
+          @end
+        </section>
+
+        <section class="{{ card }}">
+          <h2 class="text-lg font-semibold">Couleurs</h2>
+          <div class="mt-4 flex flex-wrap gap-3">
+            @each((name, value) in choices.colors)
+              <button
+                type="button"
+                data-color="{{ value }}"
+                aria-label="{{ name }}"
+                aria-pressed="false"
+                title="{{ name }}"
+                class="preset size-10 rounded-full ring-offset-2 transition hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-primary"
+                style="background: {{ value }}"
+              ></button>
+            @end
+          </div>
+          <div class="mt-5 grid grid-cols-2 gap-4">
+            <label class="text-sm text-sand-11">
+              Couleur du code
+              <input type="color" name="color" value="{{ style.color }}" class="mt-1 {{ colorField }}" />
+            </label>
+            <label class="text-sm text-sand-11">
+              Couleur du fond
+              <input type="color" name="background" value="{{ style.background }}" class="mt-1 {{ colorField }}" />
+            </label>
+          </div>
+          <label class="mt-5 flex items-center gap-2 text-sm">
+            <input type="checkbox" name="sameCorner" class="size-4 accent-primary" {{ style.cornerColor ? '' : 'checked' }} />
+            Coins de la même couleur que le code
+          </label>
+          <label id="cornerColorField" class="mt-4 block text-sm text-sand-11 sm:w-1/2">
+            Couleur des coins
+            <input type="color" name="cornerColor" value="{{ style.cornerColor ?? style.color }}" class="mt-1 {{ colorField }}" />
+          </label>
+        </section>
+
+        <section class="{{ card }}">
+          <h2 class="text-lg font-semibold">Au centre</h2>
+          <fieldset class="mt-4">
+            <legend class="sr-only">Au centre du QR code</legend>
+            <div class="flex flex-wrap gap-3">
+              <label class="{{ tile }}" title="Rien">
+                <input type="radio" name="center" value="none" aria-label="Rien" class="sr-only" {{ style.logo ? '' : 'checked' }} />
+                @!icon({ name: 'close', size: 'size-7' })
+              </label>
+              @if(style.logo)
+                <label class="{{ tile }}" title="Image actuelle">
+                  <input type="radio" name="center" value="current" aria-label="Image actuelle" class="sr-only" checked />
+                  <img id="currentLogo" src="{{ style.logo }}" alt="" class="size-full object-contain" />
+                </label>
+              @end
+              <label class="{{ tile }}" title="Mon image">
+                <input type="radio" name="center" value="image" aria-label="Mon image" class="sr-only" />
+                @!icon({ name: 'image', size: 'size-7' })
+              </label>
+              <label class="{{ tile }} text-xs font-bold" title="Mon texte">
+                <input type="radio" name="center" value="text" aria-label="Mon texte" class="sr-only" />
+                TEXTE
+              </label>
+              @each((name, id) in choices.icons)
+                <label class="{{ tile }}" title="{{ name }}">
+                  <input type="radio" name="center" value="icon-{{ id }}" aria-label="{{ name }}" class="sr-only" />
+                  @!icon({ name: id, size: 'size-7' })
+                </label>
+              @end
+            </div>
+          </fieldset>
+          <label id="centerImageField" class="mt-4 hidden text-sm text-sand-11">
+            Choisis un logo ou une photo
+            <input
+              type="file"
+              id="centerImage"
+              accept="image/*"
+              class="mt-1 block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-sand-6 file:bg-white file:px-3 file:py-1.5"
+            />
+          </label>
+          <label id="centerTextField" class="mt-4 hidden text-sm text-sand-11">
+            Ton texte, 12 caractères maximum
+            <input type="text" id="centerText" value="MENU" maxlength="12" autocomplete="off" class="mt-1 text-base text-sand-12 {{ field }}" />
+          </label>
+        </section>
+
+        <section class="{{ card }}">
+          <h2 class="text-lg font-semibold">Cadre</h2>
+          <fieldset class="mt-4">
+            <legend class="sr-only">Cadre du QR code</legend>
+            <div class="flex flex-wrap gap-3">
+              @each(item in choices.frames)
+                <label class="{{ tile }} size-20!" title="{{ item.label }}">
+                  <input type="radio" name="frame" value="{{ item.id }}" aria-label="{{ item.label }}" class="sr-only" {{ style.frame === item.id ? 'checked' : '' }} />
+                  <img src="{{ item.image }}" alt="" class="size-full object-contain" />
+                </label>
+              @end
+            </div>
+          </fieldset>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <label id="frameTextField" class="text-sm text-sand-11">
+              Texte du cadre
+              <input type="text" name="frameText" value="{{ style.frameText ?? '' }}" placeholder="{{ frameTextDefault }}" maxlength="{{ frameTextMax }}" autocomplete="off" class="mt-1 text-base text-sand-12 {{ field }}" />
+            </label>
+            <label id="frameColorField" class="text-sm text-sand-11">
+              Couleur du cadre
+              <input type="color" name="frameColor" value="{{ style.frame === 'none' ? style.color : style.frameColor }}" class="mt-1 {{ colorField }}" />
+            </label>
+          </div>
+        </section>
+
+        <div class="sticky bottom-0 z-10 -mx-5 border-t border-sand-5 bg-white px-5 py-4 sm:mx-0 sm:rounded-2xl sm:border">
+          <p id="designError" role="alert" class="mb-3 hidden text-sm text-red-700"></p>
+          <div class="flex items-center justify-between gap-3">
+            <a href="{{ backPath }}" class="rounded-lg border border-sand-6 px-5 py-2.5 font-medium transition hover:bg-sand-3">Annuler</a>
+            <button type="submit" class="rounded-lg bg-primary px-5 py-2.5 font-semibold text-white transition hover:bg-primary-dark disabled:opacity-60">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </main>
+@end

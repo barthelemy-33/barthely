@@ -27,6 +27,8 @@ vine.messagesProvider = new SimpleMessagesProvider(
     'code.regex': 'Le code contient 6 chiffres',
     'color.regex': "La couleur du code n'est pas valide",
     'background.regex': "La couleur du fond n'est pas valide",
+    'cornerColor.regex': "La couleur des coins n'est pas valide",
+    'frameColor.regex': "La couleur du cadre n'est pas valide",
     'logo.regex': 'Le logo doit être une image PNG',
     'logo.maxLength': 'Le logo est trop lourd, choisis une image plus simple',
   },
@@ -41,5 +43,6 @@ vine.messagesProvider = new SimpleMessagesProvider(
     shortCode: 'code court',
     token: 'jeton',
     name: 'nom',
+    frameText: 'texte du cadre',
   }
 )

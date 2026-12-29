@@ -16,7 +16,8 @@ visite, la première page peut mettre une minute à s'ouvrir)
 - **Liens courts** avec un code automatique de 6 caractères ou un code au choix
 - **Adresses longues** acceptées, jusqu'à 2 048 caractères
 - **QR codes** à télécharger en PNG, rangés à part des liens courts
-- **QR codes personnalisés** : couleurs au choix et logo au centre, avec aperçu immédiat
+- **QR codes personnalisés** : motifs, formes des coins, couleurs, cadre avec un texte, et logo, icône
+  ou mot au centre, avec aperçu immédiat
 - **Utilisable sans compte** : les liens créés avant l'inscription rejoignent ensuite l'historique
 - **Espace personnel** : un accueil après la connexion, une page « Liens » et une page « QR codes »
 - **Historique** : rechercher, trier, copier, modifier et supprimer ses liens
@@ -70,7 +71,8 @@ Les chiffres de ces captures sont des exemples.
 - **Statistiques sans données personnelles** : un simple compteur par lien et par jour, sans adresse
   IP ni cookie. Les robots connus et les aperçus de messageries ne sont pas comptés.
 - **QR codes toujours lisibles** : le serveur refuse les couleurs trop proches, et le code corrige
-  jusqu'à 30 % d'erreurs pour compenser la partie cachée par le logo.
+  jusqu'à 30 % d'erreurs pour compenser la partie cachée par le logo. Le même fichier dessine
+  l'aperçu et le résultat, qui sont donc toujours identiques.
 - **Un lien bloqué garde son code** : son propriétaire ne peut ni le modifier, ni le supprimer pour
   reprendre la même adresse.
 - **Un lien expiré n'est pas supprimé** : il marche jusqu'à la fin du jour choisi, à l'heure de

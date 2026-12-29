@@ -74,10 +74,9 @@
         <h2 class="text-lg font-semibold">QR code</h2>
         @if(url.isQr)
           <img
-            id="qr-{{ url.id }}"
             src="{{ url.qrCode }}"
             alt="QR code {{ url.shortUrl }}"
-            class="w-full max-w-56 self-center rounded-lg border border-sand-4"
+            class="h-auto w-full max-w-56 self-center rounded-lg border border-sand-4 bg-white"
           />
           <div class="flex flex-wrap justify-center gap-2">
             @!qrActions({ url })
@@ -100,7 +99,4 @@
   </main>
 
   @!editDialog({ isQr: url.isQr })
-  @if(url.isQr)
-    @!qrDialog()
-  @end
 @end

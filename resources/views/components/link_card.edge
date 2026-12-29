@@ -7,10 +7,9 @@
 >
   @if(url.isQr)
     <img
-      id="qr-{{ url.id }}"
       src="{{ url.qrCode }}"
       alt="QR code {{ url.shortUrl }}"
-      class="size-36 shrink-0 self-center rounded-lg border border-sand-4 sm:self-start"
+      class="size-36 shrink-0 self-center rounded-lg border border-sand-4 bg-white object-contain sm:self-start"
     />
   @end
   <div class="min-w-0 flex-1">

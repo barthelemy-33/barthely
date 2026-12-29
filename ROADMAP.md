@@ -21,7 +21,7 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 - [x] Liens courts et QR codes, avec ou sans compte
 - [x] Historique : copier, modifier et supprimer ses liens
 - [x] Statistiques de clics : visites par lien et par jour, avec un graphique
-- [x] QR codes personnalisés : couleurs et logo au centre
+- [x] QR codes personnalisés : motifs, coins, couleurs, cadres et logo, icône ou texte au centre
 - [x] Liens et QR codes séparés, avec un accueil après la connexion
 - [x] Page « Analyses » : clics et scans par période, comparaison et liens les plus visités
 - [x] Page de détails pour chaque lien et chaque QR code

@@ -9,8 +9,6 @@ import { createLink, deleteLink, updateLink } from '#services/links'
 import { rememberGuestLink } from '#services/guest_links'
 import { recordClick } from '#services/click_stats'
 import { detailsPath } from '#services/link_view'
-import { isReadable } from '#services/qr_code'
-import { qrStyleValidator } from '#validators/qr_code'
 import { isHumanVisit } from '../utils/is_human_visit.js'
 
 // 512 px : assez grand pour être téléchargé et imprimé
@@ -157,29 +155,6 @@ export default class UrlsController {
     if (error) {
       return response.status(error.status).json({ message: error.message })
     }
-    return response.json(url)
-  }
-
-  // Change les couleurs et le logo du QR code
-
-  async updateQr({ params, request, response, auth }: HttpContext) {
-    const url = await Url.find(params.id)
-    if (!url) {
-      return response.notFound({ message: '404' })
-    }
-    if (url.userId !== auth.user!.id) {
-      return response.forbidden({ message: 'Ce lien ne vous appartient pas' })
-    }
-
-    const { color, background, logo } = await request.validateUsing(qrStyleValidator)
-    if (!isReadable(color, background)) {
-      return response.unprocessableEntity({
-        message:
-          'Le QR code serait difficile à lire : choisis un code plus foncé sur un fond clair',
-      })
-    }
-
-    await url.merge({ qrColor: color, qrBackground: background, qrLogo: logo }).save()
     return response.json(url)
   }
 

@@ -114,7 +114,8 @@ export default class UrlsController {
       const page = await view.render('pages/link_unavailable', {
         icon: 'lock',
         heading: 'Ce lien a été désactivé',
-        message: "Il a été bloqué par l'équipe de Barthely, car il pouvait être dangereux.",
+        message:
+          "Il a été bloqué par l'équipe de Barthely, car il pouvait être dangereux. C'est une erreur ? Écris-nous depuis la page Contact.",
       })
       response.status(410).send(page)
       return null

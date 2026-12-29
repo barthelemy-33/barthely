@@ -56,6 +56,8 @@
       </div>
     </div>
 
+    @!reportedLinks({ links: reportedLinks })
+
     <section class="mt-12">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -102,13 +104,7 @@
                   {{ url.email ?? 'Sans compte' }} · {{ url.createdAt }} · {{ url.visits }} {{ url.visits > 1 ? 'visites' : 'visite' }} (dont {{ url.scans }} par QR code)
                 </p>
               </div>
-              <button
-                class="block-btn self-start rounded-md border px-3 py-1.5 text-sm transition sm:self-center {{ url.blocked ? 'border-sand-6 hover:bg-sand-3' : 'border-red-300 text-red-600 hover:bg-red-50' }}"
-                data-id="{{ url.id }}"
-                data-short-url="{{ url.shortUrl }}"
-                data-blocked="{{ url.blocked ? 'true' : 'false' }}"
-                aria-label="{{ url.blocked ? 'Débloquer' : 'Bloquer' }} le lien {{ url.shortUrl }}"
-              >{{ url.blocked ? 'Débloquer' : 'Bloquer' }}</button>
+              @!blockButton({ id: url.id, shortUrl: url.shortUrl, blocked: url.blocked })
             </li>
           @end
         </ul>

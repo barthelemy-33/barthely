@@ -4,6 +4,7 @@ import Url from '#models/url'
 import { getAdminStats } from '#services/admin_stats'
 import { getClickStats } from '#services/click_stats'
 import { listUrls, readListOptions } from '#services/url_list'
+import { getReportedLinks } from '#services/reports'
 import { getUptime, uptimeEnabled } from '#services/uptime'
 import { connectedApps } from '../utils/connected_apps.js'
 import { shortLabel } from '../utils/app_url.js'
@@ -30,14 +31,28 @@ export default class AdminController {
       perPage: PER_PAGE,
       withEmail: true,
     })
-    const [stats, clicks, uptime] = await Promise.all([
+    const [stats, clicks, uptime, reported] = await Promise.all([
       getAdminStats(),
       getClickStats(urls.map((url) => url.id)),
       getUptime(),
+      getReportedLinks(),
     ])
+    const reportedLinks = []
+    for (const { url, reports } of reported) {
+      reportedLinks.push({
+        id: url.id,
+        label: shortLabel(url.shortUrl),
+        shortUrl: url.shortUrl,
+        originalUrl: url.originalUrl,
+        owner: url.user?.email ?? 'une personne sans compte',
+        blocked: url.blockedAt !== null,
+        reports,
+      })
+    }
 
     return view.render('pages/admin', {
       stats,
+      reportedLinks,
       connectedApps,
       uptime: describeUptime(uptime),
       search: options.search,

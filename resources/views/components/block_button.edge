@@ -1,0 +1,7 @@
+{{-- Bloque ou débloque un lien. Props : id, shortUrl, blocked --}}
+@let(button = 'block-btn self-start rounded-md border px-3 py-1.5 text-sm transition')
+@if(blocked)
+  <button class="{{ button }} border-sand-6 hover:bg-sand-3" data-id="{{ id }}" data-short-url="{{ shortUrl }}" data-blocked="true" aria-label="Débloquer le lien {{ shortUrl }}">Débloquer</button>
+@else
+  <button class="{{ button }} border-red-300 text-red-600 hover:bg-red-50" data-id="{{ id }}" data-short-url="{{ shortUrl }}" data-blocked="false" aria-label="Bloquer le lien {{ shortUrl }}">Bloquer</button>
+@end

@@ -383,6 +383,30 @@ document.querySelectorAll('.block-btn').forEach((button) => {
   })
 })
 
+// Classer les signalements d'un lien
+document.querySelectorAll('.close-reports-btn').forEach((button) => {
+  button.addEventListener('click', async () => {
+    const { id, shortUrl } = button.dataset
+    if (
+      !window.confirm(`Classer les signalements du lien « ${shortUrl} » ? Ils seront supprimés.`)
+    ) {
+      return
+    }
+    button.disabled = true
+    try {
+      const response = await sendRequest(`/admin/urls/${id}/reports`, 'DELETE')
+      if (response.ok) {
+        window.location.reload()
+        return
+      }
+      window.alert(await getErrorMessage(response))
+    } catch (err) {
+      window.alert('Une erreur est survenue, veuillez réessayer')
+    }
+    button.disabled = false
+  })
+})
+
 // bouton se deconnecter
 const logoutBtnTop = document.getElementById('logoutBtnTop')
 

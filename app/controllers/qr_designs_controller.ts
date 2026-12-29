@@ -104,7 +104,7 @@ export default class QrDesignsController {
 
     return view.render('pages/qr_design', {
       id: url.id,
-      label: shortLabel(url.shortUrl),
+      label: url.title ?? shortLabel(url.shortUrl),
       backPath: detailsPath(url),
       modules: qrModules(qrUrl(url.shortUrl)),
       style: styleOf(url),

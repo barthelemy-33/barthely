@@ -46,6 +46,7 @@ export default class AdminController {
         id: url.id,
         label: shortLabel(url.shortUrl),
         shortUrl: url.shortUrl,
+        title: url.title,
         originalUrl: url.originalUrl,
         email: url.user?.email ?? null,
         isQr: url.isQr,

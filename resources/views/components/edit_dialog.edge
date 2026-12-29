@@ -9,6 +9,15 @@
   </h2>
   <form id="editForm" class="flex flex-col gap-3">
     <input type="hidden" id="editId" />
+    <label for="editName" class="text-sm text-sand-11">Titre (facultatif)</label>
+    <input
+      type="text"
+      id="editName"
+      maxlength="100"
+      autocomplete="off"
+      placeholder="Menu du restaurant"
+      class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2"
+    />
     <label for="editOriginalUrl" class="text-sm text-sand-11">URL complète</label>
     <input
       type="url"

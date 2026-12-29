@@ -37,6 +37,23 @@
             class="w-full rounded-lg border border-sand-9 bg-white px-4 py-3.5 text-lg placeholder:text-sand-10 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/25"
           />
         </div>
+        {{-- Sans compte, personne ne reverrait ce titre --}}
+        @if(auth.user)
+          <div>
+            <label for="title" class="mb-1.5 block font-medium">
+              Titre <span class="font-normal text-sand-11">(optionnel)</span>
+            </label>
+            <input
+              type="text"
+              name="title"
+              id="title"
+              maxlength="100"
+              placeholder="Menu du restaurant"
+              autocomplete="off"
+              class="w-full rounded-lg border border-sand-9 bg-white px-4 py-3 placeholder:text-sand-10 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/25"
+            />
+          </div>
+        @end
         <div id="shortUrlField">
           <label for="shortUrl" class="mb-1.5 block font-medium">
             Code au choix <span class="font-normal text-sand-11">(optionnel)</span>

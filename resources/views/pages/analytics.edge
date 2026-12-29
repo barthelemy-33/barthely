@@ -16,7 +16,7 @@
                   <span class="text-primary">
                     @!icon({ name: item.isQr ? 'qr' : 'link', size: 'size-4' })
                   </span>
-                  <span class="min-w-0 flex-1 truncate font-medium group-hover:underline">/{{ item.code }}</span>
+                  <span class="min-w-0 flex-1 truncate font-medium group-hover:underline">{{ item.title ?? '/' + item.code }}</span>
                   <span>{{ item.total }} {{ item.total > 1 ? 'visites' : 'visite' }}</span>
                 </span>
                 <span class="mt-2 block h-2 rounded-full bg-sand-3">

@@ -6,6 +6,7 @@
     type="button"
     class="edit-btn {{ button }} border-sand-6 hover:bg-sand-3"
     data-id="{{ url.id }}"
+    data-title="{{ url.title ?? '' }}"
     data-original-url="{{ url.originalUrl }}"
     data-short-url="{{ url.shortUrl }}"
     data-expires-on="{{ url.expiresOn }}"

@@ -11,7 +11,14 @@ export interface AnalyticsFilter {
 }
 
 type Day = { label: string; clicks: number; scans: number }
-type TopLink = { id: number; code: string; isQr: boolean; total: number; width: number }
+type TopLink = {
+  id: number
+  code: string
+  title: string | null
+  isQr: boolean
+  total: number
+  width: number
+}
 
 // Évolution en % ; null s'il n'y avait rien à comparer
 const change = (current: number, previous: number): number | null =>
@@ -44,7 +51,7 @@ export const getAnalytics = async ({ userId, days, isQr, urlId }: AnalyticsFilte
     .select(db.raw('sum(scans)::int as scans'))
     .groupBy('day')
   const top = await visits(start)
-    .select('urls.id', 'short_url', 'is_qr')
+    .select('urls.id', 'short_url', 'title', 'is_qr')
     .select(db.raw('sum(clicks)::int as total'))
     .groupBy('urls.id')
     .orderByRaw('total desc, urls.id desc')
@@ -88,6 +95,7 @@ export const getAnalytics = async ({ userId, days, isQr, urlId }: AnalyticsFilte
     top: top.map((row): TopLink => ({
       id: row.id,
       code: row.short_url,
+      title: row.title,
       isQr: row.is_qr,
       total: row.total,
       width: Math.round((row.total / Math.max(top[0].total, 1)) * 100),

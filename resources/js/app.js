@@ -10,6 +10,7 @@ const deleteButtons = document.querySelectorAll('.delete-btn')
 const editButtons = document.querySelectorAll('.edit-btn')
 const editBox = document.getElementById('editBox')
 const editId = document.getElementById('editId')
+const editName = document.getElementById('editName')
 const editOriginalUrl = document.getElementById('editOriginalUrl')
 const editShortUrl = document.getElementById('editShortUrl')
 const editExpiresOn = document.getElementById('editExpiresOn')
@@ -123,7 +124,7 @@ modeButtons.forEach((button) => {
   })
 })
 
-// « /home?creer=qr&url=… » ouvre l'onglet QR code et remplit l'adresse
+// « /home?creer=qr&url=…&titre=… » ouvre l'onglet QR code et remplit le formulaire
 
 if (form) {
   const query = new URLSearchParams(window.location.search)
@@ -132,6 +133,10 @@ if (form) {
   }
   if (query.has('url')) {
     document.getElementById('originalUrl').value = query.get('url')
+  }
+  const title = document.getElementById('title')
+  if (title && query.has('titre')) {
+    title.value = query.get('titre')
   }
 }
 
@@ -176,12 +181,19 @@ if (form) {
     errorMessage.classList.add('hidden')
     const originalUrl = document.getElementById('originalUrl').value
     const shortUrl = document.getElementById('shortUrl').value
+    // Champ absent sans compte
+    const title = document.getElementById('title')?.value
     const isQr =
       document.querySelector('.mode-btn[data-mode="qr"]').getAttribute('aria-pressed') === 'true'
     const submitButton = form.querySelector('button[type="submit"]')
     submitButton.disabled = true
     try {
-      const response = await sendRequest('/urls', 'POST', { originalUrl, shortUrl, isQr })
+      const response = await sendRequest('/urls', 'POST', {
+        originalUrl,
+        shortUrl,
+        isQr,
+        title,
+      })
       if (!response.ok) {
         errorMessage.textContent = await getErrorMessage(response)
         errorMessage.classList.remove('hidden')
@@ -270,6 +282,7 @@ if (clearExpiresOn) {
 editButtons.forEach((button) => {
   button.addEventListener('click', () => {
     editId.value = button.dataset.id
+    editName.value = button.dataset.title
     editOriginalUrl.value = button.dataset.originalUrl
     editShortUrl.value = button.dataset.shortUrl
     editExpiresOn.value = button.dataset.expiresOn
@@ -316,7 +329,12 @@ if (editForm) {
     const id = editId.value
     const originalUrl = editOriginalUrl.value
     const shortUrl = editShortUrl.value
-    const data = { originalUrl, shortUrl, expiresOn: editExpiresOn.value }
+    const data = {
+      title: editName.value,
+      originalUrl,
+      shortUrl,
+      expiresOn: editExpiresOn.value,
+    }
 
     // Absent : le serveur garde le mot de passe actuel. Vide : il le retire.
     if (editRemovePassword.checked) {

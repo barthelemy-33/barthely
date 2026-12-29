@@ -94,6 +94,9 @@
                   @end
                 </p>
                 {{-- Simple texte : on ne doit pas ouvrir un site dangereux par erreur --}}
+                @if(url.title)
+                  <p class="mt-1 text-sm font-medium break-words">{{ url.title }}</p>
+                @end
                 <p class="mt-1 line-clamp-3 text-sm text-sand-11 break-all" title="{{ url.originalUrl }}">{{ url.originalUrl }}</p>
                 <p class="mt-1 text-xs text-sand-11">
                   {{ url.email ?? 'Sans compte' }} · {{ url.createdAt }} · {{ url.visits }} {{ url.visits > 1 ? 'visites' : 'visite' }} (dont {{ url.scans }} par QR code)

@@ -21,6 +21,7 @@ export default class UrlsController {
       originalUrl,
       shortUrl: customShortCode,
       isQr,
+      title,
     } = await request.validateUsing(createUrlValidator)
     const user = auth.user
 
@@ -28,6 +29,7 @@ export default class UrlsController {
       originalUrl,
       shortCode: customShortCode,
       isQr,
+      title,
       userId: user?.id ?? null,
     })
     if (error) {

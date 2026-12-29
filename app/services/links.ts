@@ -21,6 +21,7 @@ export interface LinkChanges {
 type LinkError = { status: number; message: string }
 type LinkResult = { url: Url; error?: undefined } | { url?: undefined; error: LinkError }
 
+const UNIQUE_VIOLATION = '23505' // code d'erreur de PostgreSQL
 const TAKEN: LinkError = { status: 409, message: 'Ce code court est déjà utilisé' }
 const RETIRED: LinkError = {
   status: 409,
@@ -38,6 +39,19 @@ const codeError = async (code: string): Promise<LinkError | null> => {
     return RETIRED
   }
   return null
+}
+
+// Faux si une autre demande a pris le même code au même instant
+const saveUnlessTaken = async (url: Url): Promise<boolean> => {
+  try {
+    await url.save()
+    return true
+  } catch (error) {
+    if (error.code === UNIQUE_VIOLATION) {
+      return false
+    }
+    throw error
+  }
 }
 
 const freeCode = async (): Promise<string> => {
@@ -84,7 +98,9 @@ export const createLink = async (
     isQr: data.isQr ?? false,
   })
   await applyOptions(url, data)
-  await url.save()
+  if (!(await saveUnlessTaken(url))) {
+    return { error: TAKEN }
+  }
   await notifyWebhooks(url.userId, 'link.created', serializeLink(url))
   return { url }
 }
@@ -105,7 +121,9 @@ export const updateLink = async (url: Url, changes: LinkChanges): Promise<LinkRe
     url.originalUrl = originalUrl
   }
   await applyOptions(url, changes)
-  await url.save()
+  if (!(await saveUnlessTaken(url))) {
+    return { error: TAKEN }
+  }
   await notifyWebhooks(url.userId, 'link.updated', serializeLink(url))
   return { url }
 }

@@ -18,6 +18,7 @@ Ce qui est prévu pour Barthely, par ordre de priorité.
 
 ## Déjà fait
 
+- [x] Mots de passe de 8 caractères minimum, sans bloquer les anciens comptes
 - [x] Codes courts jamais réattribués, codes réservés et liens vers Barthely refusés
 - [x] Test de vulnérabilité : sessions, fichiers, essais de mot de passe et en-têtes de sécurité
 - [x] Liens courts et QR codes, avec ou sans compte

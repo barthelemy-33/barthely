@@ -8,7 +8,7 @@ const LEVELS = [
 
 // La longueur compte plus que les symboles
 function getLevel(password) {
-  if (password.length < 6) {
+  if (password.length < 8) {
     return 0
   }
   const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z\d]/].filter((kind) => kind.test(password)).length
@@ -18,7 +18,7 @@ function getLevel(password) {
   if (password.length >= 14 || (password.length >= 10 && kinds >= 3)) {
     return 3
   }
-  return password.length >= 10 || (password.length >= 8 && kinds >= 2) ? 2 : 1
+  return password.length >= 10 || kinds >= 2 ? 2 : 1
 }
 
 document.querySelectorAll('.password-meter').forEach((meter) => {

@@ -42,7 +42,7 @@ test.group('Sécurité', (group) => {
     const [thief, owner] = [await connect(client), await connect(client)]
     const response = await client
       .post('/change-password')
-      .json({ currentPassword: 'secret1', newPassword: 'secret2' })
+      .json({ currentPassword: 'secret1', newPassword: 'secret22' })
       .withSession(owner)
       .withCsrfToken()
     response.assertStatus(200)
@@ -64,7 +64,7 @@ test.group('Sécurité', (group) => {
       .save()
     const response = await client
       .post('/reset-password')
-      .json({ token, password: 'secret2' })
+      .json({ token, password: 'secret22' })
       .withCsrfToken()
     response.assertStatus(200)
     assert.equal(await statusOf(client, session), 302)
@@ -106,7 +106,7 @@ test.group('Sécurité', (group) => {
     const change = () =>
       client
         .post('/change-password')
-        .json({ currentPassword: 'faux', newPassword: 'secret2' })
+        .json({ currentPassword: 'faux', newPassword: 'secret22' })
         .loginAs(alice)
         .withCsrfToken()
     for (let i = 0; i < 20; i++) {

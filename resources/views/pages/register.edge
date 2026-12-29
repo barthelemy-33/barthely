@@ -17,7 +17,7 @@
   <form id="registerForm" class="group flex flex-col gap-4">
     @!field({ id: 'name', label: 'Nom complet', type: 'text', autocomplete: 'name', icon: 'user', minlength: 3 })
     @!field({ id: 'email', label: 'Email', type: 'email', autocomplete: 'email', icon: 'mail' })
-    @!field({ id: 'password', label: 'Mot de passe', type: 'password', icon: 'lock', autocomplete: 'new-password', minlength: 6, hint: '6 caractères minimum', meter: true })
+    @!field({ id: 'password', label: 'Mot de passe', type: 'password', icon: 'lock', autocomplete: 'new-password', minlength: 8, hint: '8 caractères minimum', meter: true })
     @!field({ id: 'confirmPassword', label: 'Confirme le mot de passe', type: 'password', icon: 'lock', autocomplete: 'new-password' })
     @!formMessage()
     @!submitButton({ label: 'Créer mon compte' })

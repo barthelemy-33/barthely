@@ -60,7 +60,7 @@
           @if(user.password)
             <form id="changePasswordForm" class="group flex flex-col gap-4">
               @!field({ id: 'currentPassword', label: 'Mot de passe actuel', type: 'password', autocomplete: 'current-password' })
-              @!field({ id: 'newPassword', label: 'Nouveau mot de passe', type: 'password', autocomplete: 'new-password', minlength: 6, hint: '6 caractères minimum', meter: true })
+              @!field({ id: 'newPassword', label: 'Nouveau mot de passe', type: 'password', autocomplete: 'new-password', minlength: 8, hint: '8 caractères minimum', meter: true })
               @!formMessage()
               <div class="sm:self-start">
                 @!submitButton({ label: 'Changer le mot de passe' })

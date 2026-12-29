@@ -14,23 +14,26 @@ const alice = {
   password: 'secret1',
 }
 
+// « alice » a un ancien mot de passe de 7 caractères ; un nouveau compte en demande 8
+const newcomer = { ...alice, password: 'secret12' }
+
 test.group('Inscription et connexion', (group) => {
   isolateTests(group)
   group.each.teardown(() => mail.restore())
 
   test('crée un compte sans jamais renvoyer le mot de passe', async ({ client, assert }) => {
     mail.fake()
-    const response = await client.post('/register').json(alice).withCsrfToken()
+    const response = await client.post('/register').json(newcomer).withCsrfToken()
 
     response.assertStatus(200)
     assert.notProperty(response.body().user, 'password')
     const user = await User.findByOrFail('email', alice.email)
-    assert.isTrue(await hash.verify(user.password!, 'secret1'))
+    assert.isTrue(await hash.verify(user.password!, newcomer.password))
   })
 
   test('refuse un email déjà utilisé', async ({ client, assert }) => {
     await createUser('alice')
-    const response = await client.post('/register').json(alice).accept('json').withCsrfToken()
+    const response = await client.post('/register').json(newcomer).accept('json').withCsrfToken()
 
     response.assertStatus(422)
     assert.equal(response.body().errors[0].field, 'email')
@@ -41,7 +44,7 @@ test.group('Inscription et connexion', (group) => {
     const register = async (email: string) => {
       const response = await client
         .post('/register')
-        .json({ ...alice, email })
+        .json({ ...newcomer, email })
         .withCsrfToken()
       response.assertStatus(200)
       return response.body().user.username
@@ -188,4 +191,69 @@ test.group('Mot de passe', (group) => {
     await user.refresh()
     assert.isTrue(await hash.verify(user.password!, 'nouveau1'))
   })
+
+  test('refuse un nouveau mot de passe de 7 caractères : {$self}')
+    .with(['/register', '/change-password', '/reset-password'])
+    .run(async ({ client, assert }, path) => {
+      const user = await createUser('bob')
+      const before = user.password
+      const response = await client
+        .post(path)
+        .json({
+          ...alice,
+          password: 'court12',
+          token: 'jeton',
+          currentPassword: 'secret1',
+          newPassword: 'court12',
+        })
+        .accept('json')
+        .loginAs(user)
+        .withCsrfToken()
+      response.assertStatus(422)
+      assert.match(response.body().errors[0].message, /au moins 8 caractères/)
+      await user.refresh()
+      assert.equal(user.password, before)
+      assert.isNull(await User.findBy('email', alice.email))
+    })
+
+  test('un ancien compte garde son mot de passe court, puis en choisit un plus long', async ({
+    client,
+  }) => {
+    await createUser('alice')
+    const login = (password: string) =>
+      client.post('/login').json({ email: alice.email, password }).withCsrfToken()
+
+    const old = await login('secret1')
+    old.assertStatus(200)
+    const change = await client
+      .post('/change-password')
+      .json({ currentPassword: 'secret1', newPassword: 'secret12' })
+      .withSession(old.session())
+      .withCsrfToken()
+    change.assertStatus(200)
+    const refused = await login('secret1')
+    refused.assertStatus(401)
+    const fresh = await login('secret12')
+    fresh.assertStatus(200)
+  })
+
+  test('refuse sans jeton CSRF : {method} {path}')
+    .with([
+      { method: 'POST', path: '/register' },
+      { method: 'POST', path: '/login' },
+      { method: 'POST', path: '/logout' },
+      { method: 'POST', path: '/forgot-password' },
+      { method: 'POST', path: '/reset-password' },
+      { method: 'POST', path: '/change-password' },
+      { method: 'POST', path: '/verify-email' },
+      { method: 'PUT', path: '/profile' },
+      { method: 'POST', path: '/api-keys' },
+      { method: 'POST', path: '/webhooks' },
+      { method: 'DELETE', path: '/urls/1' },
+    ])
+    .run(async ({ client }, { method, path }) => {
+      const user = await createUser('alice')
+      const response = await client.request(path, method).json({}).loginAs(user)
+      response.assertStatus(403)
+    })
 })

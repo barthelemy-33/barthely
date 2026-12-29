@@ -61,7 +61,7 @@ Les chiffres de ces captures sont des exemples.
   adresses `http(s)` sont acceptées, et les codes qui masqueraient une page (`login`, `profile`…)
   sont réservés.
 - **Chaque lien appartient à son auteur** : personne d'autre ne peut le modifier ni le supprimer.
-- **Mots de passe** hachés avec scrypt. Le jeton de réinitialisation est haché en base, expire
+- **Mots de passe** de 8 caractères minimum, hachés avec scrypt. Le jeton de réinitialisation est haché en base, expire
   après une heure et ne sert qu'une fois.
 - **Déconnexion réelle** : la base retient les connexions en cours, donc une session copiée ne marche
   plus après la déconnexion. Changer de mot de passe déconnecte les autres appareils.

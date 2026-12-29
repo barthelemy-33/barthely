@@ -11,7 +11,7 @@ import { isolateTests } from '#tests/helpers'
 const alice = {
   fullName: 'Alice Test',
   email: 'alice@example.com',
-  password: 'secret1',
+  password: 'secret12',
 }
 
 test.group('Code de vérification de l’email', (group) => {

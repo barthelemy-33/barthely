@@ -3,6 +3,9 @@ import vine from '@vinejs/vine'
 // 100 : la colonne accepte 255 caractères, mais un nom si long casserait les pages
 const fullName = () => vine.string().trim().minLength(3).maxLength(100)
 
+// Jamais vérifié à la connexion : les anciens comptes ont pu choisir 6 caractères
+const newPassword = () => vine.string().minLength(8)
+
 export const createUserValidator = vine.compile(
   vine.object({
     fullName: fullName(),
@@ -13,7 +16,7 @@ export const createUserValidator = vine.compile(
         const user = await db.from('users').where('email', value).first()
         return !user
       }),
-    password: vine.string().minLength(6),
+    password: newPassword(),
   })
 )
 
@@ -38,13 +41,13 @@ export const forgotPasswordValidator = vine.compile(
 export const resetPasswordValidator = vine.compile(
   vine.object({
     token: vine.string(),
-    password: vine.string().minLength(6),
+    password: newPassword(),
   })
 )
 
 export const changePasswordValidator = vine.compile(
   vine.object({
     currentPassword: vine.string(),
-    newPassword: vine.string().minLength(6),
+    newPassword: newPassword(),
   })
 )

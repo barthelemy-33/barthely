@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon'
 import db from '@adonisjs/lucid/services/db'
+import type { Device, Source } from '../utils/visit_origin.js'
 
 export const STATS_DAYS = 30
 
@@ -8,14 +9,22 @@ export type ClickStats = { total: number; scans: number; recent: number; days: D
 
 // Ajoute une visite au compteur du jour (jours en heure UTC).
 // Un scan de QR code est une visite, comptée aussi dans « scans ».
-// Une seule requête : deux visites au même moment sont bien comptées toutes les deux.
-export const recordClick = async (urlId: number, isScan = false) => {
+// Une seule requête : tout est compté ou rien, même avec deux visites au même moment.
+export const recordClick = async (
+  urlId: number,
+  { source = 'direct', device = 'desktop' }: { source?: Source; device?: Device } = {}
+) => {
   await db.rawQuery(
-    `INSERT INTO url_clicks (url_id, day, clicks, scans) VALUES (?, ?, 1, ?)
-     ON CONFLICT (url_id, day) DO UPDATE SET
-       clicks = url_clicks.clicks + 1,
-       scans = url_clicks.scans + EXCLUDED.scans`,
-    [urlId, DateTime.utc().toISODate(), isScan ? 1 : 0]
+    `WITH visit AS (
+       INSERT INTO url_clicks (url_id, day, clicks, scans) VALUES (:urlId, :day, 1, :scans)
+       ON CONFLICT (url_id, day) DO UPDATE SET
+         clicks = url_clicks.clicks + 1,
+         scans = url_clicks.scans + EXCLUDED.scans
+     )
+     INSERT INTO url_origins (url_id, day, kind, name, visits)
+     VALUES (:urlId, :day, 'device', :device, 1), (:urlId, :day, 'source', :source, 1)
+     ON CONFLICT (url_id, day, kind, name) DO UPDATE SET visits = url_origins.visits + 1`,
+    { urlId, day: DateTime.utc().toISODate(), scans: source === 'qr' ? 1 : 0, device, source }
   )
 }
 

@@ -10,6 +10,7 @@ import { rememberGuestLink } from '#services/guest_links'
 import { recordClick } from '#services/click_stats'
 import { detailsPath } from '#services/link_view'
 import { isHumanVisit } from '../utils/is_human_visit.js'
+import { deviceOf, sourceOf } from '../utils/visit_origin.js'
 
 // 512 px : assez grand pour être téléchargé et imprimé
 const QR_OPTIONS = { width: 512, margin: 2 }
@@ -58,7 +59,7 @@ export default class UrlsController {
       return
     }
     if (url.password) {
-      return ctx.view.render('pages/link_password')
+      return ctx.view.render('pages/link_password', { source: sourceOf(ctx.request) })
     }
     return this.visit(url, ctx)
   }
@@ -74,7 +75,9 @@ export default class UrlsController {
 
     if (url.password) {
       const refuse = async (status: number, error: string) =>
-        response.status(status).send(await view.render('pages/link_password', { error }))
+        response
+          .status(status)
+          .send(await view.render('pages/link_password', { error, source: sourceOf(request) }))
 
       const key = `link_${url.id}_${request.ip()}`
       // Compté avant la vérification : des essais envoyés en même temps ne passent pas la limite
@@ -133,8 +136,11 @@ export default class UrlsController {
   private async visit(url: Url, { request, response, logger }: HttpContext) {
     if (isHumanVisit(request)) {
       // Un problème de statistiques ne doit jamais empêcher le lien de s'ouvrir
-      const isScan = 'qr' in request.qs()
-      await recordClick(url.id, isScan).catch((err) => logger.error({ err }, 'Visite non comptée'))
+      const origin = {
+        source: sourceOf(request),
+        device: deviceOf(request.header('user-agent') ?? ''),
+      }
+      await recordClick(url.id, origin).catch((err) => logger.error({ err }, 'Visite non comptée'))
     }
     return response.redirect(url.originalUrl)
   }

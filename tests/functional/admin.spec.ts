@@ -109,8 +109,8 @@ test.group('Page d’administration', (group) => {
     const link = await Url.create({ shortUrl: 'a', originalUrl: 'https://a.fr', userId: alice.id })
     await Url.create({ shortUrl: 'b', originalUrl: 'https://b.fr', isQr: true })
     await recordClick(link.id)
-    await recordClick(link.id, true)
-    await recordClick(link.id, true)
+    await recordClick(link.id, { source: 'qr' })
+    await recordClick(link.id, { source: 'qr' })
 
     const stats = await getAdminStats()
     assert.deepEqual(stats.users, { total: 2, recent: 1 })

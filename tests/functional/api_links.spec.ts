@@ -160,7 +160,7 @@ test.group('API des liens', (group) => {
     const { user, key } = await createKey('alice')
     const url = await createUrl(user, 'stats')
     await recordClick(url.id)
-    await recordClick(url.id, true)
+    await recordClick(url.id, { source: 'qr' })
     const response = await client.get(`${API}/${url.id}/stats`).bearerToken(key)
     response.assertBodyContains({ data: { total: 2, scans: 1, last30Days: 2 } })
     assert.lengthOf(response.body().data.days, 30)

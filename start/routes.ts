@@ -97,9 +97,9 @@ router
   .group(() => {
     router.post('/logout', [AuthController, 'logout'])
     router.get('/urls', [UrlsController, 'index'])
-    router.put('/urls/:id', [UrlsController, 'update'])
+    router.put('/urls/:id', [UrlsController, 'update']).where('id', ID)
     router.put('/urls/:id/qr', [QrDesignsController, 'update']).where('id', ID)
-    router.delete('/urls/:id', [UrlsController, 'destroy'])
+    router.delete('/urls/:id', [UrlsController, 'destroy']).where('id', ID)
     router.get('/home', [DashboardController, 'home'])
     router.get('/links', [DashboardController, 'links'])
     router.get('/links/:id', [DashboardController, 'linkDetails']).where('id', ID)
@@ -115,8 +115,8 @@ router
   .group(() => {
     router.get('/', [AdminController, 'index'])
     router.get('/urls', [UrlsController, 'adminIndex'])
-    router.post('/urls/:id/block', [AdminController, 'block'])
-    router.delete('/urls/:id/block', [AdminController, 'unblock'])
+    router.post('/urls/:id/block', [AdminController, 'block']).where('id', ID)
+    router.delete('/urls/:id/block', [AdminController, 'unblock']).where('id', ID)
   })
   .prefix('/admin')
   .use([middleware.auth(), middleware.role({ roles: ['administrateur'] })])

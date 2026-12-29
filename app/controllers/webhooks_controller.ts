@@ -13,14 +13,16 @@ export default class WebhooksController {
     const { url } = await request.validateUsing(webhookValidator)
     const userId = auth.user!.id
 
+    // Comptés après la création : des demandes envoyées en même temps ne passent pas la limite
+    const secret = `whsec_${string.generateRandom(32)}`
+    const webhook = await Webhook.create({ userId, url, secret })
     const webhooks = await Webhook.query().where('userId', userId)
-    if (webhooks.length >= MAX_WEBHOOKS) {
+    if (webhooks.length > MAX_WEBHOOKS) {
+      await webhook.delete()
       return response.unprocessableEntity({
         message: `Tu as déjà ${MAX_WEBHOOKS} webhooks : supprimes-en un d'abord`,
       })
     }
-    const secret = `whsec_${string.generateRandom(32)}`
-    await Webhook.create({ userId, url, secret })
     return response.created({ secret })
   }
 

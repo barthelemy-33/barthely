@@ -33,7 +33,9 @@ router.post('/register', [AuthController, 'register']).use(accountThrottle)
 router.post('/login', [AuthController, 'login']).use(accountThrottle)
 // guest : inutile de se connecter deux fois
 router.on('/login').render('pages/login').use(middleware.guest())
-router.post('/change-password', [AuthController, 'changePassword']).use(middleware.auth())
+router
+  .post('/change-password', [AuthController, 'changePassword'])
+  .use([middleware.auth(), accountThrottle])
 
 router.on('/register').render('pages/register').use(middleware.guest())
 

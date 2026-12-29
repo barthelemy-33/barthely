@@ -35,11 +35,10 @@ const bodyParserConfig = defineConfig({
    */
   multipart: {
     /**
-     * Enabling auto process allows bodyparser middleware to
-     * move all uploaded files inside the tmp folder of your
-     * operating system
+     * Aucune page n'envoie de fichier. Sinon, n'importe qui
+     * pourrait remplir le disque du serveur.
      */
-    autoProcess: true,
+    autoProcess: false,
     convertEmptyStringsToNull: true,
     processManually: [],
 

@@ -1,12 +1,13 @@
 <footer class="bg-night text-white">
   <div class="mx-auto max-w-6xl px-5 pt-14 pb-8">
-    <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
-      <div class="col-span-2 sm:col-span-1">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+      <div class="col-span-2 sm:col-span-3 lg:col-span-1">
         <p class="text-2xl font-bold tracking-tight">Barthely</p>
         <p class="mt-3 max-w-56 text-sm text-white/75">Des liens courts et des QR codes que tu peux suivre.</p>
       </div>
       @each(group in [
         { title: 'Produit', links: [['Liens courts', '/#creer'], ['QR codes', '/#fonctions'], ['Analyses', '/#fonctions']] },
+        { title: 'Confiance', links: [['Signaler un lien', '/signaler'], ['Confidentialité', '/confidentialite'], ['Conditions', '/conditions'], ['Contact', '/contact']] },
         { title: 'Développeurs', links: [['API', '/api'], ['Webhooks', '/api#webhooks']] },
         { title: 'Compte', links: auth.user ? [['Mon espace', '/home'], ['Profil', '/profile']] : [['Connexion', '/login'], ['Créer un compte', '/register'], ['Mot de passe oublié', '/forgot-password']] },
       ])

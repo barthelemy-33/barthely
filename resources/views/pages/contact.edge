@@ -1,0 +1,15 @@
+@legalPage({
+  title: 'Contact',
+  description: 'Écrire à l\'équipe de Barthely ou signaler un lien.',
+})
+  <p>Une question, un problème ou une idée ? Écris à
+    @!contactEmail({ owner, hasContactEmail })
+  </p>
+  <p>Responsable du site : {{ owner.name }}, {{ owner.place }}.</p>
+
+  <h2>Signaler un lien dangereux</h2>
+  <p>Un lien Barthely ouvre une arnaque ou un faux site ? <a href="/signaler">Signale-le ici</a>, c'est plus rapide que par email.</p>
+
+  <h2>Mot de passe oublié</h2>
+  <p>Tu peux en choisir un nouveau depuis la page <a href="/forgot-password">Mot de passe oublié</a>. Nous ne te demanderons jamais ton mot de passe.</p>
+@end

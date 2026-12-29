@@ -1,0 +1,39 @@
+@legalPage({
+  title: 'Conditions d\'utilisation',
+  description: 'Les règles pour utiliser Barthely.',
+  updatedAt: owner.updatedAt,
+})
+  <p>En utilisant Barthely, tu acceptes ces règles. Le responsable du site est {{ owner.name }}, {{ owner.place }}.</p>
+
+  <h2>Le service</h2>
+  <p>Barthely crée des liens courts et des QR codes, et compte leurs visites. Il est gratuit pendant le lancement. Si cela change, tu seras prévenu avant, et rien ne sera payant sans ton accord.</p>
+
+  <h2>Ton compte</h2>
+  <ul>
+    <li>Tu dois avoir au moins {{ owner.minimumAge }}.</li>
+    <li>Donne une adresse email qui est vraiment à toi.</li>
+    <li>Garde ton mot de passe et tes clés d'API pour toi : tu es responsable de ce qui est fait avec.</li>
+  </ul>
+
+  <h2>Ce qui est interdit</h2>
+  <p>Tu es responsable des sites que tes liens ouvrent. Il est interdit d'utiliser Barthely pour :</p>
+  <ul>
+    <li>les arnaques, les faux sites et le vol de mots de passe ;</li>
+    <li>les virus et les fichiers dangereux ;</li>
+    <li>le spam ;</li>
+    <li>les contenus illégaux, haineux, ou qui exploitent des enfants ;</li>
+    <li>attaquer le service ou contourner ses limites.</li>
+  </ul>
+
+  <h2>Liens bloqués</h2>
+  <p>Nous pouvons bloquer un lien qui ne respecte pas ces règles. Il n'ouvre alors plus son site. Tu penses que c'est une erreur ? Écris-nous depuis la page <a href="/contact">Contact</a>. Tu as vu un lien dangereux ? <a href="/signaler">Signale-le</a>.</p>
+
+  <h2>Codes courts</h2>
+  <p>Un code court ne sert qu'une fois. Si tu supprimes un lien ou changes son code, l'ancien code ne marche plus et ne peut plus être repris. Vérifie donc bien un QR code avant de l'imprimer.</p>
+
+  <h2>Nos limites</h2>
+  <p>Nous faisons de notre mieux pour que Barthely marche bien, mais nous ne pouvons pas promettre qu'il sera toujours disponible ni sans erreur. Garde une copie des adresses importantes. Nous ne contrôlons pas les sites ouverts par les liens.</p>
+
+  <h2>Changements et droit applicable</h2>
+  <p>Si ces règles changent, la date en haut de la page change aussi. Droit applicable : {{ owner.law }}.</p>
+@end

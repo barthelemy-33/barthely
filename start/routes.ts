@@ -21,6 +21,7 @@ const QrDesignsController = () => import('#controllers/qr_designs_controller')
 const GoogleAuthController = () => import('#controllers/google_auth_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
+import { hasContactEmail, siteOwner } from '../app/utils/site_owner.js'
 import { accountThrottle, apiThrottle, createLinkThrottle } from '#start/limiter'
 
 // Un identifiant trop grand ferait échouer la base
@@ -120,6 +121,16 @@ router
   })
   .prefix('/admin')
   .use([middleware.auth(), middleware.role({ roles: ['administrateur'] })])
+
+// Pages d'information, ouvertes à tous
+const information = { owner: siteOwner, hasContactEmail }
+router
+  .group(() => {
+    router.on('/confidentialite').render('pages/privacy', information)
+    router.on('/conditions').render('pages/terms', information)
+    router.on('/contact').render('pages/contact', information)
+  })
+  .use(middleware.silentAuth())
 
 router.get('/api', [ApiDocsController, 'show']).use(middleware.silentAuth())
 

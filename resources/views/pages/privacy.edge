@@ -1,0 +1,54 @@
+@legalPage({
+  title: 'Confidentialité',
+  description: 'Les données que Barthely garde, pourquoi, et comment les faire supprimer.',
+  updatedAt: owner.updatedAt,
+})
+  <p>Cette page explique quelles données Barthely garde, pourquoi, et comment les faire supprimer. Le responsable du site est {{ owner.name }}, {{ owner.place }}.</p>
+
+  <h2>Quand tu ouvres un lien court</h2>
+  <p>On compte ta visite, sans savoir qui tu es. Pour chaque lien et chaque jour, on garde seulement :</p>
+  <ul>
+    <li>le nombre de visites et de scans ;</li>
+    <li>le type d'appareil : mobile, tablette ou ordinateur ;</li>
+    <li>la source, choisie dans une liste courte comme Facebook, Google ou « autre site ».</li>
+  </ul>
+  <p>Les statistiques ne gardent ni ton adresse IP, ni l'adresse de la page d'où tu viens.</p>
+
+  <h2>Quand tu crées un compte</h2>
+  <ul>
+    <li>Ton nom, ton email et la date de ton inscription.</li>
+    <li>Ton mot de passe, haché : personne ne peut le relire, même nous.</li>
+    <li>Si tu utilises Google : ton nom, ton email et le numéro de ton compte Google. Barthely ne reçoit jamais ton mot de passe Google.</li>
+    <li>Ce que tu crées : tes liens, QR codes, titres, étiquettes, logos, clés d'API et webhooks.</li>
+  </ul>
+
+  <h2>Quand tu crées un lien sans compte</h2>
+  <p>On garde l'adresse du lien, son code et sa date de création. Un cookie retient tes liens, pour les ajouter à ton compte si tu en crées un juste après.</p>
+
+  <h2>Quand tu signales un lien</h2>
+  <p>On garde ton message, et ton email si tu le donnes. Ils servent seulement à traiter le signalement, et sont supprimés quand il est classé.</p>
+
+  <h2>Les cookies</h2>
+  <p>Barthely utilise seulement les cookies nécessaires : garder ta session et protéger les formulaires. Ils durent 2 heures après ta dernière visite. Il n'y a ni publicité, ni cookie de suivi.</p>
+
+  <h2>Ton adresse IP</h2>
+  <p>Elle sert à limiter les abus, comme les essais de mot de passe. Elle reste au plus une heure dans la mémoire du serveur, et n'est pas écrite dans notre base de données. Notre hébergeur la reçoit aussi pour faire marcher le site, et peut la garder dans ses propres journaux.</p>
+
+  <h2>Les services que nous utilisons</h2>
+  <ul>
+    <li><strong>Render</strong> héberge le site.</li>
+    <li><strong>Neon</strong> héberge la base de données.</li>
+    <li><strong>Brevo</strong> envoie les emails : il reçoit ton adresse et le message.</li>
+    <li><strong>Google</strong>, seulement si tu choisis de te connecter avec lui.</li>
+  </ul>
+  <p>Ces services peuvent traiter les données en dehors de ton pays. Nous ne vendons aucune donnée.</p>
+  <p>Si tu ajoutes un webhook, Barthely envoie aussi les informations de tes liens à l'adresse que tu as choisie.</p>
+
+  <h2>Combien de temps</h2>
+  <p>Ton compte et tes liens restent jusqu'à leur suppression. Quand un lien est supprimé, ses statistiques le sont aussi. On garde seulement son code court, sans rien sur toi, pour qu'il ne soit jamais redonné à quelqu'un d'autre.</p>
+
+  <h2>Tes droits</h2>
+  <p>Tu peux changer ton nom et supprimer tes liens dans ton compte. Pour recevoir une copie de tes données, corriger ton email ou supprimer ton compte, écris à
+    @!contactEmail({ owner, hasContactEmail })
+  </p>
+@end

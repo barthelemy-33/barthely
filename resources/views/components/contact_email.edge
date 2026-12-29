@@ -1,0 +1,6 @@
+{{-- Email de contact, cliquable une fois rempli dans site_owner.ts. Props : owner, hasContactEmail --}}
+@if(hasContactEmail)
+  <a href="mailto:{{ owner.email }}">{{ owner.email }}</a>
+@else
+  <strong>{{ owner.email }}</strong>
+@end

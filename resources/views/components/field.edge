@@ -1,12 +1,21 @@
-{{-- Champ de formulaire. Props : id, label, type, autocomplete, minlength et hint (optionnels) --}}
+{{-- Champ de formulaire. Props : id, label, type, autocomplete. Optionnels : value, icon, minlength, maxlength, hint, meter (force du mot de passe) --}}
 <div>
   <label for="{{ id }}" class="mb-1.5 block text-sm font-medium">{{ label }}</label>
   <div class="relative">
+    @if(typeof icon !== 'undefined')
+      <span class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-sand-10">
+        @!icon({ name: icon, size: 'size-5' })
+      </span>
+    @end
     <input
       type="{{ type }}"
       id="{{ id }}"
       name="{{ id }}"
       autocomplete="{{ autocomplete }}"
+      value="{{ typeof value === 'undefined' ? '' : value }}"
+      @if(typeof maxlength !== 'undefined')
+        maxlength="{{ maxlength }}"
+      @end
       @if(typeof minlength !== 'undefined')
         minlength="{{ minlength }}"
       @end
@@ -14,7 +23,7 @@
         aria-describedby="{{ id }}Hint"
       @end
       required
-      class="w-full rounded-lg border border-sand-9 bg-white py-3 pl-4 {{ type === 'password' ? 'pr-12' : 'pr-4' }} focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/25"
+      class="w-full rounded-lg border border-sand-9 bg-white py-3 {{ typeof icon === 'undefined' ? 'pl-4' : 'pl-11' }} {{ type === 'password' ? 'pr-12' : 'pr-4' }} focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/25"
     />
     @if(type === 'password')
       <button
@@ -34,5 +43,13 @@
   </div>
   @if(typeof hint !== 'undefined')
     <p id="{{ id }}Hint" class="mt-1.5 text-xs text-sand-11">{{ hint }}</p>
+  @end
+  @if(typeof meter !== 'undefined')
+    <div class="password-meter invisible mt-2 flex items-center gap-2" data-target="{{ id }}">
+      @each(bar in [1, 2, 3])
+        <span class="meter-bar h-1.5 flex-1 rounded-full bg-sand-5 transition-colors"></span>
+      @end
+      <span class="meter-label w-20 text-right text-xs text-sand-11" aria-live="polite"></span>
+    </div>
   @end
 </div>

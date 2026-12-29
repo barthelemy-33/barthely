@@ -1,8 +1,11 @@
 import vine from '@vinejs/vine'
 
+// 100 : la colonne accepte 255 caractères, mais un nom si long casserait les pages
+const fullName = () => vine.string().trim().minLength(3).maxLength(100)
+
 export const createUserValidator = vine.compile(
   vine.object({
-    fullName: vine.string().minLength(3),
+    fullName: fullName(),
     email: vine
       .string()
       .email()
@@ -13,6 +16,8 @@ export const createUserValidator = vine.compile(
     password: vine.string().minLength(6),
   })
 )
+
+export const updateProfileValidator = vine.compile(vine.object({ fullName: fullName() }))
 
 // 6 chiffres ; on accepte aussi « 123 456 »
 export const emailCodeValidator = vine.compile(

@@ -1,4 +1,17 @@
 import { getErrorMessage, sendRequest } from './api.js'
+import { setupForm, showMessage } from './form.js'
+
+const profileForm = document.getElementById('profileForm')
+
+setupForm(
+  profileForm,
+  () => sendRequest('/profile', 'PUT', { fullName: document.getElementById('fullName').value }),
+  async (response) => {
+    const { fullName } = await response.json()
+    document.getElementById('profileName').textContent = fullName
+    showMessage(profileForm, 'Nom enregistré', 'success')
+  }
+)
 
 // Formulaire qui crée un secret, montré une seule fois
 function setupSecretForm({ formId, errorId, resultId, path, readData, readSecret }) {

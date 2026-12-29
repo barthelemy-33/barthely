@@ -38,6 +38,7 @@ router.post('/change-password', [AuthController, 'changePassword']).use(middlewa
 router.on('/register').render('pages/register').use(middleware.guest())
 
 router.get('/profile', [ProfileController, 'show']).use(middleware.auth())
+router.put('/profile', [ProfileController, 'update']).use(middleware.auth())
 
 // Clés d'API, gérées depuis le profil
 router

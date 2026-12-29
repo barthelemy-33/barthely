@@ -2,6 +2,8 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { DateTime } from 'luxon'
 import User from '#models/user'
 import Webhook from '#models/webhook'
+import { getUserSummary } from '#services/user_summary'
+import { updateProfileValidator } from '#validators/user'
 
 const formatDate = (date: Date): string =>
   DateTime.fromJSDate(date).setLocale('fr').toFormat('d LLL yyyy')
@@ -13,6 +15,8 @@ export default class ProfileController {
     const webhooks = await Webhook.query().where('userId', user.id).orderBy('id')
     return view.render('pages/profile', {
       user,
+      memberSince: formatDate(user.createdAt.toJSDate()),
+      summary: await getUserSummary(user.id),
       apiKeys: keys.map((key) => ({
         id: key.identifier,
         name: key.name,
@@ -26,5 +30,12 @@ export default class ProfileController {
         lastSentAt: lastSentAt && formatDate(lastSentAt.toJSDate()),
       })),
     })
+  }
+
+  // Seul le nom se change ici : l'email sert à se connecter
+  async update({ request, response, auth }: HttpContext) {
+    const { fullName } = await request.validateUsing(updateProfileValidator)
+    await auth.user!.merge({ fullName }).save()
+    return response.json({ fullName })
   }
 }

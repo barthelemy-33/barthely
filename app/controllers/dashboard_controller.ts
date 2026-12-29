@@ -112,6 +112,7 @@ export default class DashboardController {
 
     return view.render('pages/link_list', {
       tagOptions: await tagOptions(userId),
+      tags: await getUserTags(userId, isQr),
       heading: isQr ? 'QR codes' : 'Liens',
       isQr,
       path,

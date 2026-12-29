@@ -5,7 +5,7 @@
         <h1 class="text-3xl font-bold tracking-tight md:text-4xl">{{ heading }}</h1>
         <p class="mt-1 text-sm text-sand-11">
           @if(search)
-            {{ pagination.total }} {{ pagination.total > 1 ? 'résultats' : 'résultat' }} pour « {{ search }} »
+            {{ pagination.total }} {{ pagination.total > 1 ? 'résultats' : 'résultat' }} pour « {{ search }} »{{ tag ? ' dans « ' + tag + ' »' : '' }}
           @else
             {{ pagination.total }} {{ isQr ? 'QR code' : 'lien' }}{{ pagination.total > 1 ? 's' : '' }}
           @end
@@ -17,16 +17,19 @@
       >{{ isQr ? 'Créer un QR code' : 'Créer un lien' }}</a>
     </div>
 
-    @if(search || pagination.total > 0)
+    @if(search || tag || pagination.total > 0)
       <form id="searchForm" action="{{ path }}" method="get" role="search" class="mb-6 flex flex-wrap gap-2">
         <input
           type="search"
           name="q"
           value="{{ search }}"
           aria-label="{{ isQr ? 'Rechercher dans mes QR codes' : 'Rechercher dans mes liens' }}"
-          placeholder="Titre, code court ou adresse"
+          placeholder="Titre, étiquette, code ou adresse"
           class="min-w-0 flex-1 basis-60 rounded-lg border border-sand-9 bg-white px-4 py-2"
         />
+        @if(tag)
+          <input type="hidden" name="etiquette" value="{{ tag }}" />
+        @end
         <select
           id="sortSelect"
           name="tri"
@@ -41,9 +44,22 @@
       </form>
     @end
 
+    @if(tags.length > 0)
+      @let(chip = 'flex max-w-full items-center gap-2 rounded-full border border-sand-6 bg-white px-3 py-1.5 text-sm font-medium transition hover:border-primary aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-white')
+      <nav aria-label="Filtrer par étiquette" class="mb-6 flex flex-wrap gap-2">
+        <a href="{{ path }}" {{ tag ? '' : 'aria-current=true' }} class="{{ chip }}">Tout</a>
+        @each(item in tags)
+          <a href="{{ path }}?etiquette={{ encodeURIComponent(item.name) }}" {{ item.name === tag ? 'aria-current=true' : '' }} class="{{ chip }}">
+            <span class="truncate">{{ item.name }}</span>
+            <span class="opacity-70">{{ item.count }}</span>
+          </a>
+        @end
+      </nav>
+    @end
+
     @if(urls.length === 0)
       <div class="rounded-2xl border border-dashed border-sand-7 bg-sand-1 p-10 text-center">
-        @if(search)
+        @if(search || tag)
           <p class="font-medium">{{ isQr ? 'Aucun QR code trouvé' : 'Aucun lien trouvé' }}</p>
           <p class="mt-1 text-sm"><a href="{{ path }}" class="text-primary hover:underline">Tout voir</a></p>
         @else

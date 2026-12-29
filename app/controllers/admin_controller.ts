@@ -1,7 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { DateTime } from 'luxon'
 import Url from '#models/url'
-import { getAdminStats } from '#services/admin_stats'
+import { getAdminStats, type AdminStats } from '#services/admin_stats'
 import { getClickStats } from '#services/click_stats'
 import { listUrls, readListOptions } from '#services/url_list'
 import { getReportedLinks } from '#services/reports'
@@ -19,6 +19,20 @@ const describeUptime = (uptime: number | null): { value: string; note: string } 
   return {
     value: '—',
     note: uptimeEnabled ? 'Mesure indisponible pour le moment' : 'UptimeRobot n’est pas branché',
+  }
+}
+
+const describeReturns = ({
+  returned,
+  total,
+  percent,
+}: AdminStats['returns']): { value: string; note: string } => {
+  if (percent === null) {
+    return { value: '—', note: 'Premier résultat 14 jours après une inscription' }
+  }
+  return {
+    value: `${percent} %`,
+    note: `${returned} sur ${total}, 7 à 14 jours après l'inscription`,
   }
 }
 
@@ -55,6 +69,7 @@ export default class AdminController {
       reportedLinks,
       connectedApps,
       uptime: describeUptime(uptime),
+      returns: describeReturns(stats.returns),
       search: options.search,
       pagination,
       urls: urls.map((url) => ({

@@ -9,7 +9,8 @@
       @!statCard({ label: 'Clics', value: stats.clicks.total, note: `+${stats.clicks.recent} en 30 jours` })
       @!statCard({ label: 'Scans', value: stats.scans.total, note: `+${stats.scans.recent} en 30 jours` })
     </dl>
-    <dl class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <dl class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      @!statCard({ label: 'Inscrits de retour', value: returns.value, note: returns.note })
       @!statCard({ label: 'Disponibilité', value: uptime.value, note: uptime.note })
       @!statCard({ label: 'Applications connectées', value: connectedApps.length, note: connectedApps.join(', ') || 'Aucune' })
       @!statCard({ label: 'Clients reliés à Google', value: stats.googleUsers, note: `sur ${stats.users.total}` })

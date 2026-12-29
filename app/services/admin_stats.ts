@@ -11,9 +11,13 @@ type DayActivity = {
   scans: number
 }
 
+// Personnes revenues entre 7 et 14 jours après leur inscription
+type Returns = { returned: number; total: number; percent: number | null }
+
 export interface AdminStats {
   users: Total
   googleUsers: number
+  returns: Returns
   links: Total
   qrCodes: Total
   clicks: Total
@@ -30,9 +34,27 @@ const day = (column: string) =>
 const sum = (rows: Record<string, unknown>[], key: string): number =>
   rows.reduce((total, row) => total + Number(row[key]), 0)
 
+// Seulement les inscrits dont les 14 jours sont passés : les autres peuvent encore revenir.
+// null : compte plus ancien que cette mesure.
+const getReturns = async (): Promise<Returns> => {
+  const row = await db
+    .from('users')
+    .whereNotNull('returned_next_week')
+    .whereRaw(`created_at <= now() - interval '14 days'`)
+    .select(db.raw('count(*) as total'))
+    .select(db.raw('count(*) filter (where returned_next_week) as returned'))
+    .first()
+  const total = Number(row.total)
+  const returned = Number(row.returned)
+  if (total === 0) {
+    return { returned, total, percent: null }
+  }
+  return { returned, total, percent: Math.round((returned / total) * 100) }
+}
+
 // Chiffres de tout le site. Chaque requête donne une ligne par jour.
 export const getAdminStats = async (): Promise<AdminStats> => {
-  const [users, urls, clicks, google] = await Promise.all([
+  const [users, urls, clicks, google, returns] = await Promise.all([
     db.from('users').select(day('created_at')).count('* as users').groupBy('date'),
     db
       .from('urls')
@@ -47,6 +69,7 @@ export const getAdminStats = async (): Promise<AdminStats> => {
       .select(db.raw('sum(scans) as scans'))
       .groupBy('date'),
     db.from('users').whereNotNull('google_id').count('* as total').first(),
+    getReturns(),
   ])
 
   const days = lastDays()
@@ -81,6 +104,7 @@ export const getAdminStats = async (): Promise<AdminStats> => {
   return {
     users: total(users, 'users'),
     googleUsers: Number(google?.total ?? 0),
+    returns,
     links: total(urls, 'links'),
     qrCodes: total(urls, 'qr_codes'),
     clicks: clicksTotal,

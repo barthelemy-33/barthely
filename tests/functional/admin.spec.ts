@@ -1,9 +1,11 @@
 import { test } from '@japa/runner'
+import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 import Url from '#models/url'
 import User from '#models/user'
 import { getAdminStats } from '#services/admin_stats'
 import { getClickStats, recordClick } from '#services/click_stats'
+import { createLogin } from '#services/logins'
 import { createAdmin, createUser, isolateTests } from '#tests/helpers'
 
 test.group('Blocage des liens', (group) => {
@@ -122,6 +124,34 @@ test.group('Page d’administration', (group) => {
     assert.equal(stats.visits.recent, 3)
     assert.lengthOf(stats.activity, 1)
     assert.deepInclude(stats.activity[0], { users: 1, links: 1, qrCodes: 1, clicks: 1, scans: 2 })
+  })
+
+  test('mesure les inscrits revenus la semaine suivante', async ({ client, assert }) => {
+    const age = async (user: User, days: number) => {
+      const createdAt = DateTime.utc().minus({ days }).toSQL()
+      await User.query().where('id', user.id).update({ createdAt })
+    }
+    const empty = await getAdminStats()
+    assert.deepEqual(empty.returns, { returned: 0, total: 0, percent: null })
+
+    // Chaque personne revient une fois, tant de jours après son inscription
+    for (const days of [3, 7.1, 13.9, 14.1]) {
+      const user = await createUser(`jour${days}`)
+      await age(user, days)
+      await createLogin(user.id)
+      await age(user, 20)
+    }
+    // Revient trop tôt pour être jugée, et compte plus ancien que la mesure
+    await age(await createUser('recente'), 10)
+    const before = await createUser('avant')
+    await age(before, 90)
+    await db.from('users').where('id', before.id).update({ returned_next_week: null })
+
+    const stats = await getAdminStats()
+    assert.deepEqual(stats.returns, { returned: 2, total: 4, percent: 50 })
+    const page = await client.get('/admin').loginAs(await createAdmin())
+    page.assertTextIncludes('Inscrits de retour')
+    page.assertTextIncludes('50 %')
   })
 
   test('cherche par {name}')

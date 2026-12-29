@@ -168,7 +168,10 @@
           required
           class="w-full px-4 py-3 rounded-lg border border-sand-6 bg-sand-2"
         />
-        <label for="editExpiresOn" class="text-sm text-sand-11">Date de fin (facultatif)</label>
+        <div class="flex items-center justify-between gap-3">
+          <label for="editExpiresOn" class="text-sm text-sand-11">Date de fin (facultatif)</label>
+          <button type="button" id="clearExpiresOn" class="hidden text-sm text-primary hover:underline">Retirer la date</button>
+        </div>
         <input
           type="date"
           id="editExpiresOn"

@@ -13,6 +13,7 @@ const editId = document.getElementById('editId')
 const editOriginalUrl = document.getElementById('editOriginalUrl')
 const editShortUrl = document.getElementById('editShortUrl')
 const editExpiresOn = document.getElementById('editExpiresOn')
+const clearExpiresOn = document.getElementById('clearExpiresOn')
 const editPassword = document.getElementById('editPassword')
 const editRemovePassword = document.getElementById('editRemovePassword')
 const cancelEdit = document.getElementById('cancelEdit')
@@ -185,6 +186,21 @@ deleteButtons.forEach((button) => {
   })
 })
 
+// « Retirer la date » : visible seulement quand une date est choisie
+
+function showClearExpiresOn() {
+  clearExpiresOn.classList.toggle('hidden', !editExpiresOn.value)
+}
+
+if (clearExpiresOn) {
+  editExpiresOn.addEventListener('input', showClearExpiresOn)
+  clearExpiresOn.addEventListener('click', () => {
+    editExpiresOn.value = ''
+    showClearExpiresOn()
+    editExpiresOn.focus()
+  })
+}
+
 // Fonction qui va modifier un shortUrl
 
 editButtons.forEach((button) => {
@@ -193,6 +209,7 @@ editButtons.forEach((button) => {
     editOriginalUrl.value = button.dataset.originalUrl
     editShortUrl.value = button.dataset.shortUrl
     editExpiresOn.value = button.dataset.expiresOn
+    showClearExpiresOn()
 
     // Le mot de passe actuel est haché : on ne peut pas l'afficher
     const isProtected = button.dataset.protected === 'true'

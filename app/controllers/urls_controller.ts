@@ -104,6 +104,9 @@ export default class UrlsController {
   // Cherche un lien utilisable ; sinon répond avec la page qui explique pourquoi
 
   private async findOpenUrl({ params, response, view }: HttpContext): Promise<Url | null> {
+    // Sinon le navigateur garde la page « expiré » (410) et la remontre même si la date a changé
+    response.header('Cache-Control', 'no-store')
+
     const url = await Url.findBy('shortUrl', params.code)
     if (!url) {
       response.notFound({ message: '404' })

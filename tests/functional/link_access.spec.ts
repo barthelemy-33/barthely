@@ -73,6 +73,28 @@ test.group('Date de fin', (group) => {
   })
 })
 
+test.group('Mémoire du navigateur', (group) => {
+  isolateTests(group)
+
+  test('un lien n’est jamais gardé en mémoire, sinon il resterait « expiré »', async ({
+    client,
+  }) => {
+    const url = await Url.create({
+      shortUrl: 'promo',
+      originalUrl: 'https://example.com',
+      expiresOn: DateTime.fromISO(day(-1)),
+    })
+    const expired = await client.get('/promo').redirects(0)
+    expired.assertStatus(410)
+    expired.assertHeader('cache-control', 'no-store')
+
+    await url.merge({ expiresOn: DateTime.fromISO(day(1)) }).save()
+    const open = await client.get('/promo').redirects(0)
+    open.assertStatus(302)
+    open.assertHeader('cache-control', 'no-store')
+  })
+})
+
 test.group('Mot de passe d’un lien', (group) => {
   isolateTests(group)
 

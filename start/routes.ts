@@ -14,6 +14,7 @@ const EmailVerificationController = () => import('#controllers/email_verificatio
 const ProfileController = () => import('#controllers/profile_controller')
 const ApiKeysController = () => import('#controllers/api_keys_controller')
 const ApiLinksController = () => import('#controllers/api/links_controller')
+const WebhooksController = () => import('#controllers/webhooks_controller')
 const GoogleAuthController = () => import('#controllers/google_auth_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
@@ -42,6 +43,16 @@ router
     router.delete('/:id', [ApiKeysController, 'destroy']).where('id', ID)
   })
   .prefix('/api-keys')
+  .use(middleware.auth())
+
+// Webhooks : programmes à prévenir quand un lien change
+router
+  .group(() => {
+    router.post('/', [WebhooksController, 'store'])
+    router.post('/:id/test', [WebhooksController, 'test']).where('id', ID).use(accountThrottle)
+    router.delete('/:id', [WebhooksController, 'destroy']).where('id', ID)
+  })
+  .prefix('/webhooks')
   .use(middleware.auth())
 
 router.get('/forgot-password', async ({ view }) => {

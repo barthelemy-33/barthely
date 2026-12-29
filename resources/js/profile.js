@@ -46,6 +46,37 @@ setupSecretForm({
   readSecret: ({ key }) => key,
 })
 
+setupSecretForm({
+  formId: 'webhookForm',
+  errorId: 'webhookError',
+  resultId: 'webhookSecret',
+  path: '/webhooks',
+  readData: () => ({ url: document.getElementById('webhookUrl').value }),
+  readSecret: ({ secret }) => secret,
+})
+
+// Envoie un message d'essai et affiche la réponse du programme
+
+document.querySelectorAll('.test-btn').forEach((button) => {
+  button.addEventListener('click', async () => {
+    const result = button.closest('li').querySelector('.webhook-result')
+    button.disabled = true
+    result.textContent = 'Envoi en cours…'
+    try {
+      const response = await sendRequest(button.dataset.path, 'POST')
+      if (response.ok) {
+        const { ok, message } = await response.json()
+        result.textContent = `${ok ? 'Message reçu' : 'Échec'} : ${message}`
+      } else {
+        result.textContent = await getErrorMessage(response)
+      }
+    } catch (err) {
+      result.textContent = 'Une erreur est survenue, veuillez réessayer'
+    }
+    button.disabled = false
+  })
+})
+
 // Boutons « Supprimer » du profil
 
 document.querySelectorAll('.remove-btn').forEach((button) => {

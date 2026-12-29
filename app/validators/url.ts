@@ -18,6 +18,7 @@ const reservedCodes = [
   'reset-password',
   'urls',
   'verify-email',
+  'webhooks',
 ]
 
 const originalUrl = () =>

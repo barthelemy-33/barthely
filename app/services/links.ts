@@ -1,6 +1,7 @@
 import hash from '@adonisjs/core/services/hash'
 import type { DateTime } from 'luxon'
 import Url from '#models/url'
+import { notifyWebhooks } from '#services/webhooks'
 import { appUrl } from '../utils/app_url.js'
 import { generateShortCode } from '../utils/short_code.js'
 
@@ -54,6 +55,7 @@ export const createLink = async (
   })
   await applyOptions(url, data)
   await url.save()
+  await notifyWebhooks(url.userId, 'link.created', serializeLink(url))
   return { url }
 }
 
@@ -73,6 +75,7 @@ export const updateLink = async (url: Url, changes: LinkChanges): Promise<LinkRe
   }
   await applyOptions(url, changes)
   await url.save()
+  await notifyWebhooks(url.userId, 'link.updated', serializeLink(url))
   return { url }
 }
 
@@ -81,6 +84,7 @@ export const deleteLink = async (url: Url): Promise<LinkResult> => {
     return { error: BLOCKED }
   }
   await url.delete()
+  await notifyWebhooks(url.userId, 'link.deleted', serializeLink(url))
   return { url }
 }
 
